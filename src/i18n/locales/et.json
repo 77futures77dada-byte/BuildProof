@@ -587,6 +587,14 @@
     }
   },
   "project": {
+    "stamp": {
+      "label": "Nurgatempel",
+      "object": "Objekt",
+      "address": "Aadress",
+      "date": "Kuupäev",
+      "owner": "Vastutaja",
+      "sheet": "Leht"
+    },
     "pause": "Peata",
     "pauseConfirm": "Kas peatada objekt? See liigub loendis alla, punaseid märke pole. Aruandeid võetakse ikka vastu.",
     "resume": "Taasta töö",
@@ -630,6 +638,8 @@
     "updated": "Uuendatud",
     "countOf": "{{done}} / {{total}}",
     "clearSelection": "Tühista valik",
+    "scrollBack": "Etapid tagasi",
+    "scrollForward": "Etapid edasi",
     "play": "Mängi ehitus läbi",
     "playing": "Ehitus",
     "playInterrupt": "Peatamiseks puuduta ükskõik kus",

@@ -1,4 +1,5 @@
-import { Link, Navigate, Outlet, useMatch, useParams } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { Link, Navigate, Outlet, useLocation, useMatch, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { useProject } from '../hooks/useProject'
@@ -8,6 +9,7 @@ import { ProjectStatusBadge } from './ProjectStatusBadge'
 import { Skeleton, Tabs, buttonClass } from './ui'
 import type { TabItem } from './ui'
 import { isReportReviewOn } from '../lib/reportReview'
+import { formatDate } from '../lib/format'
 
 interface Tab {
   to: string
@@ -42,15 +44,34 @@ function tabsFor(role: UserRole | undefined): Tab[] {
   return MANAGER_TABS
 }
 
+/** 1-based number of the open tab («Лист 2/6»); 1 when nothing matches. */
+function sheetIndex(items: TabItem[], pathname: string): number {
+  const path = pathname.replace(/\/+$/, '')
+  const i = items.findIndex((it) => (it.end ? path === it.to : path === it.to || path.startsWith(`${it.to}/`)))
+  return i < 0 ? 1 : i + 1
+}
+
+/** One cell of the title block: caption (desktop only, read by screen readers everywhere) + value. */
+function StampCell({ area, label, className, children }: { area: string; label: string; className?: string; children: ReactNode }) {
+  return (
+    <div className={`flex min-w-0 items-baseline gap-2 bg-page px-2 py-1 lg:px-3 ${className ?? ''}`} style={{ gridArea: area }}>
+      <dt className="sr-only lg:not-sr-only lg:shrink-0 lg:text-meta lg:text-muted-strong">{label}</dt>
+      <dd className="m-0 min-w-0">{children}</dd>
+    </div>
+  )
+}
+
 /**
- * 03 §2.2 `shell-project`: header, project name + status chip (if not active),
- * address, tabs by role. Tabs show while the project loads.
+ * 03 §2.2 `shell-project`: header, title block («Чертёж»: the stamp of a drawing —
+ * Объект | Адрес | Дата | Ответственный | Лист, 1 px lines), tabs by role.
+ * Phone: two rows (object · sheet / address · date). Tabs show while the project loads.
  */
 export function ProjectLayout() {
   const { id } = useParams<{ id: string }>()
   const { profile } = useAuth()
   const { project, loading, error } = useProject(id)
   const { t } = useTranslation()
+  const { pathname } = useLocation()
   const onPeople = useMatch('/project/:id/settings') !== null
   const onLinks = useMatch('/project/:id/links') !== null
 
@@ -67,20 +88,46 @@ export function ProjectLayout() {
     to: tab.to ? `/project/${id}/${tab.to}` : `/project/${id}`,
     end: tab.end,
   }))
+  const sheet = `${sheetIndex(items, pathname)}/${items.length}`
+  // The owner is the responsible person; other roles do not load the owner's name here.
+  const ownerName = role === 'gc' ? profile?.full_name : null
 
   return (
     <div className="min-h-screen bg-page text-fg">
       <AppHeader>
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-1 px-4 pt-2 pb-3 lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-3 lg:pt-0 lg:pb-0">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 pt-2 pb-3 lg:flex-row lg:items-center lg:gap-x-3 lg:pt-1 lg:pb-1">
           {project ? (
             <>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 className="m-0 min-w-0 text-h1 font-medium lg:text-h2 [overflow-wrap:anywhere]">{project.name}</h1>
-                {project.status !== 'active' ? <ProjectStatusBadge status={project.status} /> : null}
-              </div>
-              {project.address ? <p className="m-0 text-body text-muted-strong lg:text-meta [overflow-wrap:anywhere]">{project.address}</p> : null}
+              <dl
+                aria-label={t('project.stamp.label')}
+                data-stamp=""
+                className="m-0 grid min-w-0 flex-1 gap-px border border-line bg-line [grid-template-areas:'o_s''a_d'] grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,auto)_minmax(0,1fr)_auto_auto_auto] lg:[grid-template-areas:'o_a_d_r_s']"
+              >
+                <StampCell area="o" label={t('project.stamp.object')}>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <h1 className="m-0 min-w-0 text-h1 font-medium lg:text-h3 [overflow-wrap:anywhere]">{project.name}</h1>
+                    {project.status !== 'active' ? <ProjectStatusBadge status={project.status} /> : null}
+                  </span>
+                </StampCell>
+                <StampCell area="a" label={t('project.stamp.address')}>
+                  <span className="text-body text-muted-strong lg:text-meta [overflow-wrap:anywhere]">{project.address || '—'}</span>
+                </StampCell>
+                <StampCell area="d" label={t('project.stamp.date')}>
+                  <span className="num text-body lg:text-meta">{formatDate(new Date().toISOString())}</span>
+                </StampCell>
+                {ownerName ? (
+                  <StampCell area="r" label={t('project.stamp.owner')} className="max-lg:hidden">
+                    <span className="text-body lg:text-meta [overflow-wrap:anywhere]">{ownerName}</span>
+                  </StampCell>
+                ) : (
+                  <div aria-hidden="true" className="hidden bg-page lg:block" style={{ gridArea: 'r' }} />
+                )}
+                <StampCell area="s" label={t('project.stamp.sheet')}>
+                  <span className="num text-body lg:text-meta">{sheet}</span>
+                </StampCell>
+              </dl>
               {canReview ? (
-                <Link to={`/review?project=${project.id}`} data-review-entry className={buttonClass({ variant: 'secondary' }, 'self-start lg:ml-auto lg:self-center')}>
+                <Link to={`/review?project=${project.id}`} data-review-entry className={buttonClass({ variant: 'secondary' }, 'self-start lg:self-center')}>
                   {t('review.openQueue')}
                 </Link>
               ) : null}
