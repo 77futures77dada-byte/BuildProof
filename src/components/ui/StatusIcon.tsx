@@ -11,7 +11,14 @@ function Shape({ kind, maskId }: { kind: StatusKind; maskId: string }) {
     case 'accepted':
       return <circle cx="10" cy="10" r="6" fill="currentColor" />
     case 'pending':
-      return <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="2.5" />
+      // ring + diagonal hatching inside («ждёт проверки» is hatched, «проверено» solid)
+      return <>
+        <clipPath id={maskId}><circle cx="10" cy="10" r="5.75" /></clipPath>
+        <g clipPath={`url(#${maskId})`} stroke="currentColor" strokeWidth="1.25">
+          <path d="M2 10L10 2M2 14L14 2M2 18L18 2M6 18L18 6M10 18L18 10" />
+        </g>
+        <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="2.5" />
+      </>
     case 'noreports':
       return <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="3.2 2.3" />
     case 'verified':
