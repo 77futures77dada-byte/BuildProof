@@ -208,6 +208,12 @@
     "noId": "The site was not created. Try again."
   },
   "overview": {
+    "issueCols": {
+      "no": "No.",
+      "title": "Issue",
+      "due": "Due",
+      "urgency": "Urgency"
+    },
     "loading": "Loading project…",
     "loadFailed": "Could not load the project.",
     "readiness": "Progress",

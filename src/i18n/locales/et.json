@@ -208,6 +208,12 @@
     "noId": "Objekti ei loodud. Proovige uuesti."
   },
   "overview": {
+    "issueCols": {
+      "no": "Nr",
+      "title": "Probleem",
+      "due": "Tähtaeg",
+      "urgency": "Kiireloomulisus"
+    },
     "loading": "Objekti laadimine…",
     "loadFailed": "Objekti laadimine ebaõnnestus.",
     "readiness": "Valmidus",
