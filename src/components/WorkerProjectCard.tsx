@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { DashboardProject } from '../hooks/useProjects'
 import { formatDate } from '../lib/format'
 import { ProgressBar } from './ui'
+import { ChevronRightIcon } from './icons'
 
 /**
  * Worker's site tile (03 §4.4): name, figure, bar, «Ваш последний отчёт: {дата}»
@@ -29,9 +30,7 @@ export function WorkerProjectCard({ project }: { project: DashboardProject }) {
             : t('dashboard.workerNoReport')}
         </span>
       </div>
-      <svg aria-hidden="true" viewBox="0 0 20 20" width="24" height="24" className="shrink-0">
-        <path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <ChevronRightIcon />
     </Link>
   )
 }

@@ -9,6 +9,7 @@ import { Button, Disclosure, NetBar, Sheet, SkeletonRows } from '../components/u
 import { ErrorMessage } from '../components/ErrorMessage'
 import { IssueForm } from '../components/IssueForm'
 import { IssueCard } from '../components/IssueCard'
+import { WarningIcon } from '../components/icons'
 
 // Raise an issue: anyone on site. Move it through statuses: gc/foreman only.
 // (RLS matches: issues_insert allows worker, issues_update does not.)
@@ -83,7 +84,7 @@ export function IssuesView({
       <NetBar />
       <h2 className="m-0 text-h2 font-medium text-fg">{t('issues.title')}</h2>
       {canCreate ? (
-        <Button variant="primary" block onClick={() => setShowForm(true)} className="sm:w-auto sm:self-start">{t('issues.create')}</Button>
+        <Button variant="primary" block onClick={() => setShowForm(true)} className="sm:w-auto sm:self-start"><WarningIcon />{t('issues.create')}</Button>
       ) : null}
 
       {loading ? (

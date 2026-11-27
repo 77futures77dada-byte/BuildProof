@@ -30,7 +30,7 @@ export function ClientProjectView({ data, showTitle = false }: ClientProjectView
       <p data-client-disclaimer className="m-0 rounded-card border border-line bg-surface p-3 text-body font-medium">{t(disclaimerKey)}</p>
 
       {data.stages.length === 0 ? (
-        <EmptyState text={t('clientView.empty')} who={t('clientView.emptyWho')} />
+        <EmptyState tool="level" text={t('clientView.empty')} who={t('clientView.emptyWho')} />
       ) : (
         <ul className="m-0 flex list-none flex-col p-0" data-client-stages>
           {data.stages.map((s, si) => {
