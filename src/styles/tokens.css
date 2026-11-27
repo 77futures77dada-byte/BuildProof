@@ -34,6 +34,27 @@
 @font-face { font-family: "Inter Fallback"; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular");
   size-adjust: 107.12%; ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%; }
 
+/* ---------- fonts: IBM Plex Mono 400 (OFL, public/fonts/ibm-plex-mono/OFL.txt) ---------- */
+/* «Чертёж» (owner 2026-11-27): figures, dates, percents and sheet numbers in mono, like a drawing.
+   Files and unicode-range from @fontsource/ibm-plex-mono@5.3.0 (400.css); weight 400 only. */
+@font-face {
+  font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("/fonts/ibm-plex-mono/ibm-plex-mono-cyrillic-400-normal.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("/fonts/ibm-plex-mono/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* ---------- colour: light (navy palette on white) ---------- */
 /* Brand navy (owner 2026-11-28: «чёрный выглядит дёшево и просто»). Every pair is
    checked by scripts/check-contrast.mjs; a failing pair changes the colour, not the threshold. */
@@ -60,9 +81,13 @@
   --scrim: rgba(4, 16, 30, .72);
   --on-scrim: #FFFFFF;
   --focus: #0A4478;
-  --elev-card: 0 1px 2px rgba(11, 42, 74, .06), 0 8px 24px -12px rgba(11, 42, 74, .22);
-  --elev-sheet: 0 -8px 32px rgba(11, 42, 74, .22);
-  --elev-press: 0 2px 0 rgba(11, 42, 74, .22);
+  /* «Чертёж»: no shadows; parts differ by a 1 px line and hatching */
+  --elev-card: none;
+  --elev-sheet: none;
+  --elev-press: none;
+  /* hatching: «waiting for review» (diagonal 45°), on top of a 1 px status edge */
+  --hatch-pending: repeating-linear-gradient(-45deg, var(--pending-ink) 0 1.5px, transparent 1.5px 6px);
+  --hatch-line: repeating-linear-gradient(-45deg, var(--line-strong) 0 1px, transparent 1px 6px);
 
   /* always-dark navy bands (landing night sections, phone bezel, logo tile) */
   --inverse-bg: #0B2A4A;
@@ -128,9 +153,6 @@
     --pending-ink: #D9962B; --ok-ink: #2FB67E; --stale-ink: #FF6B6B;
     --warn-bg: #3A2408; --warn-border: #FF9A4D;
     --scrim: rgba(2, 10, 20, .72);
-    --elev-card: 0 8px 24px -12px rgba(0, 0, 0, .55);
-    --elev-sheet: 0 -8px 32px rgba(0, 0, 0, .55);
-    --elev-press: 0 2px 0 rgba(0, 0, 0, .35);
     --inverse-bg: #061A30; --inverse-deep: #041426; --inverse-field: #0B2A4A; --inverse-line: #24476F;
     --photo-ph: #24476F; --grid-line: rgba(238, 243, 249, .10);
   }
@@ -144,9 +166,6 @@
   --pending-ink: #D9962B; --ok-ink: #2FB67E; --stale-ink: #FF6B6B;
   --warn-bg: #3A2408; --warn-border: #FF9A4D;
   --scrim: rgba(2, 10, 20, .72);
-  --elev-card: 0 8px 24px -12px rgba(0, 0, 0, .55);
-  --elev-sheet: 0 -8px 32px rgba(0, 0, 0, .55);
-  --elev-press: 0 2px 0 rgba(0, 0, 0, .35);
   --inverse-bg: #061A30; --inverse-deep: #041426; --inverse-field: #0B2A4A; --inverse-line: #24476F;
   --photo-ph: #24476F; --grid-line: rgba(238, 243, 249, .10);
 }
@@ -178,17 +197,15 @@
   --color-on-inverse: var(--inverse-fg);
   --color-inverse-line: var(--inverse-line);
 
-  --shadow-card: var(--elev-card);
-  --shadow-sheet: var(--elev-sheet);
-  --shadow-press: var(--elev-press);
 }
 @theme static {
   --font-sans: "Inter", "Inter Fallback", system-ui, sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --radius-chip: 8px;
-  --radius-control: 12px;
-  --radius-card: 16px;
-  --radius-sheet: 20px;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  /* «Чертёж»: square-ish corners, 2–4 px; rounded-full only for dots and round icons */
+  --radius-chip: 2px;
+  --radius-control: 3px;
+  --radius-card: 4px;
+  --radius-sheet: 4px;
   /* role scale (02-type §6.1); nothing below 17 px */
   --text-meta: 16px;   --text-meta--line-height: 1.35; /* desktop (lg:) secondary captions only — check-tokens */
   --text-body: 17px;   --text-body--line-height: 1.4;
@@ -235,4 +252,15 @@
   [data-zone="field"] :is(input, select, textarea) { font-size: max(18px, 1em); }
 }
 
-.num-col { font-variant-numeric: tabular-nums; } /* columns, dates, time only */
+/* figures, dates, percents, sheet numbers: IBM Plex Mono 400, tabular (02-type «Чертёж»).
+   Weight is pinned to 400 (no faux bold in the 500 worker zone). */
+.num, .num-col {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+/* hatching fills (status «ждёт проверки») */
+.hatch-pending { background-image: var(--hatch-pending); }
+.hatch-line { background-image: var(--hatch-line); }

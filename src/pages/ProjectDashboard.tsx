@@ -258,7 +258,7 @@ export function ProjectDashboardView({
   const desktop = useMediaQuery(LG_QUERY)
 
   const stateCard = (
-    <section className={desktop ? 'flex flex-col gap-3' : 'flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-card'}>
+    <section className={desktop ? 'flex flex-col gap-3' : 'flex flex-col gap-3 rounded-card border border-line bg-surface p-4'}>
       <p className="m-0 text-figure font-medium">{t('overview.readyPercent', { percent: overallPercent })}</p>
       <ProgressBar value={overallPercent} thickness="thick" label={t('overview.readiness')} />
       {isManager ? (
@@ -577,7 +577,7 @@ function IssueRow({ issue, dense = false }: { issue: ActiveIssue; dense?: boolea
 function HousePlaceholder() {
   const { t } = useTranslation()
   return (
-    <div className="flex h-[300px] items-end rounded-2xl border border-inverse-line p-4 text-body text-on-inverse" style={{ background: 'var(--house-bg)' }}>
+    <div className="flex h-[300px] items-end rounded-card border border-inverse-line p-4 text-body text-on-inverse" style={{ background: 'var(--house-bg)' }}>
       {t('house.title')}
     </div>
   )
