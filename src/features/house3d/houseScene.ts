@@ -6,6 +6,7 @@ import { HOUSE, HOUSE_BOUNDS, HOUSE_LINES, type HouseLine } from './houseGeometr
 import { DEFAULT_VIEW, EXPLODE_DIRECTION, EXPLODE_DISTANCE, STAGE_VIEWS, buildStageGroups, doneCount, type StageGroup } from './stageElements'
 import { CONTOUR_COLOR, GLOW_WIDTH, HOUSE_BG, HOUSE_GRID, HOUSE_GRID_SUB, HOUSE_OPACITY, STAGE_COLORS, resolveColor } from './palette'
 import { STAGE_PARTS, type HouseRendererSnapshot, type StagePart } from './types'
+import { annotationPad, createAnnotations, type Callout } from './houseAnnotations'
 
 export const TIMING = {
   select: 700, grow: 900, stagger: 60, playback: 6000, autorotateResume: 3000, hover: 180,
@@ -62,6 +63,8 @@ export interface HouseScene {
   play: (order: StagePart[]) => void
   stopPlayback: () => void
   setReducedMotion: (reduced: boolean) => void
+  /** Stage callouts drawn over the model (name + percent on a leader). */
+  setCallouts: (callouts: Callout[]) => void
   dispose: () => HouseRendererSnapshot
 }
 
@@ -71,6 +74,8 @@ export function createHouseScene(root: HTMLElement, options: HouseSceneOptions):
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer.setClearColor(resolveColor(HOUSE_BG))
   renderer.localClippingEnabled = true
   root.appendChild(renderer.domElement)
+  if (getComputedStyle(root).position === 'static') root.style.position = 'relative'
+  const annotations = createAnnotations(root)
 
   const scene = new THREE.Scene()
   const camera = new THREE.OrthographicCamera(-8, 8, 8, -8, .1, 100)
@@ -204,6 +209,16 @@ export function createHouseScene(root: HTMLElement, options: HouseSceneOptions):
     contourLine.opacity = contourOpacity; contourGlow.opacity = HOUSE_OPACITY.glow * 1.4 * contourOpacity
   }
 
+  const partOffsets = Object.fromEntries(STAGE_PARTS.map(part => [part, new THREE.Vector3()])) as Record<StagePart, THREE.Vector3>
+  const drawAnnotations = (now: number) => {
+    for (const part of STAGE_PARTS) {
+      const view = parts[part], offset = partOffsets[part].copy(view.root.position)
+      // windows slide out one by one along their wall normal; the anchor sits on the front wall
+      if (EXPLODE_DIRECTION[part] === 'element' && !reduced) offset.z += view.explode.get(now) * EXPLODE_DISTANCE
+    }
+    annotations.draw(camera, root.clientWidth, root.clientHeight, partOffsets)
+  }
+
   const right = new THREE.Vector3(), up = new THREE.Vector3(), corner = new THREE.Vector3()
   const applyCamera = (now: number) => {
     const az = azimuth.get(now), el = elevation.get(now)
@@ -220,8 +235,11 @@ export function createHouseScene(root: HTMLElement, options: HouseSceneOptions):
       corner.set(x, y, z).sub(target)
       halfX = Math.max(halfX, Math.abs(corner.dot(right))); halfY = Math.max(halfY, Math.abs(corner.dot(up)))
     }
-    const aspect = root.clientWidth / Math.max(root.clientHeight, 1)
-    const halfHeight = Math.max(halfY, halfX / aspect) * 1.08 / zoom.get(now)
+    // Leave room around the model for the level marks (left), callouts (right) and the dimension line (below).
+    const width = Math.max(root.clientWidth, 1), height = Math.max(root.clientHeight, 1), aspect = width / height
+    const padX = annotationPad(width), padY = Math.min(44, height * .12)
+    halfX *= width / Math.max(width - 2 * padX, 1); halfY *= height / Math.max(height - 2 * padY, 1)
+    const halfHeight = Math.max(halfY, halfX / aspect) * 1.04 / zoom.get(now)
     camera.left = -halfHeight * aspect; camera.right = halfHeight * aspect; camera.top = halfHeight; camera.bottom = -halfHeight
     camera.updateProjectionMatrix()
   }
@@ -242,6 +260,7 @@ export function createHouseScene(root: HTMLElement, options: HouseSceneOptions):
     }
     applyParts(now); applyCamera(now)
     renderer.render(scene, camera)
+    drawAnnotations(now)
     const growing = growStart !== null && now - growStart < TIMING.grow + 50
     const animating = growing || !!playback || autorotating(now) || contourDim.active(now) || azimuth.active(now) || elevation.active(now) || zoom.active(now)
       || STAGE_PARTS.some(part => parts[part].dim.active(now) || parts[part].explode.active(now) || parts[part].hover.active(now))
@@ -381,8 +400,10 @@ export function createHouseScene(root: HTMLElement, options: HouseSceneOptions):
     }
     invalidate()
   }
+  const setCallouts = (callouts: Callout[]) => { annotations.setCallouts(callouts); invalidate() }
   const dispose = (): HouseRendererSnapshot => {
     disposed = true
+    annotations.dispose()
     if (raf) cancelAnimationFrame(raf)
     window.clearTimeout(resumeTimer)
     resizeObserver.disconnect(); intersection.disconnect(); document.removeEventListener('visibilitychange', onVisibility)
@@ -397,5 +418,5 @@ export function createHouseScene(root: HTMLElement, options: HouseSceneOptions):
     return snapshot
   }
 
-  return { setProgress, select, play, stopPlayback, setReducedMotion, dispose }
+  return { setProgress, select, play, stopPlayback, setReducedMotion, setCallouts, dispose }
 }

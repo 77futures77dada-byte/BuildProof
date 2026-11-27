@@ -17,7 +17,7 @@ export function StageCard({ stage, canEdit, onCommit, historyToken }: StageCardP
       <div className="flex items-center justify-between gap-3">
         <h3 className="m-0 min-w-0 text-h3 font-medium [overflow-wrap:anywhere]">{stageLabel(stage.name)}</h3>
         {!canEdit ? (
-          <span className="shrink-0 text-h3 font-medium">
+          <span className="num shrink-0 text-h3">
             {Math.round(stage.progressPercent)}%
           </span>
         ) : null}

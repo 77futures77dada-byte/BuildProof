@@ -22,6 +22,8 @@ export function useHouseStrings() {
     hint: t('house.hint'),
     updated: t('house.updated'),
     clearSelection: t('house.clearSelection'),
+    scrollBack: t('house.scrollBack'),
+    scrollForward: t('house.scrollForward'),
     play: t('house.play'),
     playing: t('house.playing'),
     playInterrupt: t('house.playInterrupt'),

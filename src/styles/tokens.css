@@ -115,6 +115,8 @@
   --house-electric: #FFF176;
   --house-plumbing: #60A5FA;
   --house-finish: #F0ABFC;
+  /* drawing annotations on the model: dimension / level lines, their numbers, callout leaders */
+  --house-dim: #9FC1DC;
 
   /* illustration palette: landing demo plan (fixed artwork, same in both themes) */
   --illu-plan: #0B2A4A;

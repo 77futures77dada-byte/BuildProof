@@ -45,7 +45,7 @@ export function Tariff() {
             {priceTable().map((row) => (
               <tr key={row.objects}>
                 <td className={cx('px-3 py-3 align-top', row.capped ? 'rounded-l-control border-y border-l border-fg' : 'border-b border-line')}>
-                  {row.capped ? t(email ? 'tariff.capRow' : 'tariff.capRowNoContact', { from: row.objects, max: p.capMaxObjects }) : t('tariff.objects', { count: row.objects })}
+                  {row.capped ? t(email ? 'tariff.capRow' : 'tariff.capRowNoContact', { from: row.objects, max: p.capMaxObjects }) : <span className="num-col">{t('tariff.objects', { count: row.objects })}</span>}
                 </td>
                 <td className={cx('px-3 py-3 text-right align-top whitespace-nowrap', row.capped ? 'rounded-r-control border-y border-r border-fg' : 'border-b border-line')}>
                   <span className="num-col text-h3">{row.eur} €</span>

@@ -12,13 +12,13 @@ export function StageRows({ stages, selected = null, onSelect }: { stages: Mappe
       const body = <>
         <span className="flex items-baseline justify-between gap-3">
           <span className="truncate text-body text-on-inverse">{stage.name}</span>
-          <span className="text-body font-medium tabular-nums text-on-inverse">{percent}%</span>
+          <span className="font-mono text-body font-medium tabular-nums text-on-inverse">{percent}%</span>
         </span>
-        <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-inverse-line">
-          <span className="block h-full rounded-full" style={{ width: `${percent}%`, background: color }} />
+        <span className="mt-1.5 block h-1.5 overflow-hidden rounded-chip bg-inverse-line">
+          <span className="block h-full" style={{ width: `${percent}%`, background: color }} />
         </span>
       </>
-      const base = 'block w-full rounded-lg border-l-4 px-3 py-2 text-left'
+      const base = 'block w-full rounded-control border-l-4 px-3 py-2 text-left'
       return <li key={stage.key}>
         {onSelect && isStagePart(part)
           ? <button type="button" aria-pressed={selected === part} onClick={() => onSelect(part)} style={{ borderLeftColor: color }}

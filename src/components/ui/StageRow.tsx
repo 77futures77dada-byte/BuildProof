@@ -31,9 +31,10 @@ export function StageRow({ name, percent, status, meta, onPress, actions, childr
     const line = (
       <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
         <span className="flex items-baseline justify-between gap-2">
-          <span className="min-w-0 truncate text-body" title={typeof name === 'string' ? name : state?.fullName}>{name}</span>
-          <span className="flex shrink-0 items-baseline gap-1.5 text-body font-medium" title={state?.title}>
-            {pct}%
+          {/* the name wraps (up to two lines, hyphenated) instead of being cut: «Фундамент» stays whole */}
+          <span className="line-clamp-2 min-w-0 text-body hyphens-auto [overflow-wrap:break-word]" title={typeof name === 'string' ? name : state?.fullName}>{name}</span>
+          <span className="flex shrink-0 items-baseline gap-1 text-body lg:text-meta" title={state?.title}>
+            <span className="num">{pct}%</span>
             <span aria-hidden="true" className="inline-block w-4 text-center">{pct >= 100 ? '✓' : pct > 0 ? '◐' : '○'}</span>
             {state ? <span className="sr-only">{state.label}</span> : null}
           </span>
@@ -62,10 +63,10 @@ export function StageRow({ name, percent, status, meta, onPress, actions, childr
     <>
       <span className="flex items-baseline justify-between gap-3">
         <span className="min-w-0 text-field [overflow-wrap:anywhere]">{name}</span>
-        <span className="shrink-0 text-h3 font-medium">{pct}%</span>
+        <span className="num shrink-0 text-h3">{pct}%</span>
       </span>
       <ProgressBar value={pct} />
-      {meta ? <span className="text-body">{meta}</span> : null}
+      {meta ? <span className="num-col text-body">{meta}</span> : null}
     </>
   )
   const interactive = onPress && variant !== 'readonly'

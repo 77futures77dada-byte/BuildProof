@@ -54,7 +54,7 @@ export function ProjectCard({ to, name, subtitle, percent, percentLabel, chips, 
       {percent !== undefined ? (
         <div className="flex flex-col gap-2">
           <p className="m-0 flex items-baseline gap-2">
-            <span className="text-figure font-medium">{Math.round(percent)}%</span>
+            <span className="num text-figure">{Math.round(percent)}%</span>
             {percentLabel ? <span className="text-body">{percentLabel}</span> : null}
           </p>
           <ProgressBar value={percent} />

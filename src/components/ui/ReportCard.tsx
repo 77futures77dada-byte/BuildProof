@@ -45,8 +45,8 @@ export function ReportCard({ stage, from, to, author, sentAt, status, reason, ph
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">{stage}</p>
         <p className="m-0 flex items-center gap-2 text-field font-medium tabular-nums">
-          {from !== undefined ? <><span>{from}%</span><Arrow /></> : null}
-          <span>{to}%</span>
+          {from !== undefined ? <><span className="num">{from}%</span><Arrow /></> : null}
+          <span className="num">{to}%</span>
         </p>
         {author || sentAt ? (
           <p className="m-0 text-body font-medium">
