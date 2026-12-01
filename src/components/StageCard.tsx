@@ -30,7 +30,7 @@ export function StageCard({ stage, canEdit, onCommit, historyToken }: StageCardP
           onCommit={(percent) => onCommit(stage.id, percent)}
         />
       ) : (
-        <ProgressBar value={stage.progressPercent} />
+        <ProgressBar value={stage.progressPercent} thresholdLabel />
       )}
 
       <StageHistoryPanel projectStageId={stage.id} refreshToken={historyToken} />

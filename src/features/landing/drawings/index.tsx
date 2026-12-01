@@ -27,6 +27,7 @@ export function DrawingsSection({ copy }: { copy: LandingCopy }) {
                   <span className="dwg-stage">
                     {c.stageLabel}: {item.stage}
                   </span>
+                  <span className="dwg-typical">{c.typical}</span>
                 </div>
                 <h3>{item.title}</h3>
                 <Drawing label={item.title} />

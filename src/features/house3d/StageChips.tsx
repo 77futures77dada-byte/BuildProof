@@ -8,16 +8,24 @@ const Chevron = ({ back }: { back?: boolean }) => <svg viewBox="0 0 16 16" class
 /**
  * One scrolling row of stage chips (compact model). The native scrollbar is hidden;
  * an edge that has more chips behind it fades out and carries an arrow button
- * (48 px on touch, 36 px with a mouse) that scrolls by most of the visible width.
+ * (48 px on touch, 36 px with a mouse, reachable by Tab) that scrolls by most of the
+ * visible width and says how many chips are hidden on that side («+3»).
  */
 export function StageChipStrip({ label, children }: { label: string; children: ReactNode }) {
   const t = useHouseStrings()
   const strip = useRef<HTMLDivElement>(null)
-  const [edges, setEdges] = useState({ start: false, end: false })
+  const [edges, setEdges] = useState({ start: 0, end: 0 })
   const update = useCallback(() => {
     const el = strip.current
     if (!el) return
-    const start = el.scrollLeft > 1, end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+    // chips not fully visible on each side
+    const box = el.getBoundingClientRect()
+    let start = 0, end = 0
+    for (const chip of Array.from(el.children)) {
+      const r = chip.getBoundingClientRect()
+      if (r.left < box.left - 1) start++
+      else if (r.right > box.right + 1) end++
+    }
     setEdges(prev => (prev.start === start && prev.end === end ? prev : { start, end }))
   }, [])
   useEffect(() => {
@@ -29,10 +37,10 @@ export function StageChipStrip({ label, children }: { label: string; children: R
     return () => { observer.disconnect(); el.removeEventListener('scroll', update) }
   }, [update])
   const scroll = (direction: -1 | 1) => strip.current?.scrollBy({ left: direction * strip.current.clientWidth * .7 })
-  const arrow = 'inline-flex size-12 cursor-pointer items-center justify-center rounded-control border border-inverse-line text-on-inverse pointer-fine:size-9 hover:border-on-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-inverse'
+  const arrow = 'inline-flex h-12 min-w-12 cursor-pointer items-center justify-center gap-0.5 rounded-control px-1.5 pointer-fine:h-9 pointer-fine:min-w-9 border border-inverse-line text-on-inverse hover:border-on-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-inverse'
   return <div className="relative">
     <div ref={strip} role="group" aria-label={label} className="house3d-chips flex gap-1.5 overflow-x-auto">{children}</div>
-    {edges.start ? <div className="house3d-chip-edge house3d-chip-edge--start"><button type="button" tabIndex={-1} aria-label={t.scrollBack} onClick={() => scroll(-1)} className={arrow} style={{ background: 'var(--house-bg)' }}><Chevron back /></button></div> : null}
-    {edges.end ? <div className="house3d-chip-edge house3d-chip-edge--end"><button type="button" tabIndex={-1} aria-label={t.scrollForward} onClick={() => scroll(1)} className={arrow} style={{ background: 'var(--house-bg)' }}><Chevron /></button></div> : null}
+    {edges.start ? <div className="house3d-chip-edge house3d-chip-edge--start"><button type="button" aria-label={t.scrollBack(edges.start)} onClick={() => scroll(-1)} className={arrow} style={{ background: 'var(--house-bg)' }}><Chevron back /><span className="num font-mono" aria-hidden>+{edges.start}</span></button></div> : null}
+    {edges.end ? <div className="house3d-chip-edge house3d-chip-edge--end"><button type="button" aria-label={t.scrollForward(edges.end)} onClick={() => scroll(1)} className={arrow} style={{ background: 'var(--house-bg)' }}><span className="num font-mono" aria-hidden>+{edges.end}</span><Chevron /></button></div> : null}
   </div>
 }

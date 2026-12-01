@@ -28,6 +28,11 @@ export function DemoHouseAnimation({ copy }: { copy: LandingCopy }) {
   return (
     <figure className="anim">
       <svg viewBox="0 0 360 250" role="img" aria-label={h.animLabel} fontSize={11}>
+        {/* «Демо-объект» stamp in the sheet corner: stays on any crop of the picture */}
+        <g className="stamp">
+          <rect x="246" y="6" width="108" height="22" />
+          <text x="300" y="21" textAnchor="middle">{h.demoTag.toUpperCase()}</text>
+        </g>
         {/* the whole house, faint: not built yet */}
         <g className="ghost">
           <path d={FOUNDATION} />

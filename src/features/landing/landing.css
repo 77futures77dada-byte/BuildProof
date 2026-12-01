@@ -115,6 +115,8 @@ html:has(.lp) { scroll-behavior: smooth; }
 .lp .anim .grow { stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: var(--to, 0);
   animation: lp-draw 10s var(--at, 0s) infinite both; }
 .lp .anim .lvl path, .lp .anim .dimline path { stroke: var(--ink-2); stroke-width: 1; }
+.lp .anim .stamp rect { fill: none; stroke: currentColor; stroke-width: 1; }
+.lp .anim .stamp text { fill: var(--ink); letter-spacing: .06em; }
 .lp .anim text { font-family: var(--font-mono); font-weight: 400; fill: var(--ink-2); }
 .lp .anim-stages { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 17px; }
 .lp .anim-stages li { animation: lp-show 10s var(--at, 0s) infinite both; }
@@ -141,6 +143,7 @@ html:has(.lp) { scroll-behavior: smooth; }
 @media (min-width: 1080px) { .lp .dwg-sheet { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .lp .dwg-cell { background: var(--paper); padding: 0 16px 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .lp .dwg-title { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 -16px; padding: 8px 16px; border-bottom: 1px solid var(--line); font: 400 17px/1.4 var(--mono); color: var(--ink-2); }
+.lp .dwg-typical { flex-basis: 100%; color: var(--ink); }
 .lp .dwg-cell h3 { font-size: 19px; }
 .lp .dwg { display: block; width: 100%; height: auto; color: var(--ink); }
 .lp .dwg * { vector-effect: non-scaling-stroke; }

@@ -123,6 +123,7 @@ export const en: LandingCopy = {
     title: 'For every stage: a photo and a percentage.',
     lead: 'A site is split into stages. Below are typical details of those stages, for orientation: what the crew photographs and marks. Dimensions in millimetres, levels in metres.',
     sheet: 'Sheet',
+    typical: 'Typical detail, dimensions approximate',
     stageLabel: 'Stage',
     items: {
       foundation: { stage: 'Foundation', title: 'Strip foundation, section', notes: ['XPS insulation 100', 'Sand and gravel bed 100', 'Floor slab 120 on XPS 100'] },
