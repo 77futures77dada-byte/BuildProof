@@ -1,3 +1,4 @@
+import { FOUNDER } from '../../config/founder'
 import { priceTable } from '../../config/pricing'
 import { isPlaceholder, LEGAL } from '../../config/legal'
 import type { LandingCopy } from './copy'
@@ -167,5 +168,27 @@ export function Footer({ copy }: { copy: LandingCopy }) {
         </div> : null}
       </div>
     </footer>
+  )
+}
+
+/** «Кто делает»: only once the owner has filled src/config/founder.ts; no photo. */
+export function FounderSection({ copy }: { copy: LandingCopy }) {
+  if (!FOUNDER) return null
+  const f = copy.founder
+  return (
+    <section className="sec" id="founder" aria-labelledby="founder-title">
+      <div className="in founder">
+        <div className="eyebrow">{f.eyebrow}</div>
+        <h2 id="founder-title">{FOUNDER.name}</h2>
+        <ul>
+          {FOUNDER.about.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p className="founder-contact">
+          {f.contact}: {FOUNDER.contact}
+        </p>
+      </div>
+    </section>
   )
 }

@@ -1,97 +1,28 @@
 import type { LandingCopy } from './copy'
-import { DEMO_OBJECTS, HERO_STALE_OBJECT, isPending, objectTotals } from './demoObjects'
-import { Pill } from './parts'
+import { DemoHouseAnimation } from './DemoHouseAnimation'
 
-function OwnerDashboard({ copy }: { copy: LandingCopy }) {
-  const d = copy.dashboard
-  const house = objectTotals(DEMO_OBJECTS.house.stages)
-  const flat = objectTotals(DEMO_OBJECTS.flat.stages)
-  const housePending = DEMO_OBJECTS.house.stages.filter(isPending).length
-  const flatPending = DEMO_OBJECTS.flat.stages.filter(isPending).length
-  const o = d.objects
-
-  return (
-    <div className="app" role="img" aria-label={d.aria}>
-      <div className="app-top">
-            <b>{d.title()}</b>
-        <span>{d.now}</span>
-      </div>
-      <ul className="objs">
-        {/* The stalled site comes first: it is what the owner must notice. */}
-        <li className="obj">
-          <div>
-            <h3>{o.voru.name}</h3>
-            <div className="meta">{d.reportedBy(o.voru.who, o.voru.when)}</div>
-          </div>
-          <div className="pct">
-            {HERO_STALE_OBJECT.accepted}%<small>{d.accepted}</small>
-          </div>
-          <div className="bar">
-            <i style={{ width: `${HERO_STALE_OBJECT.accepted}%` }} />
-          </div>
-          <div className="tags">
-            <Pill tone="bad">{o.voru.fresh}</Pill>
-            <Pill tone="bad">{o.voru.issue}</Pill>
-          </div>
-        </li>
-        <li className="obj">
-          <div>
-            <h3>{o.elva.name}</h3>
-            <div className="meta">{d.reportedBy(o.elva.who, o.elva.when)}</div>
-          </div>
-          <div className="pct">
-            {house.accepted}%<small>{d.withPending(house.withPending)}</small>
-          </div>
-          <div className="bar">
-            <u style={{ width: `${house.withPending}%` }} />
-            <i style={{ width: `${house.accepted}%` }} />
-          </div>
-          <div className="tags">
-            <Pill tone="warn">{o.elva.fresh}</Pill>
-            {housePending > 0 && <Pill tone="neutral">{d.pendingCount(housePending)}</Pill>}
-          </div>
-        </li>
-        <li className="obj">
-          <div>
-            <h3>{o.tartu.name}</h3>
-            <div className="meta">{d.reportedBy(o.tartu.who, o.tartu.when)}</div>
-          </div>
-          <div className="pct">
-            {flat.accepted}%<small>{flatPending > 0 ? d.withPending(flat.withPending) : d.accepted}</small>
-          </div>
-          <div className="bar">
-            {flatPending > 0 && <u style={{ width: `${flat.withPending}%` }} />}
-            <i style={{ width: `${flat.accepted}%` }} />
-          </div>
-          <div className="tags">
-            <Pill tone="ok">{o.tartu.fresh}</Pill>
-            {flatPending > 0 && <Pill tone="neutral">{d.pendingCount(flatPending)}</Pill>}
-          </div>
-        </li>
-      </ul>
-    </div>
-  )
+/** Screenshots of the demo object, taken from the app on fixtures (docs/screens/landing/capture.mjs). */
+const SHOT = {
+  desktop: { light: '/landing/voru-overview-desktop-light.webp', dark: '/landing/voru-overview-desktop-dark.webp', w: 1440, h: 900 },
+  phone: { light: '/landing/voru-today-phone-light.webp', dark: '/landing/voru-today-phone-dark.webp', w: 780, h: 1688 },
 }
+const PHONE_MEDIA = '(max-width: 759px)'
 
-function WorkerPhone({ copy }: { copy: LandingCopy }) {
-  const p = copy.phone
-  const roof = DEMO_OBJECTS.house.stages.find((s) => s.id === 'r')
+/** One theme's screenshot: the phone screen on narrow viewports, the desktop overview otherwise. */
+function Shot({ theme, copy }: { theme: 'light' | 'dark'; copy: LandingCopy }) {
   return (
-    <div className="phone" aria-hidden="true">
-      <div className="scr">
-        <div className="queued">{p.queued}</div>
-        <div className="ph">
-          <span>{p.photoLabel}</span>
-        </div>
-        <div className="row">{p.stageNow(copy.demo.stages.house.r.name, roof?.confirmed ?? 0)}</div>
-        <div className="chips">
-          <b>+10</b>
-          <b>+25</b>
-          <b className="on">{p.all}</b>
-        </div>
-        <div className="send">{p.send}</div>
-      </div>
-    </div>
+    <picture className={`shot-${theme}`}>
+      <source media={PHONE_MEDIA} srcSet={SHOT.phone[theme]} width={SHOT.phone.w} height={SHOT.phone.h} />
+      <img
+        src={SHOT.desktop[theme]}
+        width={SHOT.desktop.w}
+        height={SHOT.desktop.h}
+        alt={`${copy.hero.demoTag}. ${copy.hero.shotAlt}`}
+        // the other theme's picture is display: none and never loads
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
   )
 }
 
@@ -117,11 +48,22 @@ export function Hero({ copy }: { copy: LandingCopy }) {
             <b>{h.trustStrong}</b>
             {h.trust}
           </p>
+          <div className="d-only">
+            <DemoHouseAnimation copy={copy} />
+          </div>
         </div>
 
-        <div className="stagewrap">
-          <OwnerDashboard copy={copy} />
-          <WorkerPhone copy={copy} />
+        <figure className="shot">
+          <div className="shot-frame">
+            <Shot theme="light" copy={copy} />
+            <Shot theme="dark" copy={copy} />
+          </div>
+          <figcaption>
+            <span className="demo-tag">{h.demoTag}</span> {h.shotCaption}
+          </figcaption>
+        </figure>
+        <div className="m-only">
+          <DemoHouseAnimation copy={copy} />
         </div>
       </div>
     </section>
