@@ -48,21 +48,20 @@ export function Hero({ copy }: { copy: LandingCopy }) {
             <b>{h.trustStrong}</b>
             {h.trust}
           </p>
-          <div className="d-only">
-            <DemoHouseAnimation copy={copy} />
-          </div>
         </div>
 
-        <figure className="shot">
-          <div className="shot-frame">
-            <Shot theme="light" copy={copy} />
-            <Shot theme="dark" copy={copy} />
-          </div>
-          <figcaption>
-            <span className="demo-tag">{h.demoTag}</span> {h.shotCaption}
-          </figcaption>
-        </figure>
-        <div className="m-only">
+        {/* right column: screenshot, then the drawn house under it (columns of about equal height);
+            on a phone the same DOM order gives text, buttons, price, screenshot, drawing */}
+        <div className="hero-visual">
+          <figure className="shot">
+            <div className="shot-frame">
+              <Shot theme="light" copy={copy} />
+              <Shot theme="dark" copy={copy} />
+            </div>
+            <figcaption>
+              <span className="demo-tag">{h.demoTag}</span> {h.shotCaption}
+            </figcaption>
+          </figure>
           <DemoHouseAnimation copy={copy} />
         </div>
       </div>

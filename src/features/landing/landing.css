@@ -76,6 +76,7 @@ html:has(.lp) { scroll-behavior: smooth; }
   .lp .hero { padding-block: 56px 72px; }
 }
 .lp .hero-copy { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+.lp .hero-visual { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-content: start; }
 .lp .sub { font-size: 19px; color: var(--ink-2); max-width: 34em; }
 .lp .sub b { color: var(--ink); font-weight: 500; }
 .lp .ctas { display: grid; gap: 12px; }
@@ -338,3 +339,11 @@ html:has(.lp) { scroll-behavior: smooth; }
 .lp footer b { color: var(--inverse-fg); font-weight: 500; }
 .lp footer mark { background: var(--warn-bg); color: var(--fg); }
 .lp footer a { color: var(--inverse-fg); display: inline-flex; align-items: center; min-height: 48px; }
+
+/* hero, desktop: the drawn house sits under the screenshot in the right column — drawing left,
+   stage list and caption right — so both hero columns end at about the same height */
+@media (min-width: 980px) {
+  .lp .hero-visual .anim { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); grid-template-rows: auto 1fr; column-gap: 24px; align-items: start; }
+  .lp .hero-visual .anim svg { grid-row: 1 / span 2; max-width: 260px; }
+  .lp .hero-visual .anim-stages { flex-direction: column; gap: 6px; }
+}
