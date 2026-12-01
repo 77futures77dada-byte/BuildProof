@@ -14,7 +14,7 @@ import { formatDate, formatDateTimeSmart, toErrorMessage } from '../lib/format'
 import { daysSince, freshnessView, isGateOpen, lastActivityAt, STALE_DAYS } from '../lib/freshness'
 import { updateStageProgress } from '../lib/stages'
 import { issueBorder } from '../lib/issues'
-import { Button, Disclosure, FreshnessChip, LG_QUERY, ProgressBar, Sheet, Skeleton, StageRow, buttonClass, useMediaQuery } from '../components/ui'
+import { Button, Disclosure, FreshnessChip, LG_QUERY, MonoNums, ProgressBar, Sheet, Skeleton, StageRow, buttonClass, useMediaQuery } from '../components/ui'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { Modal } from '../components/Modal'
 import { PhotoUploadForm } from '../components/PhotoUploadForm'
@@ -27,6 +27,7 @@ import { HouseModelBlock } from '../features/house3d/HouseModelBlock'
 import { stageColor } from '../features/house3d/palette'
 import { stagesToParts } from '../features/house3d/stagesToParts'
 import { UrgentBadge } from '../components/UrgentBadge'
+import { PlusIcon } from '../components/icons'
 
 function capabilitiesFor(role: UserRole | undefined): StageActionCapabilities {
   const manager = role === 'gc' || role === 'foreman'
@@ -260,7 +261,7 @@ export function ProjectDashboardView({
 
   const stateCard = (
     <section className={desktop ? 'flex flex-col gap-3' : 'flex flex-col gap-3 rounded-card border border-line bg-surface p-4'}>
-      <p className="num m-0 text-figure">{t('overview.readyPercent', { percent: overallPercent })}</p>
+      <p className="m-0 text-figure font-medium"><MonoNums text={t('overview.readyPercent', { percent: overallPercent })} /></p>
       <ProgressBar value={overallPercent} thickness="thick" label={t('overview.readiness')} />
       {isManager ? (
         <FreshnessChip icon={fresh.icon} className="self-start">{fresh.label}</FreshnessChip>
@@ -428,10 +429,11 @@ export function ProjectDashboardView({
           </div>
         </section>
         {/* «Чертёж»: three different forms — issue log (5) │ feed protocol (4) │ people list (3) */}
-        <div data-fit="cards" className="grid grid-cols-12 items-start gap-4">
-          <div className="col-span-5 min-w-0">{issuesBlock}</div>
-          <div className="col-span-4 min-w-0">{feedBlock}</div>
-          <div className="col-span-3 min-w-0">{knownBlock}</div>
+        {/* the cards stay direct children of data-fit (check-overflow counts `> section`) */}
+        <div data-fit="cards" className="grid grid-cols-12 items-start gap-4 [&>*]:min-w-0 [&>*:nth-child(1)]:col-span-5 [&>*:nth-child(2)]:col-span-4 [&>*:nth-child(3)]:col-span-3">
+          {issuesBlock}
+          {feedBlock ?? <div />}
+          {knownBlock ?? <div />}
         </div>
         {photosBlock}
         {overlays}
@@ -515,7 +517,7 @@ function FeedList({ entries, dense = false }: { entries: FeedEntry[]; dense?: bo
                 ? t('activity.report', { name, stage, from: e.from, to: e.to })
                 : t('activity.photo', { name, stage })}
             </span>
-            <span className="num-col text-body text-muted-strong lg:text-meta">{formatDateTimeSmart(e.at)}</span>
+            <span className="num-col text-body text-muted-strong lg:text-meta"><MonoNums text={formatDateTimeSmart(e.at)} /></span>
           </li>
         )
       })}
@@ -532,7 +534,8 @@ function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false }: { rows: Ac
     <Section
       title={dense ? `${t('known.title')} · ${rows.length}` : t('known.title')}
       dense={dense}
-      more={<Link to={allTo} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('people.all')}</Link>}
+      // dense (narrow card): «Все люди» goes under the list so the title keeps one line
+      more={dense ? undefined : <Link to={allTo} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('people.all')}</Link>}
     >
       {dense ? null : <p className="m-0 text-body">{t('known.hint')}</p>}
       <ul className={dense ? 'm-0 flex list-none flex-col gap-1 p-0' : 'm-0 flex list-none flex-col gap-3 p-0'}>
@@ -543,7 +546,9 @@ function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false }: { rows: Ac
             </span>
             <Button
               variant="secondary"
-              className={dense ? 'shrink-0 whitespace-nowrap px-3' : undefined}
+              className={dense ? 'size-12 shrink-0 px-0 pointer-fine:size-10' : undefined}
+              aria-label={dense ? `${t('known.add')}: ${row.name}` : undefined}
+              title={dense ? t('known.add') : undefined}
               loading={busy === row.userId}
               onClick={async () => {
                 setBusy(row.userId)
@@ -558,11 +563,12 @@ function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false }: { rows: Ac
                 }
               }}
             >
-              {t('known.add')}
+              {dense ? (busy === row.userId ? null : <PlusIcon size={20} />) : t('known.add')}
             </Button>
           </li>
         ))}
       </ul>
+      {dense ? <Link to={allTo} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('people.all')}</Link> : null}
       <p aria-live="polite" className="m-0 text-body empty:hidden">{message}</p>
       <ErrorMessage message={error} />
     </Section>
@@ -601,7 +607,7 @@ function IssueJournal({ issues }: { issues: ActiveIssue[] }) {
         <col className="w-8" />
         <col />
         <col className="w-[6.5rem]" />
-        <col className="w-[5.5rem]" />
+        <col className="w-[7.25rem]" />
       </colgroup>
       <thead>
         <tr>
@@ -653,7 +659,7 @@ function IssueRow({ issue, dense = false }: { issue: ActiveIssue; dense?: boolea
       >
         <span className="flex min-w-0 flex-col gap-1">
           <span title={dense ? issue.title : undefined} className={dense ? 'truncate text-body' : 'text-field [overflow-wrap:anywhere]'}>{issue.title}</span>
-          {issue.dueDate ? <span className="num-col text-body text-muted-strong lg:text-meta">{t('common.due', { date: formatDate(issue.dueDate) })}</span> : null}
+          {issue.dueDate ? <span className="num-col text-body text-muted-strong lg:text-meta"><MonoNums text={t('common.due', { date: formatDate(issue.dueDate) })} /></span> : null}
         </span>
         <UrgentBadge priority={issue.priority} />
       </Link>

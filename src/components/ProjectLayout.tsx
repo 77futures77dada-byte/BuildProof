@@ -56,7 +56,7 @@ function StampCell({ area, label, className, children }: { area: string; label: 
   return (
     <div className={`flex min-w-0 items-baseline gap-2 bg-page px-2 py-1 lg:px-3 ${className ?? ''}`} style={{ gridArea: area }}>
       <dt className="sr-only lg:not-sr-only lg:shrink-0 lg:text-meta lg:text-muted-strong">{label}</dt>
-      <dd className="m-0 min-w-0">{children}</dd>
+      <dd className="m-0 min-w-0 flex-1">{children}</dd>
     </div>
   )
 }
@@ -95,29 +95,29 @@ export function ProjectLayout() {
   return (
     <div className="min-h-screen bg-page text-fg">
       <AppHeader>
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 pt-2 pb-3 lg:flex-row lg:items-center lg:gap-x-3 lg:pt-1 lg:pb-1">
+        <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 pt-2 pb-3 lg:flex-row lg:items-center lg:gap-x-3 lg:pt-0 lg:pb-0">
           {project ? (
             <>
               <dl
                 aria-label={t('project.stamp.label')}
                 data-stamp=""
-                className="m-0 grid min-w-0 flex-1 gap-px border border-line bg-line [grid-template-areas:'o_s''a_d'] grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,auto)_minmax(0,1fr)_auto_auto_auto] lg:[grid-template-areas:'o_a_d_r_s']"
+                className="m-0 grid min-w-0 flex-1 gap-px border border-line bg-line [grid-template-areas:'o_s''a_d'] grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,max-content)_minmax(10rem,1fr)_auto_auto_auto] lg:[grid-template-areas:'o_a_d_r_s']"
               >
                 <StampCell area="o" label={t('project.stamp.object')}>
-                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <h1 className="m-0 min-w-0 text-h1 font-medium lg:text-h3 [overflow-wrap:anywhere]">{project.name}</h1>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:flex-nowrap">
+                    <h1 title={project.name} className="m-0 min-w-0 text-h1 font-medium lg:truncate lg:text-h3 [overflow-wrap:anywhere]">{project.name}</h1>
                     {project.status !== 'active' ? <ProjectStatusBadge status={project.status} /> : null}
                   </span>
                 </StampCell>
                 <StampCell area="a" label={t('project.stamp.address')}>
-                  <span className="text-body text-muted-strong lg:text-meta [overflow-wrap:anywhere]">{project.address || '—'}</span>
+                  <span title={project.address ?? undefined} className="block text-body text-muted-strong lg:truncate lg:text-meta [overflow-wrap:anywhere]">{project.address || '—'}</span>
                 </StampCell>
                 <StampCell area="d" label={t('project.stamp.date')}>
                   <span className="num text-body lg:text-meta">{formatDate(new Date().toISOString())}</span>
                 </StampCell>
                 {ownerName ? (
                   <StampCell area="r" label={t('project.stamp.owner')} className="max-lg:hidden">
-                    <span className="text-body lg:text-meta [overflow-wrap:anywhere]">{ownerName}</span>
+                    <span className="block whitespace-nowrap text-body lg:text-meta">{ownerName}</span>
                   </StampCell>
                 ) : (
                   <div aria-hidden="true" className="hidden bg-page lg:block" style={{ gridArea: 'r' }} />
@@ -127,7 +127,8 @@ export function ProjectLayout() {
                 </StampCell>
               </dl>
               {canReview ? (
-                <Link to={`/review?project=${project.id}`} data-review-entry className={buttonClass({ variant: 'secondary' }, 'self-start lg:self-center')}>
+                // phone: under the title block; desktop: at the end of the tab row (below)
+                <Link to={`/review?project=${project.id}`} data-review-entry className={buttonClass({ variant: 'secondary' }, 'self-start lg:hidden')}>
                   {t('review.openQueue')}
                 </Link>
               ) : null}
@@ -136,8 +137,13 @@ export function ProjectLayout() {
             <Skeleton variant="header" />
           ) : null}
         </div>
-        <div className="mx-auto max-w-[1120px] px-2">
-          <Tabs items={items} label={project?.name ?? t('nav.overview')} variant={isWorker ? 'worker' : 'owner'} className="border-b-0" />
+        <div className="mx-auto flex max-w-[1120px] items-center gap-3 px-2 lg:pr-4">
+          <Tabs items={items} label={project?.name ?? t('nav.overview')} variant={isWorker ? 'worker' : 'owner'} className="min-w-0 flex-1 border-b-0" />
+          {canReview && project ? (
+            <Link to={`/review?project=${project.id}`} data-review-entry className={buttonClass({ variant: 'secondary' }, 'shrink-0 max-lg:hidden')}>
+              {t('review.openQueue')}
+            </Link>
+          ) : null}
         </div>
       </AppHeader>
       <main className="mx-auto max-w-[1120px] px-4 py-6 lg:py-4">
