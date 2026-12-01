@@ -556,3 +556,27 @@ src/features/landing/copy/ru.ts:135 electric: [N, PE] «Шины N и PE»
 check-ru-latin: offending=3 strings=1019 (json=714, landing=305)
 ```
 </details>
+
+## 2026-12-01T19:55:57Z — de-ai-look после rebase на main + landing-v2
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (3s) |
+| build | PASS | built in 1.14s, VITE_SUPABASE_URL=fixture (18s) |
+| test | PASS | 20 passed (20); 139 passed (139) (11s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=210 allowlisted=3 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1035 (json=714, landing=321) (0s) |
+| check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (245s) |
+
+## 2026-12-01T20:06:23Z — de-ai-look r1 + SiteLoop на токенах
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (2s) |
+| build | PASS | built in 1.25s, VITE_SUPABASE_URL=fixture (17s) |
+| test | PASS | 20 passed (20); 139 passed (139) (11s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=210 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1036 (json=714, landing=322) (0s) |
+| check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (227s) |
