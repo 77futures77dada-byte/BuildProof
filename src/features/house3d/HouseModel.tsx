@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type Dispatch } from 'react'
-import { Play } from 'lucide-react'
+import { PlayIcon } from '../../components/icons'
 import { createHouseScene, type HouseScene } from './houseScene'
 import { STAGE_KIND, buildStageGroups, doneCount } from './stageElements'
 import { initialSelection, selectionReducer, type SelectionAction, type SelectionState } from './selection'
@@ -131,7 +131,7 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
 
   const playButton = !failed && modelStages.length ? <button type="button" onClick={play} disabled={!!playingPart}
           className="inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-control bg-inverse-line px-3 text-body pointer-fine:min-h-9 text-on-inverse hover:bg-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-inverse disabled:cursor-default disabled:opacity-60">
-          <Play className="size-4" aria-hidden />{t.play}
+          <PlayIcon size={16} aria-hidden />{t.play}
         </button> : null
 
   const chips = modelStages.map(stage => <button key={stage.key} type="button" aria-pressed={selected === stage.part} onClick={() => toggle(stage.part as StagePart)}

@@ -97,7 +97,7 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
 
   return (
     <div className={`site-loop ${className}`}>
-      <div className="overflow-hidden rounded-2xl border border-inverse-line bg-[var(--illu-plan)] leading-[0] shadow-card">
+      <div className="overflow-hidden rounded-card border border-inverse-line bg-[var(--illu-plan)] leading-[0]">
         <svg
           ref={svgRef}
           viewBox="0 0 1280 720"
@@ -122,9 +122,6 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
               <circle cx="4" cy="4" r="1.3" fill="#7dd3fc" fillOpacity=".2" />
               <circle cx="16" cy="10" r="1" fill="#7dd3fc" fillOpacity=".15" />
             </pattern>
-            <filter id="site-loop-shadow" x="-20%" y="-20%" width="140%" height="160%">
-              <feDropShadow dx="0" dy="8" stdDeviation="9" floodColor="#000" floodOpacity=".4" />
-            </filter>
           </defs>
 
           <rect width="1280" height="720" fill="url(#site-loop-sky)" />
@@ -208,7 +205,7 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
           type="button"
           onClick={() => setPausedByViewer(!paused)}
           aria-pressed={paused}
-          className="min-h-12 shrink-0 rounded-lg border border-current px-4"
+          className="min-h-12 shrink-0 rounded-control border border-current px-4"
         >
           {paused ? text.play : text.pause}
         </button>

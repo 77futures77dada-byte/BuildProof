@@ -400,8 +400,7 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
     for (const x of [0.27, 0.46, 0.65]) mk('rect', { x: w * x, y: h * 0.5, width: w * 0.11, height: h * 0.14, fill: '#5eead4' }, g)
     return g
   }
-  const shadow = 'url(#site-loop-shadow)'
-  const card = mk('g', { opacity: 0, filter: shadow }, uiG)
+  const card = mk('g', { opacity: 0 }, uiG)
   mk('rect', { width: 350, height: 156, rx: 14, fill: '#0d2f50', stroke: '#7dd3fc', 'stroke-opacity': 0.55 }, card)
   mk('circle', { cx: 30, cy: 34, r: 12, fill: '#5eead4' }, card)
   mk('path', { d: 'M24 34 l5 5 l9 -10', stroke: '#0b2a4a', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, card)
@@ -415,7 +414,7 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
   mk('text', { x: 78, y: 124, class: 't-mono', 'font-size': 12, fill: '#8fb0cf' }, card).textContent = `${text.author} · 14:32`
   mk('text', { x: 330, y: 144, 'text-anchor': 'end', class: 't-mono', 'font-size': 10, fill: '#6f93b5', 'letter-spacing': 1.2 }, card).textContent = text.exampleData
 
-  const chip = mk('g', { opacity: 0, filter: shadow }, uiG)
+  const chip = mk('g', { opacity: 0 }, uiG)
   mk('rect', { width: 350, height: 46, rx: 12, fill: '#0d2f50', stroke: '#7dd3fc', 'stroke-opacity': 0.55 }, chip)
   mk('text', { x: 18, y: 29, class: 't-sans', 'font-size': 15, fill: '#cfe3f5' }, chip).textContent = text.overall
   const gain = mk('text', { x: 256, y: 29, 'text-anchor': 'end', class: 't-mono', 'font-size': 13, fill: '#5eead4' }, chip)
