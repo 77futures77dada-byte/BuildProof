@@ -199,6 +199,18 @@ export const en: LandingCopy = {
     eyebrow: 'Who builds it',
     contact: 'Contact',
   },
+  flow: {
+    eyebrow: 'Cheat sheet',
+    title: 'From a site photo to a checked percentage',
+    object: 'Võru, Jüri 8',
+    steps: [
+      { title: 'Photo and percentage from the phone', text: 'The worker opens their own link, takes a photo and sets the stage percentage. No password, no app.', aria: 'Phone: photo of the “Roof” stage, scale at 60 %, “Send” button' },
+      { title: 'The owner checks', text: 'A small report is accepted at once. A big jump is hatched and waits for your check; after it, the “Checked” stamp.', aria: 'Report sheet: “Roof” 60 % stamped “Checked”, “Windows” 40 → 80 % hatched and waiting for a check' },
+      { title: 'The client sees only what is checked', text: 'With their own link they see the checked percentage and photos of the stages you opened to them.', aria: 'Client page: “Roof” 60 % checked, “Windows” not shown' },
+    ],
+    labels: { roof: 'Roof', windows: 'Windows', send: 'Send', photos: '5 photos', reports: 'REPORTS', checked: 'CHECKED ✓', pending: 'waiting for a check', confirm: 'Confirm', client: 'CLIENT PAGE', hidden: 'not shown' },
+    note: 'Demo site: the address, people and dates are made up.',
+  },
   final: {
     title: 'Set up your first site today.',
     lead: `${P.trialDays} days free, no card. Invite your foreman by link and see what comes in by evening.`,

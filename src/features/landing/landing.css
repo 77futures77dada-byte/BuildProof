@@ -264,6 +264,34 @@ html:has(.lp) { scroll-behavior: smooth; }
 .lp .day31 { color: var(--ink-2); font-size: 17px; }
 .lp .day31 b { color: var(--ink); }
 
+/* «Памятка»: three drawn steps of one report, before the final call to action */
+.lp .flow-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 20px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+.lp .flow-head h2 { margin-top: 12px; }
+.lp .flow-object { font: 400 17px/1.4 var(--mono); color: var(--ink-2); }
+.lp .flow-steps { list-style: none; margin: 0; padding: 0; display: grid; border: 1px solid var(--line-strong); border-radius: 4px; }
+@media (min-width: 900px) { .lp .flow-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lp .flow-steps > li { padding: 20px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.lp .flow-steps > li + li { border-top: 1px solid var(--line-strong); }
+@media (min-width: 900px) { .lp .flow-steps > li + li { border-top: 0; border-left: 1px solid var(--line-strong); } }
+.lp .flow-no { display: flex; align-items: center; gap: 12px; font: 400 17px/1 var(--mono); color: var(--ink-2); }
+.lp .flow-no::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.lp .flow-steps h3 { font-size: 19px; }
+.lp .flow-steps p { color: var(--ink-2); }
+.lp .flow svg { display: block; width: 100%; max-width: 360px; height: auto; color: var(--ink); }
+.lp .flow svg * { vector-effect: non-scaling-stroke; }
+.lp .flow svg .ln, .lp .flow svg .th { fill: none; stroke-width: 1; }
+.lp .flow svg .ln { stroke: currentColor; }
+.lp .flow svg .th { stroke: var(--line-strong); }
+.lp .flow svg .ok { fill: var(--ok); stroke: var(--ok); stroke-width: 1; }
+.lp .flow svg .pend { stroke: var(--warn); stroke-width: 1; }
+.lp .flow svg .hatch { stroke: var(--warn); stroke-width: 1; }
+.lp .flow svg text { font-family: var(--font-sans); font-weight: 500; fill: var(--ink-2); }
+.lp .flow svg .fig { font-family: var(--font-mono); font-weight: 400; fill: var(--ink); }
+.lp .flow svg .warn { fill: var(--warn); }
+.lp .flow svg .stamp rect { fill: none; stroke: var(--ok); stroke-width: 1; }
+.lp .flow svg .stamp text { fill: var(--ok); font-family: var(--font-mono); font-weight: 400; letter-spacing: .04em; }
+.lp .flow-note { margin-top: 16px; font: 400 17px/1.5 var(--mono); color: var(--ink-2); }
+
 /* faq */
 .lp .faq { display: grid; gap: 10px; max-width: 860px; }
 .lp .first-day-steps { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }

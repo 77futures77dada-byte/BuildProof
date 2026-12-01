@@ -4,6 +4,7 @@ import { DemoObjectSection } from './DemoObjectSection'
 import { HowItWorks } from './HowItWorks'
 import { DrawingsSection } from './drawings'
 import { FaqSection, FounderSection, PricingSection, TrustSection } from './InfoSections'
+import { ReportFlowSection } from './ReportFlowSection'
 import { SignupSection } from './SignupSection'
 import { ComparisonSection, FirstDaySection } from './DecisionSections'
 
@@ -22,6 +23,7 @@ export function BelowFold({ copy, locale }: { copy: LandingCopy; locale: Locale 
       <ComparisonSection copy={copy} />
       <FaqSection copy={copy} />
       <FounderSection copy={copy} />
+      <ReportFlowSection copy={copy} />
       <SignupSection copy={copy} />
     </>
   )
