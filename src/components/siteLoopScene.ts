@@ -52,11 +52,22 @@ const shade = (hex: string, k: number) => {
   const f = (c: number) => clamp(Math.round(c * (1 + k)), 0, 255)
   return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(f).map((v) => v.toString(16).padStart(2, '0')).join('')
 }
-const setLine = (l: SVGLineElement, x1: number, y1: number, x2: number, y2: number) => {
-  l.setAttribute('x1', x1.toFixed(1))
-  l.setAttribute('y1', y1.toFixed(1))
-  l.setAttribute('x2', x2.toFixed(1))
-  l.setAttribute('y2', y2.toFixed(1))
+const LOOP_KEYS = ['line', 'glass', 'steel', 'hardhat', 'paper', 'white', 'vest-orange', 'frame-light', 'pants-blue', 'wall-dark', 'text-soft', 'navy', 'pane-edge', 'skin-1', 'text-bright', 'skin-2', 'pane', 'skin-3', 'text-muted', 'slab', 'mouth', 'roof', 'eye', 'shed', 'wall-mid', 'card', 'stage-electric', 'vest-amber', 'stage-frame', 'stage-roof', 'skin-4', 'stage-finish', 'stage-foundation', 'bucket', 'vest-lime', 'brick', 'cloud', 'handle', 'sweat', 'brick-edge', 'bucket-edge', 'text-faint', 'pants-gray', 'stage-plumbing', 'mouth-open', 'pants-navy', 'arm-front', 'boot-front', 'plan-line', 'arm-back', 'boot-back', 'brow', 'bar-track', 'wheel', 'sky-bottom', 'ground-top', 'door', 'phone', 'silhouette', 'ground-bottom', 'opening', 'foot-shadow'] as const
+type LoopColors = Record<(typeof LOOP_KEYS)[number], string>
+/** Read the --loop-* tokens once at scene start (shade() needs resolved hex). */
+const readLoopColors = (): LoopColors => {
+  const cs = getComputedStyle(document.documentElement)
+  const out = {} as LoopColors
+  for (const k of LOOP_KEYS) out[k] = cs.getPropertyValue('--loop-' + k).trim()
+  return out
+}
+/** Filled capsule between two points: a thick limb as a shape, not a thick stroke. */
+const setLimb = (p: SVGPathElement, x1: number, y1: number, x2: number, y2: number, w: number) => {
+  const r = w / 2
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1
+  const nx = ((y2 - y1) / len) * r, ny = (-(x2 - x1) / len) * r
+  const f = (v: number) => v.toFixed(1)
+  p.setAttribute('d', `M${f(x1 + nx)} ${f(y1 + ny)}L${f(x2 + nx)} ${f(y2 + ny)}A${r} ${r} 0 0 1 ${f(x2 - nx)} ${f(y2 - ny)}L${f(x1 - nx)} ${f(y1 - ny)}A${r} ${r} 0 0 1 ${f(x1 + nx)} ${f(y1 + ny)}Z`)
 }
 
 type Mood = 'flat' | 'smile' | 'worry'
@@ -97,12 +108,12 @@ interface Figure {
   g: SVGGElement
   body: SVGGElement
   upper: SVGGElement
-  legF: SVGLineElement
-  legB: SVGLineElement
+  legF: SVGPathElement
+  legB: SVGPathElement
   bootF: SVGEllipseElement
   bootB: SVGEllipseElement
-  armF: SVGLineElement
-  armB: SVGLineElement
+  armF: SVGPathElement
+  armB: SVGPathElement
   handF: SVGCircleElement
   handB: SVGCircleElement
   brow: SVGPathElement
@@ -127,6 +138,7 @@ export interface SiteLoopScene {
 const BUILT_LAYERS = ['crane', 'win2', 'openings', 'panesBack', 'actors', 'panes', 'fx', 'ui']
 
 export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): SiteLoopScene {
+  const C = readLoopColors()
   const layer = (name: string) => {
     const el = svg.querySelector<SVGGElement>(`[data-layer="${name}"]`)
     if (!el) throw new Error(`SiteLoop: missing layer "${name}"`)
@@ -145,20 +157,20 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
   let jz = 'M250 164'
   for (let x = 250, s = 0; x < 620; x += 26, s ^= 1) jz += ` L${x + 13} ${s ? 164 : 150}`
   mk('path', { d: jz }, craneG)
-  mk('rect', { x: 216, y: 150, width: 28, height: 28, fill: '#123e69' }, craneG)
-  mk('rect', { x: 432, y: 120, width: 24, height: 24, fill: '#123e69' }, craneG)
+  mk('rect', { x: 216, y: 150, width: 28, height: 28, fill: C['wall-dark'] }, craneG)
+  mk('rect', { x: 432, y: 120, width: 24, height: 24, fill: C['wall-dark'] }, craneG)
 
   const win2 = layer('win2')
   for (const x of [645, 780, 915]) {
-    mk('rect', { x, y: 375, width: 70, height: 60, fill: '#5eead4', 'fill-opacity': 0.3, stroke: '#cfe9ff', 'stroke-width': 3 }, win2)
-    mk('line', { x1: x + 35, y1: 375, x2: x + 35, y2: 435, stroke: '#cfe9ff', 'stroke-width': 2 }, win2)
-    mk('line', { x1: x, y1: 405, x2: x + 70, y2: 405, stroke: '#cfe9ff', 'stroke-width': 2 }, win2)
+    mk('rect', { x, y: 375, width: 70, height: 60, fill: C['glass'], 'fill-opacity': 0.3, stroke: C['frame-light'], 'stroke-width': 1 }, win2)
+    mk('line', { x1: x + 35, y1: 375, x2: x + 35, y2: 435, stroke: C['frame-light'], 'stroke-width': 1 }, win2)
+    mk('line', { x1: x, y1: 405, x2: x + 70, y2: 405, stroke: C['frame-light'], 'stroke-width': 1 }, win2)
   }
   const OPEN = { A: 680, B: 775, C: 950 }
   const OPEN_Y = 530
   const opn = layer('openings')
   for (const cx of Object.values(OPEN)) {
-    mk('rect', { x: cx - 35, y: 500, width: 70, height: 60, fill: '#071d34', stroke: '#7dd3fc', 'stroke-opacity': 0.7, 'stroke-dasharray': '5 4', 'stroke-width': 2 }, opn)
+    mk('rect', { x: cx - 35, y: 500, width: 70, height: 60, fill: C['opening'], stroke: C['line'], 'stroke-opacity': 0.7, 'stroke-dasharray': '5 4', 'stroke-width': 1 }, opn)
   }
 
   /* ---------- figures ---------- */
@@ -170,61 +182,61 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
 
   function makeFigure(o: FigureOptions): Figure {
     const g = mk('g', {}, actorsG)
-    mk('ellipse', { cx: 0, cy: 2, rx: 17, ry: 4.5, fill: '#02101f', opacity: 0.38 }, g)
+    mk('ellipse', { cx: 0, cy: 2, rx: 17, ry: 4.5, fill: C['foot-shadow'], opacity: 0.38 }, g)
     const body = mk('g', {}, g)
-    const legB = mk('line', { stroke: shade(o.pants, -0.3), 'stroke-width': 7.5, 'stroke-linecap': 'round' }, body)
-    const bootB = mk('ellipse', { rx: 6, ry: 3.4, fill: '#2b2118' }, body)
-    const legF = mk('line', { stroke: o.pants, 'stroke-width': 7.5, 'stroke-linecap': 'round' }, body)
-    const bootF = mk('ellipse', { rx: 6, ry: 3.4, fill: '#3a2b1f' }, body)
+    const legB = mk('path', { fill: shade(o.pants, -0.3) }, body)
+    const bootB = mk('ellipse', { rx: 6, ry: 3.4, fill: C['boot-back'] }, body)
+    const legF = mk('path', { fill: o.pants }, body)
+    const bootF = mk('ellipse', { rx: 6, ry: 3.4, fill: C['boot-front'] }, body)
     let load: SVGGElement | undefined
     if (o.barrow) {
       const b = mk('g', {}, body)
-      mk('line', { x1: 16, y1: -50, x2: 34, y2: -24, stroke: '#9fb4c9', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, b)
-      mk('polygon', { points: '24,-34 66,-34 58,-14 32,-14', fill: '#e0a526', stroke: '#7a5a10', 'stroke-width': 1.5 }, b)
+      mk('line', { x1: 16, y1: -50, x2: 34, y2: -24, stroke: C['steel'], 'stroke-width': 1, 'stroke-linecap': 'round' }, b)
+      mk('polygon', { points: '24,-34 66,-34 58,-14 32,-14', fill: C['bucket'], stroke: C['bucket-edge'], 'stroke-width': 1 }, b)
       load = mk('g', {}, b)
       for (const [x, y] of [[28, -42], [40, -42], [52, -42], [34, -50], [46, -50]]) {
-        mk('rect', { x, y: y + 8, width: 11, height: 7, rx: 1, fill: '#c2563b', stroke: '#7d3320' }, load)
+        mk('rect', { x, y: y + 8, width: 11, height: 7, rx: 1, fill: C['brick'], stroke: C['brick-edge'] }, load)
       }
-      mk('circle', { cx: 66, cy: -9, r: 9, fill: '#1b2a3d', stroke: '#9fb4c9', 'stroke-width': 3 }, b)
-      mk('line', { x1: 36, y1: -14, x2: 32, y2: 0, stroke: '#9fb4c9', 'stroke-width': 3 }, b)
+      mk('circle', { cx: 66, cy: -9, r: 9, fill: C['wheel'], stroke: C['steel'], 'stroke-width': 1 }, b)
+      mk('line', { x1: 36, y1: -14, x2: 32, y2: 0, stroke: C['steel'], 'stroke-width': 1 }, b)
     }
     const up = mk('g', {}, body)
-    const armB = mk('line', { stroke: '#2f5a8c', 'stroke-width': 7, 'stroke-linecap': 'round' }, up)
+    const armB = mk('path', { fill: C['arm-back'] }, up)
     const handB = mk('circle', { r: 3.8, fill: o.skin }, up)
     let plan: SVGGElement | undefined
     if (o.plan) {
       plan = mk('g', {}, up)
-      mk('rect', { x: -4, y: -13, width: 15, height: 22, fill: '#f4f7fb', stroke: '#7dd3fc', 'stroke-width': 1 }, plan)
-      mk('path', { d: 'M-1 -8h9M-1 -3h9M-1 2h6', stroke: '#2f6aa8', 'stroke-width': 1 }, plan)
+      mk('rect', { x: -4, y: -13, width: 15, height: 22, fill: C['paper'], stroke: C['line'], 'stroke-width': 1 }, plan)
+      mk('path', { d: 'M-1 -8h9M-1 -3h9M-1 2h6', stroke: C['plan-line'], 'stroke-width': 1 }, plan)
     }
     mk('rect', { x: -10.5, y: -70, width: 21, height: 35, rx: 7, fill: o.vest }, up)
-    mk('rect', { x: -10.5, y: -58, width: 21, height: 3.6, fill: '#fff', opacity: 0.88 }, up)
-    mk('rect', { x: -10.5, y: -48, width: 21, height: 3.6, fill: '#fff', opacity: 0.88 }, up)
+    mk('rect', { x: -10.5, y: -58, width: 21, height: 3.6, fill: C['white'], opacity: 0.88 }, up)
+    mk('rect', { x: -10.5, y: -48, width: 21, height: 3.6, fill: C['white'], opacity: 0.88 }, up)
     mk('rect', { x: -2, y: -70, width: 4, height: 35, fill: shade(o.vest, -0.18), opacity: 0.6 }, up)
-    const armF = mk('line', { stroke: '#3b6fa8', 'stroke-width': 7, 'stroke-linecap': 'round' }, up)
+    const armF = mk('path', { fill: C['arm-front'] }, up)
     const handF = mk('circle', { r: 3.8, fill: o.skin }, up)
     let phone: SVGGElement | undefined
     if (o.phone) {
       phone = mk('g', { opacity: 0 }, up)
-      mk('rect', { x: -4.5, y: -8, width: 9, height: 15, rx: 2, fill: '#0f1722', stroke: '#cfe9ff', 'stroke-width': 1.2 }, phone)
-      mk('circle', { cx: 0, cy: -4.5, r: 1.6, fill: '#7dd3fc' }, phone)
+      mk('rect', { x: -4.5, y: -8, width: 9, height: 15, rx: 2, fill: C['phone'], stroke: C['frame-light'], 'stroke-width': 1 }, phone)
+      mk('circle', { cx: 0, cy: -4.5, r: 1.6, fill: C['line'] }, phone)
     }
     let hammer: SVGGElement | undefined
     if (o.hammer) {
       hammer = mk('g', {}, up)
-      mk('line', { x1: 0, y1: 0, x2: 0, y2: 14, stroke: '#a67c52', 'stroke-width': 3, 'stroke-linecap': 'round' }, hammer)
-      mk('rect', { x: -6, y: 12, width: 12, height: 6, rx: 1.5, fill: '#9fb4c9' }, hammer)
+      mk('line', { x1: 0, y1: 0, x2: 0, y2: 14, stroke: C['handle'], 'stroke-width': 1, 'stroke-linecap': 'round' }, hammer)
+      mk('rect', { x: -6, y: 12, width: 12, height: 6, rx: 1.5, fill: C['steel'] }, hammer)
     }
     mk('circle', { cx: 0, cy: -80, r: 9.2, fill: o.skin }, up)
-    mk('circle', { cx: 3.6, cy: -81.5, r: 1.35, fill: '#1b2433' }, up)
-    mk('circle', { cx: 7.4, cy: -81.5, r: 1.35, fill: '#1b2433' }, up)
-    const brow = mk('path', { d: 'M2 -85 L5 -84 M6 -84.2 L9 -85.4', stroke: '#2b1a10', 'stroke-width': 1.2, fill: 'none', 'stroke-linecap': 'round' }, up)
-    const mS = mk('path', { d: 'M4 -76.5 q3 3 6 0', stroke: '#6b2b1f', 'stroke-width': 1.4, fill: 'none', 'stroke-linecap': 'round' }, up)
-    const mO = mk('ellipse', { cx: 7, cy: -75.5, rx: 1.8, ry: 2.3, fill: '#5a1f16', opacity: 0 }, up)
-    const mF = mk('path', { d: 'M4.5 -75.8 h5', stroke: '#6b2b1f', 'stroke-width': 1.4, fill: 'none', 'stroke-linecap': 'round', opacity: 0 }, up)
+    mk('circle', { cx: 3.6, cy: -81.5, r: 1.35, fill: C['eye'] }, up)
+    mk('circle', { cx: 7.4, cy: -81.5, r: 1.35, fill: C['eye'] }, up)
+    const brow = mk('path', { d: 'M2 -85 L5 -84 M6 -84.2 L9 -85.4', stroke: C['brow'], 'stroke-width': 1, fill: 'none', 'stroke-linecap': 'round' }, up)
+    const mS = mk('path', { d: 'M4 -76.5 q3 3 6 0', stroke: C['mouth'], 'stroke-width': 1, fill: 'none', 'stroke-linecap': 'round' }, up)
+    const mO = mk('ellipse', { cx: 7, cy: -75.5, rx: 1.8, ry: 2.3, fill: C['mouth-open'], opacity: 0 }, up)
+    const mF = mk('path', { d: 'M4.5 -75.8 h5', stroke: C['mouth'], 'stroke-width': 1, fill: 'none', 'stroke-linecap': 'round', opacity: 0 }, up)
     mk('path', { d: 'M-11 -83 A11 11 0 0 1 11 -83 Z', fill: o.hat, stroke: shade(o.hat, -0.25), 'stroke-width': 1 }, up)
     mk('rect', { x: -11.5, y: -84.5, width: 25, height: 3.6, rx: 1.8, fill: shade(o.hat, -0.1) }, up)
-    mk('path', { d: 'M-1.5 -93.5 v9 M2.5 -93.5 v9', stroke: shade(o.hat, -0.2), 'stroke-width': 1.2, fill: 'none' }, up)
+    mk('path', { d: 'M-1.5 -93.5 v9 M2.5 -93.5 v9', stroke: shade(o.hat, -0.2), 'stroke-width': 1, fill: 'none' }, up)
     return {
       y: o.y, sc: o.sc, phase: Math.random() * 6, lastX: 0, aF: 0.3, aB: 0.3, lean: 0,
       g, body, upper: up, legF, legB, bootF, bootB, armF, armB, handF, handB, brow, mS, mO, mF,
@@ -244,8 +256,8 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
     const L = 37
     const fx = Math.sin(a) * L + 2.5, fy = -37 + Math.cos(a) * L
     const bx = Math.sin(-a) * L - 2.5, by = -37 + Math.cos(a) * L
-    setLine(f.legF, 1, -37, fx, fy)
-    setLine(f.legB, -1, -37, bx, by)
+    setLimb(f.legF, 1, -37, fx, fy, 7.5)
+    setLimb(f.legB, -1, -37, bx, by, 7.5)
     f.bootF.setAttribute('cx', (fx + 2).toFixed(1))
     f.bootF.setAttribute('cy', (fy + 1).toFixed(1))
     f.bootB.setAttribute('cx', (bx + 2).toFixed(1))
@@ -258,8 +270,8 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
     f.upper.setAttribute('transform', `rotate(${(f.lean * 57.3).toFixed(1)} 0 -37)`)
     const hf = [Math.sin(f.aF) * 26, -66 + Math.cos(f.aF) * 26]
     const hb = [Math.sin(f.aB) * 26, -66 + Math.cos(f.aB) * 26]
-    setLine(f.armF, 0, -66, hf[0], hf[1])
-    setLine(f.armB, 0, -66, hb[0], hb[1])
+    setLimb(f.armF, 0, -66, hf[0], hf[1], 7)
+    setLimb(f.armB, 0, -66, hb[0], hb[1], 7)
     f.handF.setAttribute('cx', hf[0].toFixed(1))
     f.handF.setAttribute('cy', hf[1].toFixed(1))
     f.handB.setAttribute('cx', hb[0].toFixed(1))
@@ -280,13 +292,13 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
 
   /* ---------- the crew (drawn back to front) ---------- */
   const F = {
-    w7: makeFigure({ y: 340, sc: 0.6, hat: '#ffd23f', vest: '#ff8a3d', skin: '#d9a47c', pants: '#4f7fb5', hammer: true }),
-    w3: makeFigure({ y: 607, sc: 0.96, hat: '#ffd23f', vest: '#ff8a3d', skin: '#a96f4f', pants: '#6b7f99' }),
-    w1: makeFigure({ y: 620, sc: 1, hat: '#ffd23f', vest: '#ff8a3d', skin: '#f1c9a5', pants: '#4f7fb5' }),
-    w2: makeFigure({ y: 628, sc: 1, hat: '#f4f7fb', vest: '#ffb02e', skin: '#d9a47c', pants: '#4f7fb5' }),
-    w4: makeFigure({ y: 636, sc: 1.03, hat: '#f4f7fb', vest: '#d6f23a', skin: '#f6d4b8', pants: '#3f5f86', plan: true }),
-    w5: makeFigure({ y: 654, sc: 1.08, hat: '#ffd23f', vest: '#ff8a3d', skin: '#a96f4f', pants: '#4f7fb5', barrow: true }),
-    w6: makeFigure({ y: 658, sc: 1.1, hat: '#f4f7fb', vest: '#ff8a3d', skin: '#f1c9a5', pants: '#4f7fb5', phone: true }),
+    w7: makeFigure({ y: 340, sc: 0.6, hat: C['hardhat'], vest: C['vest-orange'], skin: C['skin-2'], pants: C['pants-blue'], hammer: true }),
+    w3: makeFigure({ y: 607, sc: 0.96, hat: C['hardhat'], vest: C['vest-orange'], skin: C['skin-3'], pants: C['pants-gray'] }),
+    w1: makeFigure({ y: 620, sc: 1, hat: C['hardhat'], vest: C['vest-orange'], skin: C['skin-1'], pants: C['pants-blue'] }),
+    w2: makeFigure({ y: 628, sc: 1, hat: C['paper'], vest: C['vest-amber'], skin: C['skin-2'], pants: C['pants-blue'] }),
+    w4: makeFigure({ y: 636, sc: 1.03, hat: C['paper'], vest: C['vest-lime'], skin: C['skin-4'], pants: C['pants-navy'], plan: true }),
+    w5: makeFigure({ y: 654, sc: 1.08, hat: C['hardhat'], vest: C['vest-orange'], skin: C['skin-3'], pants: C['pants-blue'], barrow: true }),
+    w6: makeFigure({ y: 658, sc: 1.1, hat: C['paper'], vest: C['vest-orange'], skin: C['skin-1'], pants: C['pants-blue'], phone: true }),
   }
   type Who = keyof typeof F
 
@@ -359,11 +371,11 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
   /* ---------- windows ---------- */
   function makePane() {
     const g = mk('g', { opacity: 1 }, panesG)
-    mk('rect', { x: -25, y: -22, width: 50, height: 44, fill: '#bfe9ff', stroke: '#e8f6ff', 'stroke-width': 3 }, g)
-    mk('rect', { x: -21, y: -18, width: 42, height: 36, fill: '#5eead4', 'fill-opacity': 0.5 }, g)
-    mk('line', { x1: 0, y1: -18, x2: 0, y2: 18, stroke: '#e8f6ff', 'stroke-width': 2 }, g)
-    mk('line', { x1: -21, y1: 0, x2: 21, y2: 0, stroke: '#e8f6ff', 'stroke-width': 2 }, g)
-    mk('path', { d: 'M-17 -14 L-8 -14 L-17 -5 Z', fill: '#fff', opacity: 0.35 }, g)
+    mk('rect', { x: -25, y: -22, width: 50, height: 44, fill: C['pane'], stroke: C['pane-edge'], 'stroke-width': 1 }, g)
+    mk('rect', { x: -21, y: -18, width: 42, height: 36, fill: C['glass'], 'fill-opacity': 0.5 }, g)
+    mk('line', { x1: 0, y1: -18, x2: 0, y2: 18, stroke: C['pane-edge'], 'stroke-width': 1 }, g)
+    mk('line', { x1: -21, y1: 0, x2: 21, y2: 0, stroke: C['pane-edge'], 'stroke-width': 1 }, g)
+    mk('path', { d: 'M-17 -14 L-8 -14 L-17 -5 Z', fill: C['white'], opacity: 0.35 }, g)
     return g
   }
   const PANES = (
@@ -375,7 +387,7 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
   ).map((p) => ({
     ...p,
     el: makePane(),
-    ring: mk('circle', { fill: 'none', stroke: '#bfe9ff', 'stroke-width': 3, opacity: 0 }, fxG),
+    ring: mk('circle', { fill: 'none', stroke: C['pane'], 'stroke-width': 1, opacity: 0 }, fxG),
   }))
   const hand = (who: Who, fig: Figure, t: number) => {
     const p = poses[who](wrap(t))
@@ -383,9 +395,9 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
   }
 
   /* ---------- UI overlay: stage strip, report card, chip, bubbles, viewfinder, flash ---------- */
-  const STAGE_COLORS = ['#e3cba8', '#ff9f40', '#ff6b6b', '#5eead4', '#fff176', '#60a5fa', '#f0abfc']
+  const STAGE_COLORS = [C['stage-foundation'], C['stage-frame'], C['stage-roof'], C['glass'], C['stage-electric'], C['stage-plumbing'], C['stage-finish']]
   const strip = mk('g', {}, uiG)
-  mk('text', { x: 40, y: 50, class: 't-mono', 'font-size': 12, fill: '#8fb0cf', 'letter-spacing': 1 }, strip).textContent = text.stage
+  mk('text', { x: 40, y: 50, class: 't-mono', 'font-size': 12, fill: C['text-muted'], 'letter-spacing': 1 }, strip).textContent = text.stage
   const stripFill = STAGE_COLORS.map((c, i) => {
     mk('rect', { x: 40 + i * 42, y: 62, width: 36, height: 9, rx: 2, fill: c, opacity: 0.16 }, strip)
     return mk('rect', { x: 40 + i * 42, y: 62, width: 0, height: 9, rx: 2, fill: c }, strip)
@@ -393,49 +405,49 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
 
   function thumbIcon(parent: Element, w: number, h: number) {
     const g = mk('g', {}, parent)
-    mk('rect', { width: w, height: h, rx: 4, fill: '#123e69', stroke: '#7dd3fc', 'stroke-opacity': 0.8 }, g)
-    mk('rect', { y: h * 0.72, width: w, height: h * 0.28, fill: '#0b2a4a' }, g)
-    mk('polygon', { points: `${w * 0.18},${h * 0.42} ${w * 0.5},${h * 0.14} ${w * 0.82},${h * 0.42}`, fill: '#1d5188' }, g)
-    mk('rect', { x: w * 0.22, y: h * 0.42, width: w * 0.56, height: h * 0.3, fill: '#16477a' }, g)
-    for (const x of [0.27, 0.46, 0.65]) mk('rect', { x: w * x, y: h * 0.5, width: w * 0.11, height: h * 0.14, fill: '#5eead4' }, g)
+    mk('rect', { width: w, height: h, rx: 4, fill: C['wall-dark'], stroke: C['line'], 'stroke-opacity': 0.8 }, g)
+    mk('rect', { y: h * 0.72, width: w, height: h * 0.28, fill: C['navy'] }, g)
+    mk('polygon', { points: `${w * 0.18},${h * 0.42} ${w * 0.5},${h * 0.14} ${w * 0.82},${h * 0.42}`, fill: C['roof'] }, g)
+    mk('rect', { x: w * 0.22, y: h * 0.42, width: w * 0.56, height: h * 0.3, fill: C['wall-mid'] }, g)
+    for (const x of [0.27, 0.46, 0.65]) mk('rect', { x: w * x, y: h * 0.5, width: w * 0.11, height: h * 0.14, fill: C['glass'] }, g)
     return g
   }
   const card = mk('g', { opacity: 0 }, uiG)
-  mk('rect', { width: 350, height: 156, rx: 14, fill: '#0d2f50', stroke: '#7dd3fc', 'stroke-opacity': 0.55 }, card)
-  mk('circle', { cx: 30, cy: 34, r: 12, fill: '#5eead4' }, card)
-  mk('path', { d: 'M24 34 l5 5 l9 -10', stroke: '#0b2a4a', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, card)
-  mk('text', { x: 52, y: 41, class: 't-sans', 'font-size': 21, 'font-weight': 500, fill: '#e8f4ff' }, card).textContent = text.cardTitle
-  const pct = mk('text', { x: 330, y: 46, 'text-anchor': 'end', class: 't-sans', 'font-size': 36, 'font-weight': 500, fill: '#5eead4' }, card)
-  mk('rect', { x: 20, y: 64, width: 310, height: 10, rx: 5, fill: '#1c476f' }, card)
-  const barFill = mk('rect', { x: 20, y: 64, width: 0, height: 10, rx: 5, fill: '#5eead4' }, card)
+  mk('rect', { width: 350, height: 156, rx: 14, fill: C['card'], stroke: C['line'], 'stroke-opacity': 0.55 }, card)
+  mk('circle', { cx: 30, cy: 34, r: 12, fill: C['glass'] }, card)
+  mk('path', { d: 'M24 34 l5 5 l9 -10', stroke: C['navy'], 'stroke-width': 1, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, card)
+  mk('text', { x: 52, y: 41, class: 't-sans', 'font-size': 21, 'font-weight': 500, fill: C['text-bright'] }, card).textContent = text.cardTitle
+  const pct = mk('text', { x: 330, y: 46, 'text-anchor': 'end', class: 't-sans', 'font-size': 36, 'font-weight': 500, fill: C['glass'] }, card)
+  mk('rect', { x: 20, y: 64, width: 310, height: 10, rx: 5, fill: C['bar-track'] }, card)
+  const barFill = mk('rect', { x: 20, y: 64, width: 0, height: 10, rx: 5, fill: C['glass'] }, card)
   const cardThumbHolder = mk('g', { transform: 'translate(20 92)', opacity: 0 }, card)
   thumbIcon(cardThumbHolder, 46, 34)
-  mk('text', { x: 78, y: 106, class: 't-sans', 'font-size': 14, 'font-weight': 500, fill: '#cfe3f5' }, card).textContent = text.photoAttached
-  mk('text', { x: 78, y: 124, class: 't-mono', 'font-size': 12, fill: '#8fb0cf' }, card).textContent = `${text.author} · 14:32`
-  mk('text', { x: 330, y: 144, 'text-anchor': 'end', class: 't-mono', 'font-size': 10, fill: '#6f93b5', 'letter-spacing': 1.2 }, card).textContent = text.exampleData
+  mk('text', { x: 78, y: 106, class: 't-sans', 'font-size': 14, 'font-weight': 500, fill: C['text-soft'] }, card).textContent = text.photoAttached
+  mk('text', { x: 78, y: 124, class: 't-mono', 'font-size': 12, fill: C['text-muted'] }, card).textContent = `${text.author} · 14:32`
+  mk('text', { x: 330, y: 144, 'text-anchor': 'end', class: 't-mono', 'font-size': 10, fill: C['text-faint'], 'letter-spacing': 1.2 }, card).textContent = text.exampleData
 
   const chip = mk('g', { opacity: 0 }, uiG)
-  mk('rect', { width: 350, height: 46, rx: 12, fill: '#0d2f50', stroke: '#7dd3fc', 'stroke-opacity': 0.55 }, chip)
-  mk('text', { x: 18, y: 29, class: 't-sans', 'font-size': 15, fill: '#cfe3f5' }, chip).textContent = text.overall
-  const gain = mk('text', { x: 256, y: 29, 'text-anchor': 'end', class: 't-mono', 'font-size': 13, fill: '#5eead4' }, chip)
+  mk('rect', { width: 350, height: 46, rx: 12, fill: C['card'], stroke: C['line'], 'stroke-opacity': 0.55 }, chip)
+  mk('text', { x: 18, y: 29, class: 't-sans', 'font-size': 15, fill: C['text-soft'] }, chip).textContent = text.overall
+  const gain = mk('text', { x: 256, y: 29, 'text-anchor': 'end', class: 't-mono', 'font-size': 13, fill: C['glass'] }, chip)
   gain.textContent = '▲ +6'
-  const overall = mk('text', { x: 332, y: 31, 'text-anchor': 'end', class: 't-sans', 'font-size': 20, 'font-weight': 500, fill: '#e8f4ff' }, chip)
+  const overall = mk('text', { x: 332, y: 31, 'text-anchor': 'end', class: 't-sans', 'font-size': 20, 'font-weight': 500, fill: C['text-bright'] }, chip)
 
   const flight = mk('g', { opacity: 0 }, uiG)
   thumbIcon(flight, 46, 34)
-  const finder = mk('g', { opacity: 0, stroke: '#fff', 'stroke-width': 3, fill: 'none', 'stroke-linecap': 'round' }, uiG)
+  const finder = mk('g', { opacity: 0, stroke: C['white'], 'stroke-width': 1, fill: 'none', 'stroke-linecap': 'round' }, uiG)
   for (const [x, y, sx, sy] of [[598, 232, 1, 1], [1034, 232, -1, 1], [598, 622, 1, -1], [1034, 622, -1, -1]]) {
     mk('path', { d: `M${x} ${y + 34 * sy} V${y} H${x + 34 * sx}` }, finder)
   }
-  mk('rect', { x: 733, y: 494, width: 84, height: 72, rx: 2, stroke: '#ffd23f', 'stroke-width': 2 }, finder)
-  const flash = mk('rect', { width: 1280, height: 720, fill: '#fff', opacity: 0 }, uiG)
+  mk('rect', { x: 733, y: 494, width: 84, height: 72, rx: 2, stroke: C['hardhat'], 'stroke-width': 1 }, finder)
+  const flash = mk('rect', { width: 1280, height: 720, fill: C['white'], opacity: 0 }, uiG)
 
   // Bubble width follows its copy, so every language fits.
   function bubble(copy: string) {
     const g = mk('g', { opacity: 0 }, uiG)
-    const rect = mk('rect', { y: -28, height: 26, rx: 9, fill: '#f4f7fb' }, g)
-    mk('polygon', { points: '-6,-3 6,-3 0,6', fill: '#f4f7fb' }, g)
-    const label = mk('text', { x: 0, y: -10, 'text-anchor': 'middle', class: 't-sans', 'font-size': 13, 'font-weight': 500, fill: '#0b2a4a' }, g)
+    const rect = mk('rect', { y: -28, height: 26, rx: 9, fill: C['paper'] }, g)
+    mk('polygon', { points: '-6,-3 6,-3 0,6', fill: C['paper'] }, g)
+    const label = mk('text', { x: 0, y: -10, 'text-anchor': 'middle', class: 't-sans', 'font-size': 13, 'font-weight': 500, fill: C['navy'] }, g)
     label.textContent = copy
     const w = Math.ceil(label.getComputedTextLength() || copy.length * 7.5) + 24
     rect.setAttribute('x', String(-w / 2))
@@ -444,7 +456,7 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
   }
   const bub1 = bubble(text.hurry)
   const bub2 = bubble(text.almost)
-  const sweat = mk('path', { d: 'M0 -4 C3 1 4 3 0 5 C-4 3 -3 1 0 -4Z', fill: '#9fe0ff', opacity: 0 }, uiG)
+  const sweat = mk('path', { d: 'M0 -4 C3 1 4 3 0 5 C-4 3 -3 1 0 -4Z', fill: C['sweat'], opacity: 0 }, uiG)
 
   const clouds = layer('clouds')
   const hook = layer('hook')
