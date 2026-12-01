@@ -549,3 +549,18 @@ No schema migration was needed; the additions use current project, link, report,
 Security review `docs/design/08-security-review.md`: found and fixed cross-firm photo-path signing (011 path trigger, Storage SELECT policy, export path filter) and missing photo-insert role allowlists (restored `gc`/`foreman`/`worker`). Tests cover foreign path mismatch and client role photo-row/Storage denial. Two consecutive post-fix critic rounds (attacker, firm owner, foreman): HIGH=0, MED=0. One LOW operational edge remains: an upload reservation can occupy the same request ID until its 10-minute lease expires if trial expiry prevents cancellation between reservation and retry.
 
 Migrations are not applied. Apply 009 company export/storage, 010 upload reservations, then 011 trial/billing; roll back in reverse order.
+## 2026-12-01 — in-app stale reminders
+
+| check | result | details |
+|---|---|---|
+| `npm run lint` | PASS | oxlint and token scan passed; tokens report total=0 |
+| `ALLOW_PLACEHOLDERS=1 npm run build` | PASS | production build completed; only existing large-chunk advisory |
+| `npm test` | PASS | 19 files, 137 tests |
+| `npm run test:api` | PASS | 3 API tests |
+| API regression tests | PASS | 5 export/upload tests |
+| `git diff --check` | PASS | no whitespace errors |
+| `supabase/tests/stale_reminders.sql` | NOT RUN | 23 pgTAP assertions added; Supabase CLI, psql, Docker unavailable. No migrations applied. |
+
+Critics found MED on the initial stage-age backfill. Existing stages now use the parent project's creation time; a new pgTAP assertion covers an old stage with no accepted report. Two consecutive post-fix rounds (attacker, owner, foreman): HIGH=0, MED=0. Email is not sent; the private outbox records `waiting_mail` only.
+
+Migration order: 009 company export/storage, 010 upload reservations, 011 billing trial, 012 stale reminders. Do not apply before approval; roll back in reverse order.

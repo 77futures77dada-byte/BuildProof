@@ -24,3 +24,9 @@
 ## Test evidence and limits
 
 Regression coverage is in `api/tests/company-export.test.ts`, `api/tests/worker-link-submit.test.ts`, `supabase/tests/company_export_storage.sql`, `supabase/tests/worker_upload_reservations.sql`, `supabase/tests/billing_trial.sql`, and existing `supabase/tests/worker_client_links.sql` / `supabase/tests/rls.sql`. pgTAP assertions are committed but must run against the Supabase test database before deployment. This review is source-level and does not claim a live database or Storage integration penetration test.
+
+## Reminders RPC review — 2026-12-01
+
+Scope: `pending_report_queue()`, `stale_report_queue()`, `reminder_badge_counts()`, `set_stale_report_threshold()`, `refresh_reminder_email_queue()`, migration 012 and its rollback. All authenticated queues derive the company and user role from `auth.uid()`; foreman access is additionally filtered through `has_project_access()`. The threshold setter is GC-only and project/company scoped; the billing write guard blocks it after trial expiry. The mail outbox and refresh RPC are inaccessible to authenticated users and require `service_role`; the RPC only creates or cancels `waiting_mail` rows and sends nothing. SECURITY DEFINER functions fix `search_path` and use schema-qualified tables.
+
+Critic pass 1 identified MED: legacy `project_stages` had no creation timestamp, so a `now()` backfill hid old stages without reports. Fixed by backfilling existing rows from the parent project's `created_at`; contract states this limitation, and pgTAP asserts an old stage without a report is stale. Two consecutive follow-up reviews by attacker, firm owner, and foreman found HIGH=0 / MED=0. No production DB was used.
