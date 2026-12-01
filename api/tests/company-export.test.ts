@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { exportCsv } from '../company-export.ts'
+import { collectExportPhotoPaths, exportCsv } from '../company-export.ts'
+
+test('company export signs only photo paths scoped to their containing object', () => {
+  const paths = collectExportPhotoPaths({
+    projects: [{
+      project: { id: 'a1000000-0000-4000-8000-000000000001' },
+      photos: [
+        { storage_path: 'a1000000-0000-4000-8000-000000000001/photo.jpg' },
+        { storage_path: 'b1000000-0000-4000-8000-000000000002/private.jpg' },
+      ],
+    }],
+  })
+  assert.deepEqual([...paths], ['a1000000-0000-4000-8000-000000000001/photo.jpg'])
+})
 
 test('company export CSV emits typed rows and escapes JSON fields', () => {
   const csv = exportCsv({

@@ -534,3 +534,18 @@ Added pgTAP coverage for worker-token authorization under `search_path=public,ex
 | `git diff --check` | PASS | no whitespace errors |
 
 No schema migration was needed; the additions use current project, link, report, visibility, profile, and Auth data via the existing service-role API boundary.
+## 2026-12-01 — billing trial and upload/export security
+
+| check | result | details |
+|---|---|---|
+| `npm run lint` | PASS | oxlint and token scan passed; tokens report total=0 |
+| `ALLOW_PLACEHOLDERS=1 npm run build` | PASS | production build completed; only existing large-chunk advisory |
+| `npm test` | PASS | 19 files, 137 tests |
+| `npm run test:api` | PASS | 3 API tests |
+| billing API regressions | PASS | 5 tests: export project-path filtering, CSV escaping, reservation-before-upload, pre-storage rate denial, idempotent retry |
+| `git diff --check` | PASS | no whitespace errors |
+| pgTAP | NOT RUN | 009: 7 planned assertions; 010: 11; 011: 23. Supabase CLI, psql, Docker unavailable. No migrations applied. |
+
+Security review `docs/design/08-security-review.md`: found and fixed cross-firm photo-path signing (011 path trigger, Storage SELECT policy, export path filter) and missing photo-insert role allowlists (restored `gc`/`foreman`/`worker`). Tests cover foreign path mismatch and client role photo-row/Storage denial. Two consecutive post-fix critic rounds (attacker, firm owner, foreman): HIGH=0, MED=0. One LOW operational edge remains: an upload reservation can occupy the same request ID until its 10-minute lease expires if trial expiry prevents cancellation between reservation and retry.
+
+Migrations are not applied. Apply 009 company export/storage, 010 upload reservations, then 011 trial/billing; roll back in reverse order.

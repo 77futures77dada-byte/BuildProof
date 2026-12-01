@@ -25,14 +25,32 @@ function collectPhotoPaths(value: unknown, paths = new Set<string>()): Set<strin
   return paths
 }
 
+export function collectExportPhotoPaths(data: ExportRow) {
+  const paths = new Set<string>()
+  for (const projectGroup of data.projects ?? []) {
+    const projectId = typeof projectGroup.project?.id === 'string' ? projectGroup.project.id.toLowerCase() : ''
+    if (!projectId) continue
+    for (const path of collectPhotoPaths(projectGroup)) {
+      if (path.toLowerCase().startsWith(`${projectId}/`)) paths.add(path)
+    }
+  }
+  return paths
+}
+
 function attachSignedUrls(value: unknown, signed: Map<string, string>): unknown {
   if (Array.isArray(value)) return value.map((item) => attachSignedUrls(item, signed))
   if (!value || typeof value !== 'object') return value
   const result: Record<string, unknown> = {}
   for (const [key, item] of Object.entries(value)) {
     result[key] = attachSignedUrls(item, signed)
-    if (key === 'storage_path' && typeof item === 'string') result.url = signed.get(item) ?? null
-    if (key === 'photo_path' && typeof item === 'string') result.photo_url = signed.get(item) ?? null
+    if (key === 'storage_path' && typeof item === 'string') {
+      result[key] = signed.has(item) ? item : null
+      result.url = signed.get(item) ?? null
+    }
+    if (key === 'photo_path' && typeof item === 'string') {
+      result[key] = signed.has(item) ? item : null
+      result.photo_url = signed.get(item) ?? null
+    }
   }
   return result
 }
@@ -95,7 +113,7 @@ export default async function handler(req: ApiRequest, response: ApiResponse) {
     await admin.rpc('finish_company_export', { p_export_id: exportId, p_actor_id: caller.user.id, p_outcome: 'failed', p_bytes: null })
     return res.status(500).json({ error: 'export_failed' })
   }
-  const paths = [...collectPhotoPaths(data)]
+  const paths = [...collectExportPhotoPaths(data)]
   const signed = new Map<string, string>()
   for (let offset = 0; offset < paths.length; offset += 100) {
     const batch = paths.slice(offset, offset + 100)
