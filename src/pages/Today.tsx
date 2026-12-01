@@ -16,7 +16,7 @@ import type { Draft, SendOutcome, ShotIntent } from '../lib/drafts'
 import { Spinner } from '../components/Spinner'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { TaskCard } from '../components/TaskCard'
-import { Button, NetBar, ProgressBar, Sheet, StatusChip, StatusIcon, UnsentBanner, buttonClass, useOnline } from '../components/ui'
+import { Button, MonoNums, NetBar, ProgressBar, Sheet, StatusChip, StatusIcon, UnsentBanner, buttonClass, useOnline } from '../components/ui'
 import type { UnsentState } from '../components/ui'
 import { ReportSheet } from '../components/report/ReportSheet'
 import { draftErrorKey } from '../components/report/draftErrors'
@@ -333,7 +333,7 @@ export function Today() {
 
       {!stages.loading && !stages.error && stages.stages.length ? (
         <section className="flex flex-col gap-2">
-          <p className="m-0 text-h3 font-medium">{t('today.objectPercent', { percent: overall })}</p>
+          <p className="m-0 text-h3 font-medium"><MonoNums text={t('today.objectPercent', { percent: overall })} /></p>
           <ProgressBar value={overall} thickness="thick" label={t('today.objectPercent', { percent: overall })} />
         </section>
       ) : null}

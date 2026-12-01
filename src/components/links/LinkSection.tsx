@@ -6,7 +6,7 @@ import {
   DEFAULT_DAYS, LinksApiError, MAX_DAYS, clampDays, createLink, errorKey, linkState, linkUrl, listLinks, revokeLink,
 } from '../../lib/linksApi'
 import type { CreatedLink, LinkKind, LinkRecord } from '../../lib/linksApi'
-import { Button, ConfirmDialog, Sheet, SkeletonRows, StatusChip, TextField, useOnline } from '../ui'
+import { Button, ConfirmDialog, Sheet, SkeletonRows, StatusChip, TextField, useOnline, MonoNums } from '../ui'
 import type { StatusKind } from '../ui'
 import { ErrorMessage } from '../ErrorMessage'
 
@@ -86,12 +86,12 @@ export function LinkSection({ kind, projectId }: { kind: LinkKind; projectId: st
                   <p className="m-0 text-field font-medium text-fg [overflow-wrap:anywhere]">{link.display_name}</p>
                   <StatusChip kind={STATE_KIND[state]} className="self-start">{t(`links.state.${state}`)}</StatusChip>
                   <p className="m-0 text-body text-fg num-col">
-                    {state === 'revoked'
+                    <MonoNums text={state === 'revoked'
                       ? t('links.revokedAt', { date: formatDate(link.revoked_at) })
-                      : t(state === 'expired' ? 'links.expiredOn' : 'links.expiresOn', { date: formatDate(link.expires_at) })}
+                      : t(state === 'expired' ? 'links.expiredOn' : 'links.expiresOn', { date: formatDate(link.expires_at) })} />
                   </p>
                   <p className="m-0 text-body text-fg num-col">
-                    {link.last_used_at ? t('links.lastUsed', { when: formatDateTimeSmart(link.last_used_at) }) : t('links.neverUsed')}
+                    <MonoNums text={link.last_used_at ? t('links.lastUsed', { when: formatDateTimeSmart(link.last_used_at) }) : t('links.neverUsed')} />
                   </p>
                 </div>
                 {state === 'active' ? (

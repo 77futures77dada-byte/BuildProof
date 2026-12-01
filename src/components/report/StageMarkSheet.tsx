@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { stageLabel } from '../../i18n/stageLabel'
-import { Button, NetBar, PercentStepper, Sheet, useOnline } from '../ui'
+import { Button, NetBar, PercentStepper, Sheet, useOnline, MonoNums } from '../ui'
 
 export interface MarkableStage {
   id: string
@@ -81,7 +81,7 @@ export function StageMarkSheet({ stage, onClose, onSave, onSaved }: StageMarkShe
       <div className="flex flex-col gap-4">
         <NetBar />
         <p className="m-0 text-h3 font-medium text-fg [overflow-wrap:anywhere]">{name}</p>
-        <p className="m-0 text-field font-medium text-fg num-col">{t('report.wasWill', { from: base, to: value })}</p>
+        <p className="m-0 text-field font-medium text-fg num-col"><MonoNums text={t('report.wasWill', { from: base, to: value })} /></p>
         <PercentStepper
           base={base}
           value={value}

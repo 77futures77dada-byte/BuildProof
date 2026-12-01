@@ -5,6 +5,7 @@ import { formatDateTimeSmart } from '../lib/format'
 import { Spinner } from './Spinner'
 import { ErrorMessage } from './ErrorMessage'
 import { ArrowRightIcon, ChevronRightIcon } from './icons'
+import { MonoNums } from './ui'
 
 interface StageHistoryPanelProps {
   projectStageId: string
@@ -42,7 +43,7 @@ export function StageHistoryPanel({ projectStageId, refreshToken }: StageHistory
             <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {entries.map((entry) => (
                 <li key={entry.id} className="flex flex-wrap items-baseline gap-x-3">
-                  <span className="num-col inline-flex items-center gap-1 font-medium">
+                  <span className="num inline-flex items-center gap-1">
                     {entry.oldPercent}%
                     <ArrowRightIcon size={18} />
                     {entry.newPercent}%
@@ -51,7 +52,7 @@ export function StageHistoryPanel({ projectStageId, refreshToken }: StageHistory
                     {entry.changedByName ?? t('stages.unknownUser')}
                   </span>
                   <span className="num-col">
-                    {formatDateTimeSmart(entry.changedAt)}
+                    <MonoNums text={formatDateTimeSmart(entry.changedAt)} />
                   </span>
                 </li>
               ))}

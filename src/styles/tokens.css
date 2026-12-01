@@ -254,9 +254,10 @@
   [data-zone="field"] :is(input, select, textarea) { font-size: max(18px, 1em); }
 }
 
+.num-col { font-variant-numeric: tabular-nums; } /* columns of mixed text; figures inside go through <MonoNums> */
 /* figures, dates, percents, sheet numbers: IBM Plex Mono 400, tabular (02-type «Чертёж»).
    Weight is pinned to 400 (no faux bold in the 500 worker zone). */
-.num, .num-col {
+.num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-weight: 400;

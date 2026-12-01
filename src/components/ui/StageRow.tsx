@@ -3,6 +3,7 @@ import { ProgressBar } from './ProgressBar'
 import { StatusChip } from './StatusChip'
 import type { ChipSpec } from './ProjectCard'
 import { cx } from './cx'
+import { MonoNums } from './MonoNums'
 
 interface StageRowProps {
   name: ReactNode
@@ -66,7 +67,7 @@ export function StageRow({ name, percent, status, meta, onPress, actions, childr
         <span className="num shrink-0 text-h3">{pct}%</span>
       </span>
       <ProgressBar value={pct} />
-      {meta ? <span className="num-col text-body">{meta}</span> : null}
+      {meta ? <span className="num-col text-body">{typeof meta === 'string' ? <MonoNums text={meta} /> : meta}</span> : null}
     </>
   )
   const interactive = onPress && variant !== 'readonly'

@@ -41,7 +41,7 @@ export function ClientProjectView({ data, showTitle = false }: ClientProjectView
               <li key={s.stage_id} className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0">
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="min-w-0 text-field font-medium [overflow-wrap:anywhere]">{s.name}</span>
-                  <span className="num-col shrink-0 text-field font-medium">{pct}%</span>
+                  <span className="num shrink-0 text-field">{pct}%</span>
                 </div>
                 <ProgressBar value={pct} label={t('clientView.confirmed', { percent: pct })} />
                 {/* the figure is shown once (right); this line says what it is and when (critic r1 3.1) */}
