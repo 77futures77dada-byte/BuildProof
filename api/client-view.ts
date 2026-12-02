@@ -1,5 +1,5 @@
-import { bearer, clients, owner, UUID, type ApiRequest, type ApiResponse } from './_lib/backend.ts'
-import { contractorContact } from './_lib/link-page-data.ts'
+import { bearer, clients, owner, UUID, type ApiRequest, type ApiResponse } from './_lib/backend.js'
+import { contractorContact } from './_lib/link-page-data.js'
 
 type ClientView = {
   project_id?: string

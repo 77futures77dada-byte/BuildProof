@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { collectExportPhotoPaths, exportCsv } from '../company-export.ts'
+import { collectExportPhotoPaths, exportCsv } from '../company-export.js'
 
 test('company export signs only photo paths scoped to their containing object', () => {
   const paths = collectExportPhotoPaths({

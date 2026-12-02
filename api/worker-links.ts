@@ -1,5 +1,5 @@
-import { owner, publicError, tokenHash, UUID, linkToken, type ApiRequest, type ApiResponse } from './_lib/backend.ts'
-import { withReportCounts } from './_lib/link-page-data.ts'
+import { owner, publicError, tokenHash, UUID, linkToken, type ApiRequest, type ApiResponse } from './_lib/backend.js'
+import { withReportCounts } from './_lib/link-page-data.js'
 
 export function createWorkerLinksHandler(getOwner: typeof owner = owner) {
 return async function handler(req: ApiRequest, res: ApiResponse) {

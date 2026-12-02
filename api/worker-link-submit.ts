@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { bearer, clients, publicError, UUID, type ApiRequest, type ApiResponse } from './_lib/backend.ts'
+import { bearer, clients, publicError, UUID, type ApiRequest, type ApiResponse } from './_lib/backend.js'
 
 const MAX_FILE = 2 * 1024 * 1024
 const MAX_TOTAL = 3 * 1024 * 1024

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createClientLinksHandler } from '../client-links.ts'
-import { createWorkerLinksHandler } from '../worker-links.ts'
+import { createClientLinksHandler } from '../client-links.js'
+import { createWorkerLinksHandler } from '../worker-links.js'
 
 const projectId = '20000000-0000-4000-8000-000000000001'
 const caller = {

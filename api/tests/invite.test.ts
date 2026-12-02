@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createInviteHandler } from '../invite.ts'
+import { createInviteHandler } from '../invite.js'
 
 const callerId = '10000000-0000-4000-8000-000000000001'
 const projectId = '20000000-0000-4000-8000-000000000001'

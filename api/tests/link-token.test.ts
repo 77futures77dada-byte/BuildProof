@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { linkToken, tokenHash } from '../_lib/backend.ts'
+import { linkToken, tokenHash } from '../_lib/backend.js'
 
 test('link tokens carry at least 128 bits of randomness and are URL safe', () => {
   const token = linkToken()
