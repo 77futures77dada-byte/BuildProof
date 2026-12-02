@@ -579,3 +579,11 @@ Migration order: 009 company export/storage, 010 upload reservations, 011 billin
 | pgTAP | NOT RUN | Supabase CLI, psql, Docker unavailable; no database migrations run by this agent |
 
 No new migration was applied. The owner reports 010–013 were applied manually.
+## 2026-12-02 — migration 013 added unchanged
+
+| check | result | details |
+|---|---|---|
+| attachment copy | PASS | file SHA-256 matches `C:\Users\eesti\Downloads\013_hardening_for_009_012.sql` (`A363194EF5AD3593DCFEAB3088E9833B93B7F60C57B9EC1222FAF99CEF2F1BBA`) |
+| 011 function comparison | PASS | `billing_guard_project_write` matches the function in 013 exactly |
+| 011 storage IF check | PASS | outer condition and nested `CASE` expressions are parenthesized |
+| migration execution | NOT RUN | user reports 010–013 already applied manually; no database changes were executed |
