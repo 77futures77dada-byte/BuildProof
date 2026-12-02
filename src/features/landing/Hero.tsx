@@ -1,22 +1,24 @@
+import type { Locale } from '../../i18n'
 import type { LandingCopy } from './copy'
 import { DemoHouseAnimation } from './DemoHouseAnimation'
+import { SHOT_VIEWS, shotSrc, type ShotTheme } from './shots'
 
-/** Screenshots of the demo object, taken from the app on fixtures (docs/screens/landing/capture.mjs). */
-const SHOT = {
-  desktop: { light: '/landing/voru-overview-desktop-light.webp', dark: '/landing/voru-overview-desktop-dark.webp', w: 1440, h: 900 },
-  phone: { light: '/landing/voru-today-phone-light.webp', dark: '/landing/voru-today-phone-dark.webp', w: 780, h: 1688 },
-}
 const PHONE_MEDIA = '(max-width: 759px)'
 
-/** One theme's screenshot: the phone screen on narrow viewports, the desktop overview otherwise. */
-function Shot({ theme, copy }: { theme: 'light' | 'dark'; copy: LandingCopy }) {
+/**
+ * One theme's screenshot of the demo object in the page language (the app on
+ * fixtures, docs/screens/landing/capture.mjs): the phone screen on narrow
+ * viewports, the desktop overview otherwise. Only the current language's file
+ * is referenced, so no other language is downloaded.
+ */
+function Shot({ theme, copy, locale }: { theme: ShotTheme; copy: LandingCopy; locale: Locale }) {
   return (
     <picture className={`shot-${theme}`}>
-      <source media={PHONE_MEDIA} srcSet={SHOT.phone[theme]} width={SHOT.phone.w} height={SHOT.phone.h} />
+      <source media={PHONE_MEDIA} srcSet={shotSrc('phone', locale, theme)} width={SHOT_VIEWS.phone.w} height={SHOT_VIEWS.phone.h} />
       <img
-        src={SHOT.desktop[theme]}
-        width={SHOT.desktop.w}
-        height={SHOT.desktop.h}
+        src={shotSrc('desktop', locale, theme)}
+        width={SHOT_VIEWS.desktop.w}
+        height={SHOT_VIEWS.desktop.h}
         alt={`${copy.hero.demoTag}. ${copy.hero.shotAlt}`}
         // the other theme's picture is display: none and never loads
         loading="lazy"
@@ -26,7 +28,7 @@ function Shot({ theme, copy }: { theme: 'light' | 'dark'; copy: LandingCopy }) {
   )
 }
 
-export function Hero({ copy }: { copy: LandingCopy }) {
+export function Hero({ copy, locale }: { copy: LandingCopy; locale: Locale }) {
   const h = copy.hero
   return (
     <section className="hero" aria-labelledby="hero-title">
@@ -55,8 +57,8 @@ export function Hero({ copy }: { copy: LandingCopy }) {
         <div className="hero-visual">
           <figure className="shot">
             <div className="shot-frame">
-              <Shot theme="light" copy={copy} />
-              <Shot theme="dark" copy={copy} />
+              <Shot theme="light" copy={copy} locale={locale} />
+              <Shot theme="dark" copy={copy} locale={locale} />
             </div>
             <figcaption>
               <span className="demo-tag">{h.demoTag}</span> {h.shotCaption}
