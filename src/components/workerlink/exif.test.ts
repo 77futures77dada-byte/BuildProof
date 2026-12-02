@@ -1,6 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { parseExifDate, takenAtFromJpeg } from './exif'
-import { compressPhotos, fitsLimits, MAX_PHOTO_BYTES, PhotosTooLargeError } from './photos'
+import { compressPhotos, fitsLimits, MAX_PHOTO_BYTES, PhotosTooLargeError, preparePhotos } from './photos'
+import { ImageFileError } from '../../lib/image'
+
+// The real module draws on a canvas and loads i18n (DOM); these tests pass their own resize.
+vi.mock('../../lib/image', () => ({
+  ImageFileError: class ImageFileError extends Error {},
+  resizeImageToJpeg: vi.fn(),
+}))
 
 /** Minimal JPEG: SOI, APP1 Exif (little endian) with IFD0 → ExifIFD → DateTimeOriginal (+ optional offset). */
 function jpeg(date: string, offset?: string): DataView {
@@ -54,5 +61,14 @@ describe('photo limits', () => {
     expect(out).toHaveLength(2)
     expect(steps).toEqual([1600, 1600, 1280, 1280, 1024, 1024])
     await expect(compressPhotos(files, async () => new Blob([new Uint8Array(3e6)]))).rejects.toBeInstanceOf(PhotosTooLargeError)
+  })
+  it('keeps the originals when the phone cannot compress, but not for a bad file or too large a set', async () => {
+    const files = [new File(['a'], 'a.jpg', { type: 'image/jpeg' })]
+    const ok = await preparePhotos(files, async () => new Blob([new Uint8Array(10)]))
+    expect(ok.raw).toBe(false)
+    const fallback = await preparePhotos(files, async () => { throw new Error('canvas') })
+    expect(fallback).toEqual({ blobs: files, raw: true })
+    await expect(preparePhotos(files, async () => { throw new ImageFileError('bad') })).rejects.toBeInstanceOf(ImageFileError)
+    await expect(preparePhotos(files, async () => new Blob([new Uint8Array(3e6)]))).rejects.toBeInstanceOf(PhotosTooLargeError)
   })
 })

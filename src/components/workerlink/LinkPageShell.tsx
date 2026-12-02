@@ -13,7 +13,7 @@ export function LinkPageShell({ title, subtitle, children }: { title: ReactNode;
             <h1 className="m-0 text-h2 font-medium [overflow-wrap:anywhere]">{title}</h1>
             {subtitle ? <p className="m-0 text-body font-medium [overflow-wrap:anywhere]">{subtitle}</p> : null}
           </div>
-          <LanguageSwitcher className="shrink-0" />
+          <LanguageSwitcher className="shrink-0" touch />
         </div>
       </header>
       <main className="mx-auto flex max-w-[720px] flex-col gap-6 px-4 py-6">{children}</main>
@@ -21,14 +21,19 @@ export function LinkPageShell({ title, subtitle, children }: { title: ReactNode;
   )
 }
 
-/** No token on this device, or the API says the link no longer works. */
-export function LinkProblem({ kind }: { kind: 'missing' | 'invalid' }) {
+/**
+ * No token on this device, or the API says the link no longer works.
+ * `audience="client"`: the client is the owner of the house, so the texts say
+ * «подрядчик» where the worker's say «владелец объекта» (persona audit 4.2).
+ */
+export function LinkProblem({ kind, audience = 'worker' }: { kind: 'missing' | 'invalid'; audience?: 'worker' | 'client' }) {
   const { t } = useTranslation()
+  const ns = audience === 'client' ? 'clientView' : 'linkPage'
   return kind === 'missing' ? (
-    <EmptyState icon="error" title={t('linkPage.noLink.title')} text={t('linkPage.noLink.text')} who={t('linkPage.noLink.who')} />
+    <EmptyState icon="error" title={t('linkPage.noLink.title')} text={t(`${ns}.noLink.text`)} who={t(`${ns}.noLink.who`)} />
   ) : (
     <p role="alert" data-link-invalid className="m-0 flex items-start gap-2 rounded-card border border-line bg-surface p-4 text-field font-medium text-fg">
-      <StatusIcon kind="error" className="mt-0.5" />{t('linkPage.error.invalidLink')}
+      <StatusIcon kind="error" className="mt-0.5" />{t(audience === 'client' ? 'clientView.invalidLink' : 'linkPage.error.invalidLink')}
     </p>
   )
 }

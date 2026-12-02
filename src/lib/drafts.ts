@@ -34,6 +34,10 @@ export type DraftError =
   | 'stage_not_found'
   /** The project is paused: the draft stays on the phone and goes out after the owner resumes it (project_paused). */
   | 'project_paused'
+  /** The firm's trial is over: read-only, nothing can be sent until the owner pays (company_read_only). */
+  | 'read_only'
+  /** Worker link: the previous upload of this report is still running on the server (worker_link_upload_in_progress). */
+  | 'in_progress'
   | 'other'
 
 export interface Draft {
@@ -65,6 +69,8 @@ export interface Draft {
   takenAt?: string | null
   /** Worker link only: device clock when the report was made (ISO). */
   deviceTime?: string
+  /** Worker link only: `photos` are the originals (compression failed on the phone); compress again before sending. */
+  photosRaw?: boolean
 }
 
 /** Unsent drafts a phone keeps (01 §3.4 rule 7); only enforced without network. */
@@ -74,6 +80,12 @@ export const EDITING_TTL_MS = 24 * 60 * 60 * 1000
 /** Auto-retry delays, then repeat the last; stop after RETRY_STOP_MS (01 §3.4). */
 export const RETRY_DELAYS_MS = [15_000, 30_000, 60_000, 120_000]
 export const RETRY_STOP_MS = 30 * 60 * 1000
+/**
+ * A paused object rejects reports. There is no cheap way to ask whether the pause
+ * is over, so a paused draft (photos and all) is tried again automatically at most
+ * once per this interval; «Отправить снова» still sends at once.
+ */
+export const PAUSED_RETRY_MS = 10 * 60 * 1000
 
 export function draftStoragePath(projectId: string, stageId: string, draftId: string): string {
   return `${projectId}/${stageId}/${draftId}.jpg`
@@ -282,16 +294,43 @@ export async function sendDraft(store: DraftStore, t: DraftTransport, d: Draft, 
  */
 export const PERMANENT_ERRORS: ReadonlySet<DraftError> = new Set<DraftError>([
   'forbidden', 'photo_required', 'nothing_to_report', 'invalid_photo_path', 'comment_required', 'invalid_percent',
-  'photo_invalid', 'stage_not_found',
+  'photo_invalid', 'stage_not_found', 'read_only',
 ])
 export function needsWorker(d: Draft): boolean {
   return d.state === 'stale' || (d.lastError !== null && PERMANENT_ERRORS.has(d.lastError))
 }
 
-/** Drafts the queue tries now: own, queued/unknown, not waiting for the worker. */
-export function sendable(drafts: Draft[], userId: string): Draft[] {
+/**
+ * «Отправить снова» may still send it. A read-only firm is never retried
+ * automatically, but after the owner extends access the worker sends the same
+ * report by hand (critic r1: it must not end as «Удалить» only).
+ */
+export function manualRetryable(d: Draft): boolean {
+  return !needsWorker(d) || (d.state !== 'stale' && d.lastError === 'read_only')
+}
+
+/** A paused-object draft tried less than PAUSED_RETRY_MS ago: wait, do not upload its photos again yet. */
+export function pausedHold(d: Draft, now: number): boolean {
+  return d.lastError === 'project_paused' && d.lastAttemptAt !== null && now - d.lastAttemptAt < PAUSED_RETRY_MS
+}
+
+export interface SendableOptions {
+  /** Clock for the paused hold (default Date.now()). */
+  now?: number
+  /** Manual «Отправить снова»: ignore the paused hold. */
+  force?: boolean
+  /** Worker link: only drafts of this object go out with this link's token (null = object not known yet: none). */
+  projectId?: string | null
+}
+
+/** Drafts the queue tries now: own, queued/unknown, not waiting for the worker, not on a paused hold. */
+export function sendable(drafts: Draft[], userId: string, opts: SendableOptions = {}): Draft[] {
+  const now = opts.now ?? Date.now()
   return drafts
-    .filter((d) => d.userId === userId && (d.state === 'queued' || d.state === 'unknown') && !needsWorker(d))
+    .filter((d) => d.userId === userId && (d.state === 'queued' || d.state === 'unknown'))
+    .filter((d) => (opts.force ? manualRetryable(d) : !needsWorker(d)))
+    .filter((d) => opts.force || !pausedHold(d, now))
+    .filter((d) => opts.projectId === undefined || (opts.projectId !== null && d.projectId === opts.projectId))
     .sort((a, b) => a.createdAt - b.createdAt)
 }
 
@@ -300,12 +339,21 @@ export function sendable(drafts: Draft[], userId: string): Draft[] {
  * A failure of one draft does not stop the loop (residual Б4-М2).
  * Auth failure stops it: every other draft would fail the same way.
  */
-export async function flushQueue(store: DraftStore, t: DraftTransport, userId: string, now: () => number = Date.now): Promise<SendOutcome[]> {
+export async function flushQueue(
+  store: DraftStore, t: DraftTransport, userId: string, now: () => number = Date.now, opts: Omit<SendableOptions, 'now'> = {},
+): Promise<SendOutcome[]> {
   const out: SendOutcome[] = []
-  for (const d of sendable(await store.all(), userId)) {
+  const paused = new Set<string>()
+  for (const d of sendable(await store.all(), userId, { ...opts, now: now() })) {
+    // One «object is paused» answer is enough: the other drafts of that object wait without uploading their photos.
+    if (paused.has(d.projectId)) continue
     const r = await sendDraft(store, t, d, now())
     out.push(r)
     if (r.result === 'failed' && r.error === 'auth') break
+    // Read-only firm: every other draft would be refused the same way (a link and a
+    // signed-in user both belong to one firm, so one answer covers the whole queue).
+    if (r.result === 'failed' && r.error === 'read_only') break
+    if (r.result === 'failed' && r.error === 'project_paused') paused.add(d.projectId)
   }
   return out
 }

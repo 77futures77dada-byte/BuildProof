@@ -1,0 +1,63 @@
+# Test log — app redesign
+
+Appended by `node scripts/run-checks.mjs --step "<name>"`.
+
+## 2026-12-02T12:52:04Z — persona-fixes-a r0
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (2s) |
+| build | PASS | built in 1.34s, VITE_SUPABASE_URL=fixture (18s) |
+| test | PASS | 20 passed (20); 148 passed (148) (10s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=212 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1081 (json=736, landing=345) (0s) |
+| check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (216s) |
+
+## 2026-12-02T13:08:00Z — persona-fixes-a r1 (critics r1 fixes)
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (2s) |
+| build | PASS | built in 2.46s, VITE_SUPABASE_URL=fixture (16s) |
+| test | PASS | 20 passed (20); 150 passed (150) (10s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=212 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1082 (json=737, landing=345) (0s) |
+| check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (239s) |
+
+## 2026-12-02T13:16:19Z — persona-fixes-a r2 (critics r2 fixes)
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (2s) |
+| build | PASS | built in 1.11s, VITE_SUPABASE_URL=fixture (16s) |
+| test | PASS | 20 passed (20); 150 passed (150) (10s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=212 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1088 (json=743, landing=345) (0s) |
+| check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (237s) |
+
+## 2026-12-02T13:22:47Z — persona-fixes-a r3 (critics r3 fixes)
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (2s) |
+| build | PASS | built in 1.57s, VITE_SUPABASE_URL=fixture (18s) |
+| test | PASS | 20 passed (20); 150 passed (150) (10s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=212 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1088 (json=743, landing=345) (0s) |
+| check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (220s) |
+
+## 2026-12-02T13:28:34Z — persona-fixes-a final (695cee1)
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (2s) |
+| build | PASS | built in 988ms, VITE_SUPABASE_URL=fixture (15s) |
+| test | PASS | 20 passed (20); 150 passed (150) (9s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=212 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1088 (json=743, landing=345) (0s) |
+| check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (224s) |

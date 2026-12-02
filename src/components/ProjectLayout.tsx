@@ -3,6 +3,7 @@ import { Link, Navigate, Outlet, useLocation, useMatch, useParams } from 'react-
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { useProject } from '../hooks/useProject'
+import { useLastReportAt } from '../hooks/useLastReportAt'
 import type { UserRole } from '../types'
 import { AppHeader } from './AppHeader'
 import { ProjectStatusBadge } from './ProjectStatusBadge'
@@ -70,6 +71,7 @@ export function ProjectLayout() {
   const { id } = useParams<{ id: string }>()
   const { profile } = useAuth()
   const { project, loading, error } = useProject(id)
+  const lastReportAt = useLastReportAt(id)
   const { t } = useTranslation()
   const { pathname } = useLocation()
   const onPeople = useMatch('/project/:id/settings') !== null
@@ -112,9 +114,14 @@ export function ProjectLayout() {
                 <StampCell area="a" label={t('project.stamp.address')}>
                   <span title={project.address ?? undefined} className="block text-body text-muted-strong lg:truncate lg:text-meta [overflow-wrap:anywhere]">{project.address || '—'}</span>
                 </StampCell>
-                <StampCell area="d" label={t('project.stamp.date')}>
-                  <span className="num text-body lg:text-meta">{formatDate(new Date().toISOString())}</span>
-                </StampCell>
+                {/* «Дата» = the last report; no report yet → no date (persona audit 1.6) */}
+                {lastReportAt ? (
+                  <StampCell area="d" label={t('project.stamp.date')}>
+                    <span className="num text-body lg:text-meta">{formatDate(lastReportAt)}</span>
+                  </StampCell>
+                ) : (
+                  <div aria-hidden="true" className="bg-page" style={{ gridArea: 'd' }} />
+                )}
                 {ownerName ? (
                   <StampCell area="r" label={t('project.stamp.owner')} className="max-lg:hidden">
                     <span className="block whitespace-nowrap text-body lg:text-meta">{ownerName}</span>

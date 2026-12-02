@@ -4,6 +4,7 @@ import { formatDate } from '../../lib/format'
 import type { ClientViewData } from '../../lib/linkTransport'
 import { EmptyState, PhotoViewer, ProgressBar } from '../ui'
 import { disclaimerKeyFor } from './disclaimer'
+import { stageLabel } from '../../i18n/stageLabel'
 
 interface ClientProjectViewProps {
   /** Response of GET /api/client-view (client link) or POST /api/client-view (owner preview). */
@@ -35,15 +36,16 @@ export function ClientProjectView({ data, showTitle = false }: ClientProjectView
         <ul className="m-0 flex list-none flex-col p-0" data-client-stages>
           {data.stages.map((s, si) => {
             const pct = Math.round(s.confirmed_percent)
+            const name = stageLabel(s.name)
             const shown = s.photos.filter((p) => p.url)
             const missing = s.photos.length - shown.length
             return (
               <li key={s.stage_id} className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 text-field font-medium [overflow-wrap:anywhere]">{s.name}</span>
+                  <span className="min-w-0 text-field font-medium [overflow-wrap:anywhere]">{name}</span>
                   <span className="num shrink-0 text-field">{pct}%</span>
                 </div>
-                <ProgressBar value={pct} label={t('clientView.confirmed', { percent: pct })} />
+                <ProgressBar value={pct} threshold={false} label={t('clientView.confirmed', { percent: pct })} />
                 {/* the figure is shown once (right); this line says what it is and when (critic r1 3.1) */}
                 <p className="m-0 text-body">
                   {s.updated_at ? t('clientView.confirmedOn', { date: formatDate(s.updated_at) }) : t('clientView.confirmedPlain')}
@@ -57,7 +59,7 @@ export function ClientProjectView({ data, showTitle = false }: ClientProjectView
                           onClick={() => setOpen({ stage: si, photo: pi })}
                           className="block rounded-control focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
-                          <img src={p.url} alt={t('clientView.photoAlt', { stage: s.name })} loading="lazy" className="size-[72px] rounded-control border border-line bg-surface object-cover" />
+                          <img src={p.url} alt={t('clientView.photoAlt', { stage: name })} loading="lazy" className="size-[72px] rounded-control border border-line bg-surface object-cover" />
                         </button>
                       </li>
                     ) : null))}
@@ -74,9 +76,9 @@ export function ClientProjectView({ data, showTitle = false }: ClientProjectView
         <PhotoViewer
           open
           onClose={() => setOpen(null)}
-          title={stage.name}
+          title={stageLabel(stage.name)}
           src={photo?.url ?? null}
-          alt={t('clientView.photoAlt', { stage: stage.name })}
+          alt={t('clientView.photoAlt', { stage: stageLabel(stage.name) })}
           caption={`${open.photo + 1} / ${stage.photos.length}`}
           failedLabel={t('clientView.photoFailed')}
           {...(stage.photos.length > 1 ? {

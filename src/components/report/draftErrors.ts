@@ -12,6 +12,7 @@ export function draftErrorKey(e: DraftError): string {
     case 'invalid_photo_path': return 'errors.invalidPhotoPath'
     case 'comment_required': return 'send.reasonComment'
     case 'project_paused': return 'send.reasonPaused'
+    case 'read_only': return 'send.reasonReadOnly'
     default: return 'errors.generic'
   }
 }

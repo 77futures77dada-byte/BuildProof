@@ -324,6 +324,8 @@ function ReviewQueue({ myId }: { myId: string | null }) {
                           ) : null}
                         </button>
                         <div className="flex min-w-0 flex-col gap-1">
+                          {/* stages repeat on every object: each row says which object (persona audit 1.3) */}
+                          {item.projectName ? <p data-review-project className="m-0 text-body text-muted-strong [overflow-wrap:anywhere]">{item.projectName}</p> : null}
                           <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">
                             {[item.reporterName ?? t('common.noName'), stageLabel(item.stageName)].join(' · ')}
                           </p>

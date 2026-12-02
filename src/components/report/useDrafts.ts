@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { draftStore, expireEditing, flushQueue, nextRetryDelay, requestPersistentStorage, sendDraft, sendable, singleFlight } from '../../lib/drafts'
+import { draftStore, expireEditing, flushQueue, nextRetryDelay, pausedHold, PAUSED_RETRY_MS, requestPersistentStorage, sendDraft, sendable, singleFlight } from '../../lib/drafts'
 import type { Draft, SendOutcome } from '../../lib/drafts'
 import { supabaseDraftTransport } from '../../lib/draftTransport'
 
@@ -49,10 +49,10 @@ export async function removeDraft(id: string): Promise<void> {
 }
 
 let running: Promise<SendOutcome[]> | null = null
-export function flushDrafts(userId: string): Promise<SendOutcome[]> {
+export function flushDrafts(userId: string, force = false): Promise<SendOutcome[]> {
   if (running) return running
   emit({ sending: true })
-  running = flushQueue(draftStore(), supabaseDraftTransport, userId)
+  running = flushQueue(draftStore(), supabaseDraftTransport, userId, Date.now, { force })
     .then(async (out) => {
       const outcomes = { ...snap.outcomes }
       for (const o of out) outcomes[o.draftId] = o
@@ -99,7 +99,14 @@ export function useDrafts() {
  */
 export function useAutoRetry(userId: string | undefined) {
   const { drafts } = useDrafts()
-  const pending = userId ? sendable(drafts, userId).length : 0
+  // Clock for the paused hold; moved on when a hold runs out (no Date.now() during render).
+  const [now, setNow] = useState(() => Date.now())
+  const pending = userId ? sendable(drafts, userId, { now }).length : 0
+  // Drafts of a paused object wait PAUSED_RETRY_MS between tries (no photo upload every 15 s).
+  const holdEnds = userId
+    ? drafts.filter((d) => d.userId === userId && pausedHold(d, now)).map((d) => (d.lastAttemptAt ?? now) + PAUSED_RETRY_MS)
+    : []
+  const holdEnd = holdEnds.length ? Math.min(...holdEnds) : null
 
   // Auto-retry gave up (30 min): the banner says it no longer goes by itself.
   const [stopped, setStopped] = useState(false)
@@ -136,12 +143,20 @@ export function useAutoRetry(userId: string | undefined) {
     }
   }, [userId, pending, kick, cycle])
 
-  /** «Отправить снова»: try now and restart the 30-min retry cycle. */
+  // When the paused hold runs out, re-render so the draft counts as pending again.
+  useEffect(() => {
+    if (holdEnd === null) return
+    // delay from the real clock: `now` may be old if the page has been open a long time
+    const id = setTimeout(() => setNow(Date.now()), Math.max(1000, holdEnd - Date.now()))
+    return () => clearTimeout(id)
+  }, [holdEnd])
+
+  /** «Отправить снова»: try now (paused drafts too) and restart the 30-min retry cycle. */
   const retryNow = useCallback(() => {
     setStopped(false)
     setCycle((c) => c + 1)
-    kick()
-  }, [kick])
+    if (userId) void flushDrafts(userId, true)
+  }, [userId])
 
   return { retryNow, stopped: stopped && pending > 0 }
 }

@@ -15,6 +15,7 @@ const PHOTO = (name) => `/fixture-photos/${name}.png`
 
 const STAGES = {
   project_id: 'p1',
+  project_name: 'Частный дом, Виймси',
   worker_name: 'Март Сепп',
   stages: [
     { id: '00000000-0000-4000-8000-0000000000a1', name: 'Фундамент', progress_percent: 100 },

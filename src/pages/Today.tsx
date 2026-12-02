@@ -11,7 +11,7 @@ import { useProject } from '../hooks/useProject'
 import { supabase } from '../lib/supabaseClient'
 import { resizeImageToJpeg } from '../lib/image'
 import { formatDate, formatDateTimeSmart } from '../lib/format'
-import { draftStoragePath, effectiveSeenPercent, isLinkDraft, isUnsent, needsWorker, newDraftId, overLimit, shotTarget, DRAFT_LIMIT } from '../lib/drafts'
+import { draftStoragePath, effectiveSeenPercent, isLinkDraft, isUnsent, manualRetryable, newDraftId, overLimit, shotTarget, DRAFT_LIMIT } from '../lib/drafts'
 import type { Draft, SendOutcome, ShotIntent } from '../lib/drafts'
 import { Spinner } from '../components/Spinner'
 import { ErrorMessage } from '../components/ErrorMessage'
@@ -133,8 +133,9 @@ export function Today() {
   const mine = drafts.filter((d) => d.userId === userId && d.projectId === id)
   const unsent = mine.filter(isUnsent)
   // stale or an error a retry cannot fix: waits for the worker (open → fix or delete)
-  const waiting = unsent.filter(needsWorker)
-  const retryable = unsent.filter((d) => !needsWorker(d))
+  // read-only: not retried by itself, but «Отправить снова» works once access is extended
+  const waiting = unsent.filter((d) => !manualRetryable(d))
+  const retryable = unsent.filter(manualRetryable)
   const editing = mine.filter((d) => d.state === 'editing').sort((a, b) => b.createdAt - a.createdAt)[0]
   // link-page drafts are sent from /w, not by another account: not «чужие»
   const foreign = drafts.filter((d) => d.userId !== userId && !isLinkDraft(d) && isUnsent(d)).length

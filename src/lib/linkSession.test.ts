@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { forgetLinkToken, hashWithoutToken, LINK_OWNER_PREFIX, resolveLinkSession, tokenFromHash } from './linkSession'
+import { draftOwnerFor, forgetLinkToken, hashWithoutToken, LINK_OWNER_PREFIX, rememberLinkProject, resolveLinkSession, storedLinks, switchLink, tokenFromHash } from './linkSession'
 
 const TOKEN = 'A'.repeat(43)
 const OTHER = 'b_-'.repeat(15)
@@ -31,21 +31,36 @@ describe('resolveLinkSession', () => {
     expect(resolveLinkSession('worker', '', s)).toEqual(first)
     expect(resolveLinkSession('worker', `#t=${TOKEN}`, s)).toEqual(first)
   })
-  it('a different link replaces the token but keeps the local id (drafts are not orphaned)', () => {
+  it('a second link is kept next to the first, each with its own local id', () => {
     const s = mem()
-    const a = resolveLinkSession('worker', `#t=${TOKEN}`, s)!
+    const a = resolveLinkSession('worker', `#t=${TOKEN}`, s, 1)!
     expect(a.localId.startsWith(LINK_OWNER_PREFIX)).toBe(true)
-    const b = resolveLinkSession('worker', `#t=${OTHER}`, s)!
+    const b = resolveLinkSession('worker', `#t=${OTHER}`, s, 2)!
     expect(b.token).toBe(OTHER)
-    expect(b.localId).toBe(a.localId)
+    expect(b.localId).not.toBe(a.localId)
+    // bookmark opens the last one; the first is still there and can be switched to
+    expect(resolveLinkSession('worker', '', s, 3)).toEqual(b)
+    expect(switchLink('worker', a.localId, s, 4)).toEqual(a)
+    expect(resolveLinkSession('worker', '', s, 5)).toEqual(a)
+    expect(resolveLinkSession('worker', `#t=${OTHER}`, s, 6)).toEqual(b)
   })
-  it('forget drops the token only; the next link reuses the local id', () => {
+  it('forget drops one token only; its local id and object stay', () => {
     const s = mem()
-    const a = resolveLinkSession('worker', `#t=${TOKEN}`, s)!
-    forgetLinkToken('worker', s)
-    expect(resolveLinkSession('worker', '', s)).toBeNull()
-    expect(s.m.get('bp-link-worker')).not.toContain(TOKEN)
-    expect(resolveLinkSession('worker', `#t=${OTHER}`, s)?.localId).toBe(a.localId)
+    const a = resolveLinkSession('worker', `#t=${TOKEN}`, s, 1)!
+    rememberLinkProject('worker', a.localId, 'p1', 'Дом', 'Март', s)
+    const b = resolveLinkSession('worker', `#t=${OTHER}`, s, 2)!
+    forgetLinkToken('worker', b.localId, s)
+    expect(s.m.get('bp-link-worker')).not.toContain(OTHER)
+    expect(resolveLinkSession('worker', '', s, 3)).toEqual(a)
+    forgetLinkToken('worker', a.localId, s)
+    expect(resolveLinkSession('worker', '', s, 4)).toBeNull()
+    expect(storedLinks('worker', s).find((l) => l.localId === a.localId)?.projectId).toBe('p1')
+  })
+  it('reads the old one-link format', () => {
+    const s = mem()
+    s.setItem('bp-link-worker', JSON.stringify({ token: TOKEN, localId: 'link:old' }))
+    expect(resolveLinkSession('worker', '', s)).toEqual({ token: TOKEN, localId: 'link:old' })
+    expect(resolveLinkSession('worker', `#t=${OTHER}`, s)?.localId).not.toBe('link:old')
   })
   it('worker and client links are kept apart; nothing stored → null', () => {
     const s = mem()
@@ -57,5 +72,31 @@ describe('resolveLinkSession', () => {
     const s = mem()
     s.setItem('bp-link-worker', '{oops')
     expect(resolveLinkSession('worker', '', s)).toBeNull()
+  })
+})
+
+describe('draftOwnerFor', () => {
+  const live = (localId: string, projectId: string | null, workerName: string | null = 'Март') => ({ localId, token: TOKEN, projectId, projectName: null, workerName, usedAt: 0 })
+  const dead = (localId: string, projectId: string | null, workerName: string | null = 'Март') => ({ ...live(localId, projectId, workerName), token: null })
+  const cur = { localId: 'link:b', projectId: 'p2', workerName: 'Март' }
+  it('never moves a draft of another object to this link', () => {
+    expect(draftOwnerFor('link:a', 'p1', [dead('link:a', 'p1')], cur)).toBe('link:a')
+  })
+  it('keeps a draft with its own live link of the same object', () => {
+    expect(draftOwnerFor('link:a', 'p2', [live('link:a', 'p2')], cur)).toBe('link:a')
+  })
+  it('adopts drafts of this object from a dead, unknown or mixed (old) link', () => {
+    expect(draftOwnerFor('link:a', 'p2', [dead('link:a', 'p2')], cur)).toBe('link:b')
+    expect(draftOwnerFor('link:x', 'p2', [], cur)).toBe('link:b')
+    expect(draftOwnerFor('link:a', 'p2', [live('link:a', 'p1')], cur)).toBe('link:b')
+    expect(draftOwnerFor('link:a', 'p2', [dead('link:a', 'p2', null)], cur)).toBe('link:b')
+  })
+  it('never hands a report to the link of another person on a shared phone', () => {
+    expect(draftOwnerFor('link:a', 'p2', [dead('link:a', 'p2', 'Яан')], cur)).toBe('link:a')
+  })
+  it('keeps live links over the limit; only dead ones are dropped', () => {
+    const s = mem()
+    for (let i = 0; i < 25; i += 1) resolveLinkSession('worker', `#t=${String(i).padStart(2, '0')}${'x'.repeat(41)}`, s, i)
+    expect(storedLinks('worker', s).filter((l) => l.token)).toHaveLength(25)
   })
 })

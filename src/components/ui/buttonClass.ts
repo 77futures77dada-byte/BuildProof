@@ -9,6 +9,12 @@ export interface ButtonStyle {
   size?: ButtonSize
   /** Full width. */
   block?: boolean
+  /**
+   * Keep 48 px even with a mouse-like pointer (phone pages used in gloves: worker
+   * link, report sheet). Hybrid phones and tablets with a stylus/keyboard report
+   * `pointer: fine` and would otherwise get 40 px (persona audit 5.4).
+   */
+  touch?: boolean
 }
 
 const VARIANT: Record<ButtonVariant, string> = {
@@ -27,13 +33,14 @@ const SIZE: Record<ButtonSize, string> = {
 }
 
 /** Class list for a button-looking element (use on <a>/<Link> for a link button). */
-export function buttonClass({ variant = 'primary', size, block }: ButtonStyle = {}, extra?: string): string {
+export function buttonClass({ variant = 'primary', size, block, touch }: ButtonStyle = {}, extra?: string): string {
+  const sized = size ?? (variant === 'primary' ? 'main' : 'md')
   return cx(
     'inline-flex items-center justify-center gap-2 rounded-control border text-center no-underline transition-colors',
     'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus',
     'disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
     VARIANT[variant],
-    SIZE[size ?? (variant === 'primary' ? 'main' : 'md')],
+    touch && sized === 'md' ? 'min-h-12 px-5 text-field' : SIZE[sized],
     block && 'w-full',
     extra,
   )
