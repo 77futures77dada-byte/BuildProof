@@ -234,6 +234,7 @@ export function ReportSheet({ draft, stages, projectName, userId, paused, onClos
           </div>
 
           <PercentStepper
+            touch
             base={base}
             value={value}
             onChange={(v) => { setValue(v); if (v >= base) setReason(null) }}

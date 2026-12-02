@@ -26,6 +26,8 @@ export interface StoredLink {
   /** Object of the link, known after the first successful load. */
   projectId: string | null
   projectName: string | null
+  /** Worker name of the link (server `worker_name`), to never hand one person's drafts to another's link. */
+  workerName: string | null
   /** Last time this link was opened on this device (ms). */
   usedAt: number
 }
@@ -81,7 +83,7 @@ function parse(raw: string | null): Stored {
       const links = v.links.flatMap((l: Record<string, unknown>) => {
         const localId = str(l?.localId)
         return localId ? [{
-          localId, token: tok(l.token), projectId: str(l.projectId), projectName: str(l.projectName),
+          localId, token: tok(l.token), projectId: str(l.projectId), projectName: str(l.projectName), workerName: str(l.workerName),
           usedAt: typeof l.usedAt === 'number' ? l.usedAt : 0,
         }] : []
       })
@@ -89,7 +91,7 @@ function parse(raw: string | null): Stored {
     }
     const localId = str(v.localId)
     if (!localId) return empty
-    return { current: localId, links: [{ localId, token: tok(v.token), projectId: null, projectName: null, usedAt: 0 }] }
+    return { current: localId, links: [{ localId, token: tok(v.token), projectId: null, projectName: null, workerName: null, usedAt: 0 }] }
   } catch {
     return empty
   }
@@ -106,9 +108,10 @@ function read(kind: LinkKind, storage: SessionStorageLike | null): Stored {
 }
 
 function write(kind: LinkKind, storage: SessionStorageLike | null, value: Stored): void {
+  // Only forgotten (dead) links are dropped over the limit: a live link keeps its token and drafts.
   const live = value.links.filter((l) => l.token)
   const dead = value.links.filter((l) => !l.token).sort((a, b) => b.usedAt - a.usedAt)
-  const links = [...live, ...dead].slice(0, MAX_LINKS)
+  const links = [...live, ...dead.slice(0, Math.max(0, MAX_LINKS - live.length))]
   try { storage?.setItem(KEYS[kind], JSON.stringify({ current: value.current, links })) } catch { /* private mode: works for this visit */ }
 }
 
@@ -130,7 +133,7 @@ export function resolveLinkSession(kind: LinkKind, hash: string, storage: Sessio
   }
   let link = stored.links.find((l) => l.token === fromHash)
   if (!link) {
-    link = { localId: newLocalId(), token: fromHash, projectId: null, projectName: null, usedAt: now }
+    link = { localId: newLocalId(), token: fromHash, projectId: null, projectName: null, workerName: null, usedAt: now }
     stored.links.push(link)
   }
   link.usedAt = now
@@ -171,15 +174,17 @@ export function forgetLinkToken(kind: LinkKind, localId: string, storage: Sessio
   write(kind, storage, stored)
 }
 
-/** Remember which object a link opens (shown in the list of other objects on this phone). */
+/** Remember which object (and whose link) a link opens: the list of other objects, and safe draft hand-over. */
 export function rememberLinkProject(
-  kind: LinkKind, localId: string, projectId: string, projectName: string | null, storage: SessionStorageLike | null = browserStorage(),
+  kind: LinkKind, localId: string, projectId: string, projectName: string | null, workerName: string | null = null,
+  storage: SessionStorageLike | null = browserStorage(),
 ): void {
   const stored = read(kind, storage)
   const link = stored.links.find((l) => l.localId === localId)
-  if (!link || (link.projectId === projectId && link.projectName === projectName)) return
+  if (!link || (link.projectId === projectId && link.projectName === projectName && link.workerName === workerName)) return
   link.projectId = projectId
   link.projectName = projectName
+  link.workerName = workerName
   write(kind, storage, stored)
 }
 
@@ -205,10 +210,14 @@ export function switchLink(kind: LinkKind, localId: string, storage: SessionStor
  * link, unknown owner, or a pre-v2 link that mixed objects) the live link of the
  * draft's object adopts it. Returns the owner the draft should have.
  */
-export function draftOwnerFor(draftOwner: string, draftProjectId: string, links: StoredLink[], current: { localId: string; projectId: string }): string {
+export function draftOwnerFor(
+  draftOwner: string, draftProjectId: string, links: StoredLink[], current: { localId: string; projectId: string; workerName: string | null },
+): string {
   if (draftProjectId !== current.projectId) return draftOwner
   if (draftOwner === current.localId) return draftOwner
   const own = links.find((l) => l.localId === draftOwner)
   if (own?.token && own.projectId === draftProjectId) return draftOwner
+  // A shared phone: another person's link must not take this person's report (it would go under their name).
+  if (own?.workerName && own.workerName !== current.workerName) return draftOwner
   return current.localId
 }

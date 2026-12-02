@@ -257,6 +257,7 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
                 <Button variant="ghost" touch disabled={sending} onClick={() => { setValue(base); setReason(null) }} className="self-start px-3">{t('report.noChange')}</Button>
               ) : null}
               <PercentStepper
+                touch
                 base={base}
                 value={value}
                 onChange={(v) => { setValue(v); if (v >= base) setReason(null) }}

@@ -300,6 +300,15 @@ export function needsWorker(d: Draft): boolean {
   return d.state === 'stale' || (d.lastError !== null && PERMANENT_ERRORS.has(d.lastError))
 }
 
+/**
+ * «Отправить снова» may still send it. A read-only firm is never retried
+ * automatically, but after the owner extends access the worker sends the same
+ * report by hand (critic r1: it must not end as «Удалить» only).
+ */
+export function manualRetryable(d: Draft): boolean {
+  return !needsWorker(d) || (d.state !== 'stale' && d.lastError === 'read_only')
+}
+
 /** A paused-object draft tried less than PAUSED_RETRY_MS ago: wait, do not upload its photos again yet. */
 export function pausedHold(d: Draft, now: number): boolean {
   return d.lastError === 'project_paused' && d.lastAttemptAt !== null && now - d.lastAttemptAt < PAUSED_RETRY_MS
@@ -318,7 +327,8 @@ export interface SendableOptions {
 export function sendable(drafts: Draft[], userId: string, opts: SendableOptions = {}): Draft[] {
   const now = opts.now ?? Date.now()
   return drafts
-    .filter((d) => d.userId === userId && (d.state === 'queued' || d.state === 'unknown') && !needsWorker(d))
+    .filter((d) => d.userId === userId && (d.state === 'queued' || d.state === 'unknown'))
+    .filter((d) => (opts.force ? manualRetryable(d) : !needsWorker(d)))
     .filter((d) => opts.force || !pausedHold(d, now))
     .filter((d) => opts.projectId === undefined || (opts.projectId !== null && d.projectId === opts.projectId))
     .sort((a, b) => a.createdAt - b.createdAt)
@@ -340,7 +350,8 @@ export async function flushQueue(
     const r = await sendDraft(store, t, d, now())
     out.push(r)
     if (r.result === 'failed' && r.error === 'auth') break
-    // Read-only firm: every other draft would be refused the same way.
+    // Read-only firm: every other draft would be refused the same way (a link and a
+    // signed-in user both belong to one firm, so one answer covers the whole queue).
     if (r.result === 'failed' && r.error === 'read_only') break
     if (r.result === 'failed' && r.error === 'project_paused') paused.add(d.projectId)
   }

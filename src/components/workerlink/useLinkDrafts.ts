@@ -84,10 +84,10 @@ const sendOne = singleFlight(async (arg: { draftId: string; d: Draft; t: DraftTr
  * owner, or by a pre-v2 link that mixed objects are taken over by this link, so
  * they go out with the token of their own object (persona audit 5.3).
  */
-async function adoptDrafts(owner: string, projectId: string): Promise<void> {
+async function adoptDrafts(owner: string, projectId: string, workerName: string | null): Promise<void> {
   const links = storedLinks('worker')
   const moves = snap.drafts.filter((d) => d.userId.startsWith('link:') && d.userId !== owner
-    && draftOwnerFor(d.userId, d.projectId, links, { localId: owner, projectId }) === owner)
+    && draftOwnerFor(d.userId, d.projectId, links, { localId: owner, projectId, workerName }) === owner)
   if (!moves.length) return
   for (const d of moves) await draftStore().put({ ...d, userId: owner })
   await reload()
@@ -101,22 +101,26 @@ const compressRaw = (photos: Blob[]) => compressPhotos(photos)
  * the link's object (null until the stages load): only drafts of that object are
  * sent with this token; drafts of another object wait for their own link.
  */
-export function useLinkDrafts(token: string, owner: string, projectId: string | null) {
+export function useLinkDrafts(token: string, owner: string, projectId: string | null, workerName: string | null = null, objectKnown = projectId !== null) {
   const s = useSyncExternalStore(subscribe, () => snap, () => snap)
   const transport = useMemo(() => workerLinkTransport(token, undefined, compressRaw), [token])
   useEffect(() => { if (!snap.loaded) void reload() }, [])
   useEffect(() => { requestPersistentStorage() }, [])
-  useEffect(() => { if (projectId && s.loaded) void adoptDrafts(owner, projectId) }, [owner, projectId, s.loaded])
+  // Adopt only once the server confirmed the object and the worker (not from the phone's memory).
+  useEffect(() => { if (projectId && objectKnown && s.loaded) void adoptDrafts(owner, projectId, workerName) }, [owner, projectId, workerName, objectKnown, s.loaded])
 
   const own = useMemo(() => s.drafts.filter((d) => d.userId === owner && d.state !== 'sent'), [s.drafts, owner])
   /** This object's drafts (sent with this token). */
-  const mine = useMemo(() => own.filter((d) => projectId !== null && d.projectId === projectId), [own, projectId])
+  // Object not known yet (old storage, offline): show every draft of this link, send none (critic r1).
+  const mine = useMemo(() => (projectId === null ? own : own.filter((d) => d.projectId === projectId)), [own, projectId])
   /** Old drafts of this phone for another object: never sent with this token. */
-  const otherObject = useMemo(() => own.filter((d) => projectId !== null && d.projectId !== projectId), [own, projectId])
+  const otherObject = useMemo(() => (projectId === null ? [] : own.filter((d) => d.projectId !== projectId)), [own, projectId])
   // Clock for the paused hold; moved on when a hold runs out (no Date.now() during render).
   const [now, setNow] = useState(() => Date.now())
   const pending = sendable(mine, owner, { projectId, now }).length
-  const held = mine.filter((d) => pausedHold(d, now)).length
+  // Earliest end of a paused hold (ms from now), to re-check exactly then.
+  const holdLeft = mine.filter((d) => pausedHold(d, now)).map((d) => (d.lastAttemptAt ?? now) + PAUSED_RETRY_MS - now)
+  const nextHold = holdLeft.length ? Math.max(1000, Math.min(...holdLeft)) : null
 
   const sendNow = useCallback((d: Draft) => sendOne({ draftId: d.draftId, d, t: transport }), [transport])
   const kick = useCallback(() => {
@@ -153,10 +157,10 @@ export function useLinkDrafts(token: string, owner: string, projectId: string | 
 
   // A paused object's drafts wait PAUSED_RETRY_MS between tries; then they count as pending again.
   useEffect(() => {
-    if (!held) return
-    const id = setTimeout(() => { setNow(Date.now()); setCycle((c) => c + 1) }, PAUSED_RETRY_MS)
+    if (nextHold === null) return
+    const id = setTimeout(() => setNow(Date.now()), nextHold)
     return () => clearTimeout(id)
-  }, [held, cycle])
+  }, [nextHold])
 
   /** «Отправить снова»: try now, paused drafts included. */
   const retryNow = useCallback(() => {

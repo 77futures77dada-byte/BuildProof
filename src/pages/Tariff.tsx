@@ -72,6 +72,7 @@ export function Tariff() {
                 eur: eur(proratedPriceEur(31), i18n.language),
               })} />
             </p>
+            <p className="m-0 text-body text-fg">{t('tariff.dayNote')}</p>
           </div>
           <p className="m-0 rounded-card bg-surface p-4 text-body text-fg">{t('tariff.noBilling')}</p>
           {founderName() ? <p className="m-0 text-body text-fg">{t('auth.madeBy', { name: founderName() })}</p> : null}

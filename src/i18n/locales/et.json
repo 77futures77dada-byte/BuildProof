@@ -408,7 +408,8 @@
     "toProjects": "Objektide juurde",
     "capNote": "ülempiir {{eur}} €",
     "dayRule": "Objekti hind arvestatakse päevade kaupa ({{price}} € ÷ {{divisor}} päevas, kui objekt on töös), ülempiir {{cap}} € kuus.",
-    "dayExample": "Näide: 1 objekt terve {{days}}-päevase kuu — {{price}} € ÷ {{divisor}} × {{days}} = {{eur}} € + km."
+    "dayExample": "Näide: 1 objekt terve {{days}}-päevase kuu — {{price}} € ÷ {{divisor}} × {{days}} = {{eur}} € + km.",
+    "dayNote": "Ülal olev tabel on 30-päevase kuu kohta. Päev loeb, kui objekt oli töös vähemalt osa päevast."
   },
   "onboarding": {
     "title": "Ettevõtet ei seadistatud",
@@ -490,7 +491,7 @@
     "reasonAuth": "logige uuesti sisse",
     "reasonComment": "vähendamiseks on vaja põhjust",
     "reasonPaused": "Objekt on pausil. Aruandeid võetakse vastu pärast jätkamist.",
-    "reasonReadOnly": "Prooviaeg on läbi, firma on ainult lugemisrežiimis. Aruanne on telefonis."
+    "reasonReadOnly": "Prooviaeg on läbi, firma on ainult lugemisrežiimis. Aruanne on telefonis. Kui juurdepääsu pikendatakse, vajutage «Saada uuesti»."
   },
   "gate": {
     "inviteLater": "Uusi inimesi liidame käsitsi. Kirjutage meile.",
@@ -814,7 +815,7 @@
       "timeout": "Vastust pole. Aruanne on telefonis, kontrollime uuesti.",
       "generic": "Ei õnnestunud. Proovi uuesti.",
       "projectPaused": "Objekt on pausil. Aruandeid võetakse vastu pärast jätkamist.",
-      "readOnly": "Prooviaeg on läbi, firma on ainult lugemisrežiimis. Aruanne on telefonis — ise enam ei saadeta.",
+      "readOnly": "Prooviaeg on läbi, firma on ainult lugemisrežiimis. Aruanne on telefonis. Kui juurdepääsu pikendatakse, vajuta „Saada uuesti“.",
       "inProgress": "Eelmine saatmine on veel pooleli, palun oota."
     }
   },

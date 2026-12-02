@@ -240,6 +240,11 @@ describe('persona audit 5.5 / 5.6: read-only firm, paused object, one object per
     expect(out).toEqual([{ draftId: 'ra', result: 'failed', error: 'read_only' }])
     expect(submitted).toEqual([])
     expect(needsWorker(store.rows.get('ra')!)).toBe(true)
+    // after the owner extends access: «Отправить снова» (force) sends it
+    expect(sendable([store.rows.get('ra')!], 'u1')).toEqual([])
+    expect(sendable([store.rows.get('ra')!], 'u1', { force: true }).map((d) => d.draftId)).toEqual(['ra'])
+    const ok = transport({ s1: 40, s2: 40 })
+    expect((await flushQueue(store, ok.t, 'u1', Date.now, { force: true })).map((o) => o.result)).toEqual(['sent', 'sent'])
   })
   it('one «paused» answer: the other drafts of that object are not uploaded in the same pass', async () => {
     const a = draft({ draftId: 'pa' })

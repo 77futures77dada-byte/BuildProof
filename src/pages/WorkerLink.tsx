@@ -83,12 +83,12 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   // The object is known from the stages, or (link dead / offline) from what this phone remembered.
   const [stored] = useState(() => storedLinks('worker').find((l) => l.localId === owner) ?? null)
   const projectId = load.state === 'ready' ? load.data.project_id : stored?.projectId ?? null
-  const q = useLinkDrafts(token, owner, projectId)
+  const q = useLinkDrafts(token, owner, projectId, load.state === 'ready' ? load.data.worker_name : null, load.state === 'ready')
 
   const loadStages = useCallback(async () => {
     try {
       const data = await fetchWorkerStages(token)
-      rememberLinkProject('worker', owner, data.project_id, data.project_name ?? null)
+      rememberLinkProject('worker', owner, data.project_id, data.project_name ?? null, data.worker_name ?? null)
       setLoad({ state: 'ready', data })
     } catch (err) {
       setLoad((prev) => (prev.state === 'ready' && codeOf(err) !== 'invalid_worker_link' ? prev : { state: 'error', code: codeOf(err) }))

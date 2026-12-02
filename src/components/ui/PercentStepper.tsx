@@ -22,6 +22,8 @@ interface PercentStepperProps {
   decreaseSlot?: ReactNode
   disabled?: boolean
   className?: string
+  /** 48 px even with a fine pointer (report sheets on a phone). */
+  touch?: boolean
 }
 
 const clamp = (v: number) => Math.max(0, Math.min(100, v))
@@ -34,7 +36,7 @@ const clamp = (v: number) => Math.max(0, Math.min(100, v))
  * decrease mode — the growth row is replaced by a selected «−10» chip (tap again
  * = another −10), the reason block, and «Назад к росту» (48 px).
  */
-export function PercentStepper({ base, value, onChange, labels, decreaseSlot, disabled, className }: PercentStepperProps) {
+export function PercentStepper({ base, value, onChange, labels, decreaseSlot, disabled, className, touch = false }: PercentStepperProps) {
   const decreasing = value < base
   const step = (d: number) => onChange(clamp(value + d))
   const big = 'min-h-14 min-w-0 flex-1 px-2'
@@ -52,7 +54,7 @@ export function PercentStepper({ base, value, onChange, labels, decreaseSlot, di
           {labels.minus10}
         </button>
         {decreaseSlot}
-        <Button variant="ghost" touch disabled={disabled} onClick={() => onChange(base)} className="self-start px-3">
+        <Button variant="ghost" touch={touch} disabled={disabled} onClick={() => onChange(base)} className="self-start px-3">
           {labels.backToGrowth}
         </Button>
       </div>
@@ -66,8 +68,8 @@ export function PercentStepper({ base, value, onChange, labels, decreaseSlot, di
         <Button variant="secondary" size="main" disabled={disabled || value >= 100} onClick={() => step(25)} className={big}>{labels.plus25}</Button>
         <Button variant="secondary" size="main" disabled={disabled || value >= 100} onClick={() => onChange(100)} className={big}>{labels.done100}</Button>
       </div>
-      {/* phone control: 48 px whatever the pointer (persona audit 5.4) */}
-      <Button variant="secondary" touch disabled={disabled || value <= 0} onClick={() => step(-10)} className="self-start min-w-24" data-minus>
+      {/* report sheets pass `touch`: 48 px whatever the pointer (persona audit 5.4) */}
+      <Button variant="secondary" touch={touch} disabled={disabled || value <= 0} onClick={() => step(-10)} className="self-start min-w-24" data-minus>
         {labels.minus10}
       </Button>
     </div>

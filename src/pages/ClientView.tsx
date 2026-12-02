@@ -15,9 +15,15 @@ type Load = { state: 'loading' } | { state: 'ready'; data: ClientViewData } | { 
 /** Client page by link (`/c#t=<token>`): read-only progress, no account. */
 export default function ClientViewPage() {
   const { t } = useTranslation()
-  const [session] = useState(() => takeLinkSession('client'))
+  const [session, setSession] = useState(() => takeLinkSession('client'))
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   useEffect(() => { applyRoleTheme('client') }, [])
+  // Another link pasted into this tab changes only the fragment (no page load): pick it up.
+  useEffect(() => {
+    const onHash = () => { if (/(^#|&)t=/.test(window.location.hash)) { const next = takeLinkSession('client'); if (next) { setSession(next); setLoad({ state: 'loading' }) } } }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   useLinkPageMeta()
 
   const token = session?.token ?? null

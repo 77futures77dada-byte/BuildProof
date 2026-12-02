@@ -408,7 +408,8 @@
     "toProjects": "To sites",
     "capNote": "cap {{eur}} €",
     "dayRule": "An object is billed per day ({{price}} € ÷ {{divisor}} a day while it is active), capped at {{cap}} € a month.",
-    "dayExample": "Example: 1 object for a whole {{days}}-day month: {{price}} € ÷ {{divisor}} × {{days}} = {{eur}} € + VAT."
+    "dayExample": "Example: 1 object for a whole {{days}}-day month: {{price}} € ÷ {{divisor}} × {{days}} = {{eur}} € + VAT.",
+    "dayNote": "The table above is for a 30-day month. A day counts if the object was active for any part of it."
   },
   "onboarding": {
     "title": "Your company was not set up",
@@ -490,7 +491,7 @@
     "reasonAuth": "sign in again",
     "reasonComment": "a reason for the decrease is needed",
     "reasonPaused": "The project is paused. Reports are accepted again once it is resumed.",
-    "reasonReadOnly": "The trial is over, the firm is read-only. The report is saved on the phone."
+    "reasonReadOnly": "The trial is over, the firm is read-only. The report is saved on the phone. Once access is extended, press “Send again”."
   },
   "gate": {
     "inviteLater": "We connect new people by hand. Write to us.",
@@ -814,7 +815,7 @@
       "timeout": "No answer. The report is saved on this phone; we will check again.",
       "generic": "Something went wrong. Try again.",
       "projectPaused": "The project is paused. Reports are accepted again once it is resumed.",
-      "readOnly": "The trial is over, the firm is read-only. The report is saved on the phone and is no longer sent automatically.",
+      "readOnly": "The trial is over, the firm is read-only. The report is saved on the phone. Once access is extended, press “Send again”.",
       "inProgress": "The previous upload is still running, please wait."
     }
   },

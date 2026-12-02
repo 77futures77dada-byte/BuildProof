@@ -47,7 +47,7 @@ describe('resolveLinkSession', () => {
   it('forget drops one token only; its local id and object stay', () => {
     const s = mem()
     const a = resolveLinkSession('worker', `#t=${TOKEN}`, s, 1)!
-    rememberLinkProject('worker', a.localId, 'p1', 'Дом', s)
+    rememberLinkProject('worker', a.localId, 'p1', 'Дом', 'Март', s)
     const b = resolveLinkSession('worker', `#t=${OTHER}`, s, 2)!
     forgetLinkToken('worker', b.localId, s)
     expect(s.m.get('bp-link-worker')).not.toContain(OTHER)
@@ -76,9 +76,9 @@ describe('resolveLinkSession', () => {
 })
 
 describe('draftOwnerFor', () => {
-  const live = (localId: string, projectId: string | null) => ({ localId, token: TOKEN, projectId, projectName: null, usedAt: 0 })
-  const dead = (localId: string, projectId: string | null) => ({ ...live(localId, projectId), token: null })
-  const cur = { localId: 'link:b', projectId: 'p2' }
+  const live = (localId: string, projectId: string | null, workerName: string | null = 'Март') => ({ localId, token: TOKEN, projectId, projectName: null, workerName, usedAt: 0 })
+  const dead = (localId: string, projectId: string | null, workerName: string | null = 'Март') => ({ ...live(localId, projectId, workerName), token: null })
+  const cur = { localId: 'link:b', projectId: 'p2', workerName: 'Март' }
   it('never moves a draft of another object to this link', () => {
     expect(draftOwnerFor('link:a', 'p1', [dead('link:a', 'p1')], cur)).toBe('link:a')
   })
@@ -89,5 +89,14 @@ describe('draftOwnerFor', () => {
     expect(draftOwnerFor('link:a', 'p2', [dead('link:a', 'p2')], cur)).toBe('link:b')
     expect(draftOwnerFor('link:x', 'p2', [], cur)).toBe('link:b')
     expect(draftOwnerFor('link:a', 'p2', [live('link:a', 'p1')], cur)).toBe('link:b')
+    expect(draftOwnerFor('link:a', 'p2', [dead('link:a', 'p2', null)], cur)).toBe('link:b')
+  })
+  it('never hands a report to the link of another person on a shared phone', () => {
+    expect(draftOwnerFor('link:a', 'p2', [dead('link:a', 'p2', 'Яан')], cur)).toBe('link:a')
+  })
+  it('keeps live links over the limit; only dead ones are dropped', () => {
+    const s = mem()
+    for (let i = 0; i < 25; i += 1) resolveLinkSession('worker', `#t=${String(i).padStart(2, '0')}${'x'.repeat(41)}`, s, i)
+    expect(storedLinks('worker', s).filter((l) => l.token)).toHaveLength(25)
   })
 })

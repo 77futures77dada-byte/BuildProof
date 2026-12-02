@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isUnsent, needsWorker, resolveStale } from '../../lib/drafts'
+import { isUnsent, manualRetryable, resolveStale } from '../../lib/drafts'
 import type { Draft, SendOutcome } from '../../lib/drafts'
 import { linkDraftErrorKey } from '../../lib/linkTransport'
 import { stageLabel } from '../../i18n/stageLabel'
@@ -34,7 +34,7 @@ export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow }: L
   const [confirm, setConfirm] = useState<string | null>(null)
   const unsent = drafts.filter(isUnsent)
   if (!unsent.length) return null
-  const anyRetryable = unsent.some((d) => !needsWorker(d) && !inFlight.includes(d.draftId))
+  const anyRetryable = unsent.some((d) => manualRetryable(d) && !inFlight.includes(d.draftId))
 
   return (
     <section data-link-drafts aria-labelledby="link-drafts-title" className="flex flex-col gap-3 rounded-card border border-warn-border bg-warn-bg p-4 text-fg">
