@@ -14,6 +14,8 @@ import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { ThemeSwitcher } from '../components/ThemeSwitcher'
 import { Spinner } from '../components/Spinner'
 import { ErrorMessage } from '../components/ErrorMessage'
+import { ReadOnlyBanner } from '../components/AccountBanners'
+import { SmallReportsConfirm } from '../components/review/SmallReportsConfirm'
 import { Button, FilterChips, NetBar, PhotoViewer, Sheet, StatusChip, UndoBar, buttonClass, cx, useOnline, MonoNums } from '../components/ui'
 
 /** K15 queue item: a `pending` stage_reports row (docs/contracts/reports.md §2). */
@@ -24,6 +26,8 @@ interface QueueItem {
   stageName: string
   /** null for a worker-link report (no account behind it). */
   reporterId: string | null
+  /** Sent through a worker link (no account): the foreman cannot read the link name (owner-only API). */
+  fromLink: boolean
   reporterName: string | null
   from: number
   to: number
@@ -77,6 +81,7 @@ async function loadQueue(): Promise<QueueItem[]> {
     projectName: r.projects?.name ?? '',
     stageName: r.project_stages?.stage_templates?.name ?? '',
     reporterId: r.reporter_id,
+    fromLink: !!r.worker_link_id,
     reporterName: names.get(r.reporter_id ?? r.worker_link_id ?? '') ?? null,
     ...queuePercents(r),
     createdAt: r.created_at,
@@ -268,6 +273,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
       <main className="mx-auto flex max-w-[720px] flex-col gap-4 px-4 py-4">
         <UndoBar count={shownCount} label={t('review.undoN', { count: shownCount })} onUndo={undoAll} />
         <NetBar />
+        <ReadOnlyBanner />
         <h1 className="m-0 text-h1 font-medium">{t('review.title')}</h1>
 
         {projects.length > 1 ? (
@@ -278,6 +284,8 @@ function ReviewQueue({ myId }: { myId: string | null }) {
             chips={[{ id: 'all', label: t('photos.allStages') }, ...projects.map(([id, name]) => ({ id, label: name }))]}
           />
         ) : null}
+
+        <SmallReportsConfirm myId={myId} projectId={filter === 'all' ? null : filter} />
 
         {loading ? (
           <Spinner label={t('common.loadingEllipsis')} />
@@ -327,7 +335,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
                           {/* stages repeat on every object: each row says which object (persona audit 1.3) */}
                           {item.projectName ? <p data-review-project className="m-0 text-body text-muted-strong [overflow-wrap:anywhere]">{item.projectName}</p> : null}
                           <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">
-                            {[item.reporterName ?? t('common.noName'), stageLabel(item.stageName)].join(' · ')}
+                            {[item.reporterName ?? t(item.fromLink ? 'review.linkReporter' : 'common.noName'), stageLabel(item.stageName)].join(' · ')}
                           </p>
                           <p className="m-0 text-field font-medium num-col"><MonoNums text={t('review.wasClaimed', { from: item.from, to: item.to })} /></p>
                           <p className="m-0 text-body font-medium num-col"><MonoNums text={t('review.waiting', { count: waitedHours(item.createdAt, now) })} /></p>
