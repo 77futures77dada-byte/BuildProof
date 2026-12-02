@@ -406,7 +406,9 @@
     "noBilling": "There is no payment in the app: this page shows the terms only.",
     "contact": "Write about continuing",
     "toProjects": "To sites",
-    "capNote": "cap {{eur}} €"
+    "capNote": "cap {{eur}} €",
+    "dayRule": "An object is billed per day ({{price}} € ÷ {{divisor}} a day while it is active), capped at {{cap}} € a month.",
+    "dayExample": "Example: 1 object for a whole {{days}}-day month: {{price}} € ÷ {{divisor}} × {{days}} = {{eur}} € + VAT."
   },
   "onboarding": {
     "title": "Your company was not set up",
@@ -487,7 +489,8 @@
     "reasonTimeout": "no reply yet, check later",
     "reasonAuth": "sign in again",
     "reasonComment": "a reason for the decrease is needed",
-    "reasonPaused": "The project is paused. Reports are accepted again once it is resumed."
+    "reasonPaused": "The project is paused. Reports are accepted again once it is resumed.",
+    "reasonReadOnly": "The trial is over, the firm is read-only. The report is saved on the phone."
   },
   "gate": {
     "inviteLater": "We connect new people by hand. Write to us.",
@@ -598,7 +601,7 @@
       "label": "Title block",
       "object": "Project",
       "address": "Address",
-      "date": "Date",
+      "date": "Last report",
       "owner": "Responsible",
       "sheet": "Sheet"
     },
@@ -740,7 +743,9 @@
       "generic": "Something went wrong. Try again.",
       "project_paused": "The project is paused. Reports are accepted again once it is resumed.",
       "export_rate_limit": "Too many exports in a row. Try again in a few minutes.",
-      "invalid_upload_size": "The file is too large or empty. Choose another one."
+      "invalid_upload_size": "The file is too large or empty. Choose another one.",
+      "company_read_only": "The trial is over, the firm is read-only.",
+      "worker_link_upload_in_progress": "The previous upload is still running, please wait."
     },
     "offline": "A connection is needed to create or revoke links and change what the client sees."
   },
@@ -785,7 +790,11 @@
     "nextPhoto": "Next photo",
     "preparingN": "Preparing photo {{n}} of {{total}}…",
     "compressFailed": "Could not open the photo. Take it again with the camera.",
-    "stopped": "We have stopped trying on our own. Tap “Send again” or open this page when you have a connection."
+    "stopped": "We have stopped trying on our own. Tap “Send again” or open this page when you have a connection.",
+    "otherObjects": "Other sites on this phone",
+    "objectUnnamed": "Unnamed site",
+    "otherObjectDrafts_one": "{{count}} report for another site is on this phone. It goes out when you open that site’s link.",
+    "otherObjectDrafts_other": "{{count}} reports for another site are on this phone. They go out when you open that site’s link."
   },
   "linkPage": {
     "noLink": {
@@ -804,24 +813,34 @@
       "loadNetwork": "Did not load. Check your connection.",
       "timeout": "No answer. The report is saved on this phone; we will check again.",
       "generic": "Something went wrong. Try again.",
-      "projectPaused": "The project is paused. Reports are accepted again once it is resumed."
+      "projectPaused": "The project is paused. Reports are accepted again once it is resumed.",
+      "readOnly": "The trial is over, the firm is read-only. The report is saved on the phone and is no longer sent automatically.",
+      "inProgress": "The previous upload is still running, please wait."
     }
   },
   "clientView": {
     "title": "Work progress",
-    "empty": "The owner has not opened any stages yet",
-    "emptyWho": "The site owner decides which stages to show.",
+    "empty": "Your contractor has not opened any stages yet",
+    "emptyWho": "Your contractor decides which stages to show.",
     "confirmed": "Confirmed: {{percent}}%",
     "photoAlt": "Stage photo: {{stage}}",
     "photoFailed": "The photo did not load",
     "confirmedOn": "Confirmed · {{date}}",
     "confirmedPlain": "Confirmed",
     "photoUnavailable": "Some photos are temporarily unavailable. Refresh the page.",
-    "askContractor": "Ask your contractor about the progress of the work."
+    "askContractor": "Ask your contractor about the progress of the work.",
+    "invalidLink": "This link no longer works. Ask your contractor for a new one",
+    "noLink": {
+      "text": "Open the whole link your contractor sent.",
+      "who": "A new link comes from your contractor."
+    }
   },
   "client": {
     "disclaimer": {
       "percentNotPayment": "% shows work progress, not a basis for payment"
     }
+  },
+  "progress": {
+    "thresholdLabel": "review threshold +{{jump}}"
   }
 }
