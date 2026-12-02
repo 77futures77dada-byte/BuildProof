@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { stageLabel } from '../../i18n/stageLabel'
 import { Button, NetBar, PercentStepper, Sheet, useOnline, MonoNums } from '../ui'
+import { StageMarkError } from '../../lib/stages'
 
 export interface MarkableStage {
   id: string
@@ -32,7 +33,8 @@ export function StageMarkSheet({ stage, onClose, onSave, onSaved }: StageMarkShe
   const [openFor, setOpenFor] = useState<string | null>(null)
   const [value, setValue] = useState(0)
   const [saving, setSaving] = useState(false)
-  const [failed, setFailed] = useState(false)
+  // false / true (generic) / the server's reason in words (read-only, completed, paused)
+  const [failed, setFailed] = useState<boolean | string>(false)
   const online = useOnline()
   const { t } = useTranslation()
 
@@ -58,9 +60,9 @@ export function StageMarkSheet({ stage, onClose, onSave, onSaved }: StageMarkShe
       setSaving(false)
       onSaved?.(stage.id, value)
       onClose()
-    } catch {
+    } catch (err) {
       setSaving(false)
-      setFailed(true)
+      setFailed(err instanceof StageMarkError ? err.message : true)
     }
   }
 
@@ -97,7 +99,7 @@ export function StageMarkSheet({ stage, onClose, onSave, onSaved }: StageMarkShe
             {t('report.noChange')}
           </Button>
         ) : null}
-        {failed ? <p role="alert" className="m-0 text-body font-medium text-fg">{t('common.unexpectedError')}</p> : null}
+        {failed ? <p role="alert" className="m-0 text-body font-medium text-fg">{typeof failed === 'string' ? failed : t('common.unexpectedError')}</p> : null}
       </div>
     </Sheet>
   )
