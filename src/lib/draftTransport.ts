@@ -27,6 +27,9 @@ const RPC_CODES: [string, DraftError][] = [
   ['invalid_percent', 'invalid_percent'],
   ['project_paused', 'project_paused'],
   ['company_read_only', 'read_only'],
+  ['project_completed', 'project_completed'],
+  ['photo_object_not_found', 'photo_missing'],
+  ['invalid_photo_count', 'photo_invalid'],
 ]
 
 /** Map any thrown value (Supabase error, fetch TypeError, timeout) to a DraftError. */

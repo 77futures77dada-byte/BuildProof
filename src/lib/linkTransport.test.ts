@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Draft } from './drafts'
-import { classifyLinkError, fetchWorkerReports, linkDraftErrorKey, linkLoadErrorKey, LinkApiError, submitBodyFor, workerLinkTransport } from './linkTransport'
+import { classifyLinkError, clientSummary, fetchWorkerReports, linkDraftErrorKey, linkLoadErrorKey, LinkApiError, returnNote, submitBodyFor, workerLinkTransport } from './linkTransport'
 import type { FetchLike } from './linkTransport'
 
 const TOKEN = 'T'.repeat(43)
@@ -61,5 +61,25 @@ describe('submit body and transport', () => {
   it('reports: bare photo paths become {path,url:null}', async () => {
     const r = await fetchWorkerReports(TOKEN, 20, fake(200, { reports: [{ id: 'r', stage_id: 's1', claimed_percent: 50, status: 'pending', created_at: '', taken_at: null, device_time: null, uploaded_at: null, photos: ['a/b.jpg'] }] }))
     expect(r[0].photos).toEqual([{ path: 'a/b.jpg', url: null }])
+  })
+})
+
+describe('persona fixes B: new codes, return reason, client summary', () => {
+  it('maps project_completed and photo_object_not_found', () => {
+    expect(classifyLinkError(new LinkApiError('project_completed', 409))).toBe('project_completed')
+    expect(classifyLinkError(new LinkApiError('photo_object_not_found', 400))).toBe('photo_missing')
+    expect(linkDraftErrorKey('project_completed')).toBe('linkPage.error.projectCompleted')
+  })
+  it('shows the owner reason only for a returned report, never a service marker', () => {
+    expect(returnNote({ status: 'rejected', review_note: ' Процент завышен ' })).toBe('Процент завышен')
+    expect(returnNote({ status: 'confirmed', review_note: 'confirmed_without_stage_rollback' })).toBeNull()
+    expect(returnNote({ status: 'rejected', review_note: 'confirmed_without_stage_rollback' })).toBeNull()
+    expect(returnNote({ status: 'rejected', review_note: null })).toBeNull()
+  })
+  it('summarises the open stages: average % and the last confirmation', () => {
+    const s = (p: number, d: string | null) => ({ stage_id: String(p), name: 'x', confirmed_percent: p, updated_at: d, photos: [] })
+    expect(clientSummary([])).toBeNull()
+    expect(clientSummary([s(100, '2026-11-18T10:00:00Z'), s(40, '2026-11-26T10:00:00+00:00'), s(15, null)]))
+      .toEqual({ percent: 52, lastConfirmedAt: '2026-11-26T10:00:00+00:00' })
   })
 })

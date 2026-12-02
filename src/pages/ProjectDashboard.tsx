@@ -221,7 +221,7 @@ export function ProjectDashboardView({
             <StageProgressControl
               value={markStage.progressPercent}
               label={stageLabel(markStage.name)}
-              onCommit={(percent) => updateStageProgress(markStage.id, percent)}
+              onCommit={(percent) => updateStageProgress(markStage.id, percent, role)}
             />
           ) : null}
         </Sheet>

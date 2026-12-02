@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation, useMatch, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +8,11 @@ import { useLastReportAt } from '../hooks/useLastReportAt'
 import type { UserRole } from '../types'
 import { AppHeader } from './AppHeader'
 import { ProjectStatusBadge } from './ProjectStatusBadge'
-import { Skeleton, Tabs, buttonClass } from './ui'
+import { ProjectStatusConfirm } from './ProjectStatusConfirm'
+import type { ProjectStatusAction } from './ProjectStatusConfirm'
+import { ReadOnlyBanner } from './AccountBanners'
+import { refreshAccount, useAccount } from '../hooks/useAccount'
+import { Button, Sheet, Skeleton, StatusIcon, Tabs, buttonClass } from './ui'
 import type { TabItem } from './ui'
 import { isReportReviewOn } from '../lib/reportReview'
 import { formatDate } from '../lib/format'
@@ -70,7 +75,12 @@ function StampCell({ area, label, className, children }: { area: string; label: 
 export function ProjectLayout() {
   const { id } = useParams<{ id: string }>()
   const { profile } = useAuth()
-  const { project, loading, error } = useProject(id)
+  const { project, loading, error, reload } = useProject(id)
+  const { canWrite } = useAccount()
+  // «Статус объекта» (owner): actions sheet → confirm → RPC → result line (persona audit 1.2)
+  const [statusMenu, setStatusMenu] = useState(false)
+  const [statusAction, setStatusAction] = useState<ProjectStatusAction | null>(null)
+  const [statusDone, setStatusDone] = useState<string | null>(null)
   const lastReportAt = useLastReportAt(id)
   const { t } = useTranslation()
   const { pathname } = useLocation()
@@ -93,6 +103,16 @@ export function ProjectLayout() {
   const sheet = `${sheetIndex(items, pathname)}/${items.length}`
   // The owner is the responsible person; other roles do not load the owner's name here.
   const ownerName = role === 'gc' ? profile?.full_name : null
+  const status = project?.status
+  const actions: ProjectStatusAction[] = status === 'active' ? ['pause', 'complete']
+    : status === 'paused' ? ['resume', 'complete']
+    : status === 'completed' ? ['resume'] : []
+  const canChangeStatus = role === 'gc' && !!project && canWrite !== false && actions.length > 0
+  const statusButton = (extra: string) => (
+    <Button variant="secondary" onClick={() => setStatusMenu(true)} className={extra} data-status-entry="">
+      {t('project.statusMenu')}
+    </Button>
+  )
 
   return (
     <div className="min-h-screen bg-page text-fg">
@@ -133,11 +153,16 @@ export function ProjectLayout() {
                   <span className="num text-body lg:text-meta">{sheet}</span>
                 </StampCell>
               </dl>
-              {canReview ? (
+              {canReview || canChangeStatus ? (
                 // phone: under the title block; desktop: at the end of the tab row (below)
-                <Link to={`/review?project=${project.id}`} data-review-entry className={buttonClass({ variant: 'secondary' }, 'self-start lg:hidden')}>
-                  {t('review.openQueue')}
-                </Link>
+                <div className="flex flex-wrap gap-3 lg:hidden">
+                  {canReview ? (
+                    <Link to={`/review?project=${project.id}`} data-review-entry className={buttonClass({ variant: 'secondary' }, 'self-start')}>
+                      {t('review.openQueue')}
+                    </Link>
+                  ) : null}
+                  {canChangeStatus ? statusButton('self-start') : null}
+                </div>
               ) : null}
             </>
           ) : loading ? (
@@ -151,9 +176,22 @@ export function ProjectLayout() {
               {t('review.openQueue')}
             </Link>
           ) : null}
+          {canChangeStatus ? statusButton('shrink-0 max-lg:hidden') : null}
         </div>
       </AppHeader>
-      <main className="mx-auto max-w-[1120px] px-4 py-6 lg:py-4">
+      <main className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 py-6 lg:py-4">
+        <ReadOnlyBanner />
+        {statusDone ? (
+          <p role="status" data-status-done className="m-0 flex items-start gap-2 rounded-card border border-line bg-surface p-4 text-field font-medium">
+            <StatusIcon kind="sent" className="mt-0.5" />{statusDone}
+          </p>
+        ) : null}
+        {project && project.status !== 'active' ? (
+          // completed / paused: say what it means for reports (persona audit 1.2, 5.5)
+          <p data-project-state={project.status} className="m-0 flex items-start gap-2 rounded-card border border-line bg-surface p-4 text-field font-medium">
+            <StatusIcon kind="paused" className="mt-0.5" />{t(project.status === 'completed' ? 'project.completedBanner' : 'project.pausedBanner')}
+          </p>
+        ) : null}
         {!loading && error ? (
           <section role="alert" className="flex flex-col items-start gap-3 rounded-card border border-stale bg-page p-5">
             <p className="m-0 text-field font-medium">{t('overview.loadFailed')}</p>
@@ -163,6 +201,32 @@ export function ProjectLayout() {
           <Outlet />
         )}
       </main>
+      {project && role === 'gc' ? (
+        <>
+          <Sheet open={statusMenu} name="project-status" onClose={() => setStatusMenu(false)} title={t('project.statusMenu')}>
+            <div className="flex flex-col gap-3">
+              <p className="m-0 text-body">{t(`project.statusNow.${project.status}`)}</p>
+              {actions.map((a) => (
+                <Button key={a} variant={a === 'complete' ? 'danger' : 'secondary'} block
+                  onClick={() => { setStatusMenu(false); setStatusDone(null); setStatusAction(a) }}>
+                  {t(`project.${a}`)}
+                </Button>
+              ))}
+            </div>
+          </Sheet>
+          <ProjectStatusConfirm
+            projectId={project.id}
+            action={statusAction}
+            onClose={() => setStatusAction(null)}
+            onDone={(next, changed) => {
+              setStatusDone(t(changed ? `project.statusDone.${next}` : 'project.statusUnchanged'))
+              reload()
+              // billing and the active-object count changed
+              if (profile) void refreshAccount(profile.id, true)
+            }}
+          />
+        </>
+      ) : null}
     </div>
   )
 }

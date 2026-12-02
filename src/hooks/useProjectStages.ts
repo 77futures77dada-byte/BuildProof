@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { updateStageProgress } from '../lib/stages'
+import { useAuth } from './useAuth'
 import { toErrorMessage } from '../lib/format'
 import { withTimeout } from '../lib/withTimeout'
 
@@ -87,6 +88,8 @@ export function useProjectStages(projectId: string | undefined): UseProjectStage
     }
   }, [projectId, nonce])
 
+  const { profile } = useAuth()
+  const role = profile?.role
   const commitPercent = useCallback(async (stageId: string, newPercent: number) => {
     const previous = confirmed.current.get(stageId) ?? 0
 
@@ -95,7 +98,7 @@ export function useProjectStages(projectId: string | undefined): UseProjectStage
     )
 
     try {
-      await updateStageProgress(stageId, newPercent)
+      await updateStageProgress(stageId, newPercent, role)
       confirmed.current.set(stageId, newPercent)
       setHistoryToken((t) => t + 1)
     } catch (err) {
@@ -105,7 +108,7 @@ export function useProjectStages(projectId: string | undefined): UseProjectStage
       )
       throw err
     }
-  }, [])
+  }, [role])
 
   return {
     stages,

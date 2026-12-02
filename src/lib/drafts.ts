@@ -38,6 +38,10 @@ export type DraftError =
   | 'read_only'
   /** Worker link: the previous upload of this report is still running on the server (worker_link_upload_in_progress). */
   | 'in_progress'
+  /** The owner completed the object: reports are closed until it is returned to work (project_completed). */
+  | 'project_completed'
+  /** The photo did not reach storage before the report (photo_object_not_found): upload again. */
+  | 'photo_missing'
   | 'other'
 
 export interface Draft {
@@ -294,7 +298,7 @@ export async function sendDraft(store: DraftStore, t: DraftTransport, d: Draft, 
  */
 export const PERMANENT_ERRORS: ReadonlySet<DraftError> = new Set<DraftError>([
   'forbidden', 'photo_required', 'nothing_to_report', 'invalid_photo_path', 'comment_required', 'invalid_percent',
-  'photo_invalid', 'stage_not_found', 'read_only',
+  'photo_invalid', 'stage_not_found', 'read_only', 'project_completed',
 ])
 export function needsWorker(d: Draft): boolean {
   return d.state === 'stale' || (d.lastError !== null && PERMANENT_ERRORS.has(d.lastError))
@@ -306,7 +310,7 @@ export function needsWorker(d: Draft): boolean {
  * report by hand (critic r1: it must not end as «Удалить» only).
  */
 export function manualRetryable(d: Draft): boolean {
-  return !needsWorker(d) || (d.state !== 'stale' && d.lastError === 'read_only')
+  return !needsWorker(d) || (d.state !== 'stale' && (d.lastError === 'read_only' || d.lastError === 'project_completed'))
 }
 
 /** A paused-object draft tried less than PAUSED_RETRY_MS ago: wait, do not upload its photos again yet. */
@@ -353,7 +357,8 @@ export async function flushQueue(
     // Read-only firm: every other draft would be refused the same way (a link and a
     // signed-in user both belong to one firm, so one answer covers the whole queue).
     if (r.result === 'failed' && r.error === 'read_only') break
-    if (r.result === 'failed' && r.error === 'project_paused') paused.add(d.projectId)
+    // paused or completed object: its other drafts wait without uploading their photos
+    if (r.result === 'failed' && (r.error === 'project_paused' || r.error === 'project_completed')) paused.add(d.projectId)
   }
   return out
 }

@@ -126,7 +126,7 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
       setPhase('sending')
       const o = await sendNow(d)
       // The draft is saved; these wait on the phone (list above) instead of keeping the sheet open.
-      const waits = ['network', 'timeout', 'rate_limit', 'auth', 'project_paused', 'read_only', 'in_progress']
+      const waits = ['network', 'timeout', 'rate_limit', 'auth', 'project_paused', 'project_completed', 'read_only', 'in_progress', 'photo_missing']
       if (o.result === 'failed' && !waits.includes(o.error)) {
         // The server made no report for these errors, so the same draft id (= client_request_id)
         // is reused when the worker fixes it here; closing leaves it in the list with its error.

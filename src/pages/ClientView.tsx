@@ -64,6 +64,11 @@ export default function ClientViewPage() {
             {/* who answers questions: the contractor; BuildProof support only when legal.ts is filled */}
             <section data-client-contact className="flex flex-col gap-2 border-t border-line pt-4">
               <p className="m-0 text-body font-medium text-fg">{t('clientView.askContractor')}</p>
+              {load.data.contractor_contact?.name ? (
+                <p data-client-contractor className="m-0 text-body text-fg [overflow-wrap:anywhere]">
+                  {t('clientView.contractor', { name: load.data.contractor_contact.name })}
+                </p>
+              ) : null}
               <ContactLines label={t('common.supportLabel')} />
             </section>
           </>

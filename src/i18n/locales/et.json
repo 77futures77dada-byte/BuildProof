@@ -491,7 +491,10 @@
     "reasonAuth": "logige uuesti sisse",
     "reasonComment": "vähendamiseks on vaja põhjust",
     "reasonPaused": "Objekt on pausil. Aruandeid võetakse vastu pärast jätkamist.",
-    "reasonReadOnly": "Prooviaeg on läbi, firma on ainult lugemisrežiimis. Aruanne on telefonis. Kui juurdepääsu pikendatakse, vajutage «Saada uuesti»."
+    "reasonReadOnly": "Prooviaeg on läbi, firma on ainult lugemisrežiimis. Aruanne on telefonis. Kui juurdepääsu pikendatakse, vajutage «Saada uuesti».",
+    "reasonCompleted": "Objekt on lõpetatud, aruandeid vastu ei võeta. Aruanne on telefonis.",
+    "reasonPhotoMissing": "Foto ei jõudnud serverisse. Saadame uuesti.",
+    "reasonPhotoInvalid": "Foto ei sobinud. Pildistage uuesti ja saatke."
   },
   "gate": {
     "inviteLater": "Uusi inimesi liidame käsitsi. Kirjutage meile.",
@@ -580,7 +583,17 @@
     "closedEarly": "Kinnitamata: leht suleti liiga vara.",
     "ownJump": "Oma hüppe kinnitab omanik.",
     "waiting": "ootab {{count}} h",
-    "openQueue": "Kontrolli aruandeid"
+    "openQueue": "Kontrolli aruandeid",
+    "small": {
+      "hint_one": "{{count}} väike aruanne on automaatselt vastu võetud. Tellija näeb seda pärast kinnitamist.",
+      "hint_other": "{{count}} väikest aruannet on automaatselt vastu võetud. Tellija näeb neid pärast kinnitamist.",
+      "confirmBody_one": "Kas kinnitada {{count}} väike aruanne? Selle % näeb tellija.",
+      "confirmBody_other": "Kas kinnitada {{count}} väikest aruannet? Nende % näeb tellija.",
+      "done_one": "Kinnitatud {{count}} aruanne",
+      "done_other": "Kinnitatud {{count}} aruannet",
+      "failed": "Ei õnnestunud: osa aruandeid muutus. Nimekiri on värskendatud, proovige uuesti."
+    },
+    "linkReporter": "Tööline lingi kaudu"
   },
   "status": {
     "markedByOwner": "Omanik märkis",
@@ -607,10 +620,25 @@
       "sheet": "Leht"
     },
     "pause": "Peata",
-    "pauseConfirm": "Kas peatada objekt? See liigub loendis alla, punaseid märke pole. Aruandeid võetakse ikka vastu.",
+    "pauseConfirm": "Kas peatada objekt? Pausi ajal aruandeid vastu ei võeta ja tasu ei arvestata. Tööse saab tagasi võtta igal ajal.",
     "resume": "Taasta töö",
     "complete": "Lõpeta objekt",
-    "completeConfirm": "Kas lõpetada objekt? See liigub loendis alla. Fotod ja ajalugu jäävad alles."
+    "completeConfirm": "Kas lõpetada objekt? Aruandeid enam vastu ei võeta, fotod ja ajalugu jäävad alles. Tööse saab hiljem tagasi võtta.",
+    "statusMenu": "Objekti olek",
+    "statusNow": {
+      "active": "Praegu: töös. Aruandeid võetakse vastu, objekt on tasuline.",
+      "paused": "Praegu: pausil. Aruandeid vastu ei võeta, tasu ei arvestata.",
+      "completed": "Praegu: lõpetatud. Aruandeid vastu ei võeta, tasu ei arvestata."
+    },
+    "statusDone": {
+      "active": "Objekt on jälle töös. Aruandeid võetakse vastu.",
+      "paused": "Objekt on pausil. Aruandeid vastu ei võeta, tasu ei arvestata.",
+      "completed": "Objekt on lõpetatud. Aruandeid vastu ei võeta."
+    },
+    "resumeConfirm": "Kas võtta objekt tööse tagasi? Aruandeid võetakse jälle vastu ja objekt on jälle tasuline.",
+    "completedBanner": "Objekt on lõpetatud, aruandeid vastu ei võeta.",
+    "pausedBanner": "Objekt on pausil, aruandeid vastu ei võeta.",
+    "statusUnchanged": "Olek oli juba muudetud (näiteks teises vahekaardis). Näidatud on praegune."
   },
   "errors": {
     "authRequiredDrafts_one": "Logige selles brauseris sisse: {{count}} aruanne ootab.",
@@ -746,7 +774,8 @@
       "export_rate_limit": "Liiga palju eksporte järjest. Proovi mõne minuti pärast uuesti.",
       "invalid_upload_size": "Fail on liiga suur või tühi. Vali teine.",
       "company_read_only": "Prooviaeg on läbi, firma on ainult lugemisrežiimis.",
-      "worker_link_upload_in_progress": "Eelmine saatmine on veel pooleli, palun oota."
+      "worker_link_upload_in_progress": "Eelmine saatmine on veel pooleli, palun oota.",
+      "project_completed": "Objekt on lõpetatud. Lingi andmiseks võtke see tööse tagasi."
     },
     "offline": "Linkide loomiseks, tühistamiseks ja nähtavuse muutmiseks on vaja võrku."
   },
@@ -799,7 +828,12 @@
     "foreignTitle_one": "Telefonis on {{count}} selle objekti aruanne teise lingi kaudu",
     "foreignTitle_other": "Telefonis on {{count}} selle objekti aruannet teise lingi kaudu",
     "foreignBy": "link „{{name}}“",
-    "takeOver": "Saada minu nimel"
+    "takeOver": "Saada minu nimel",
+    "pausedBanner": "Objekt on pausil. Aruanded jäävad telefoni ja lähevad teele, kui objekt tööse tagasi võetakse.",
+    "completedBanner": "Objekt on lõpetatud, aruandeid vastu ei võeta.",
+    "expiresOn": "Link kehtib kuni {{date}}.",
+    "expirySoon": "Link lakkab töötamast {{date}}. Küsi objekti omanikult aegsasti uus.",
+    "returnedBecause": "Põhjus: {{note}}"
   },
   "linkPage": {
     "noLink": {
@@ -820,7 +854,9 @@
       "generic": "Ei õnnestunud. Proovi uuesti.",
       "projectPaused": "Objekt on pausil. Aruandeid võetakse vastu pärast jätkamist.",
       "readOnly": "Prooviaeg on läbi, firma on ainult lugemisrežiimis. Aruanne on telefonis. Kui juurdepääsu pikendatakse, vajuta „Saada uuesti“.",
-      "inProgress": "Eelmine saatmine on veel pooleli, palun oota."
+      "inProgress": "Eelmine saatmine on veel pooleli, palun oota.",
+      "projectCompleted": "Objekt on lõpetatud, aruandeid vastu ei võeta. Aruanne on telefonis.",
+      "photoMissing": "Foto ei jõudnud serverisse. Saadame uuesti."
     }
   },
   "clientView": {
@@ -838,7 +874,13 @@
     "noLink": {
       "text": "Ava töövõtja saadetud link tervikuna.",
       "who": "Uue lingi annab sinu töövõtja."
-    }
+    },
+    "summary": {
+      "last": "Viimane kinnitus: {{date}}",
+      "openStages_one": "Avatud on {{count}} etapp, selle valmidus: {{percent}}%",
+      "openStages_other": "Avatud on {{count}} etappi, nende keskmine valmidus: {{percent}}%"
+    },
+    "contractor": "Töövõtja: {{name}}"
   },
   "client": {
     "disclaimer": {
@@ -847,5 +889,29 @@
   },
   "progress": {
     "thresholdLabel": "kontrolli lävi +{{jump}}"
+  },
+  "account": {
+    "readOnly": {
+      "title": "Prooviaeg on läbi, firma on ainult lugemisrežiimis.",
+      "owner": "Objektid, fotod ja aruanded on nähtavad, kuid uusi aruandeid, märkeid ja muudatusi ei salvestata. Jätkamiseks võtke meiega ühendust.",
+      "team": "Objektid, fotod ja aruanded on nähtavad, kuid uusi aruandeid ja muudatusi ei salvestata. Küsige firma omanikult.",
+      "phone": "Telefon: {{phone}}"
+    },
+    "summary": {
+      "label": "Teie konto",
+      "trialDays_one": "Prooviaega on jäänud {{count}} päev",
+      "trialDays_other": "Prooviaega on jäänud {{count}} päeva",
+      "active": "Juurdepääs on makstud",
+      "readOnly": "Prooviaeg on läbi: ainult lugemine",
+      "objects": "Objektid töös või pausil: {{count}} / {{max}}",
+      "storage": "Fotod: {{used}} GB / {{max}} GB",
+      "trialLastDay": "Prooviaeg lõpeb täna"
+    },
+    "error": {
+      "company_read_only": "Prooviaeg on läbi, firma on ainult lugemisrežiimis. Muudatust ei salvestatud.",
+      "project_completed": "Objekt on lõpetatud, aruandeid ja märkeid vastu ei võeta. Omanik saab selle tööse tagasi võtta.",
+      "project_paused": "Objekt on pausil, aruandeid ja märkeid vastu ei võeta. Omanik saab selle tööse tagasi võtta.",
+      "active_project_limit": "Töös või pausil on juba 10 objekti. Lõpetage üks, et see tagasi võtta."
+    }
   }
 }

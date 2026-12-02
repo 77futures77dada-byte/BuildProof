@@ -491,7 +491,10 @@
     "reasonAuth": "sign in again",
     "reasonComment": "a reason for the decrease is needed",
     "reasonPaused": "The project is paused. Reports are accepted again once it is resumed.",
-    "reasonReadOnly": "The trial is over, the firm is read-only. The report is saved on the phone. Once access is extended, press “Send again”."
+    "reasonReadOnly": "The trial is over, the firm is read-only. The report is saved on the phone. Once access is extended, press “Send again”.",
+    "reasonCompleted": "The site is completed, reports are not accepted. The report is saved on the phone.",
+    "reasonPhotoMissing": "The photo did not reach the server. We will send it again.",
+    "reasonPhotoInvalid": "The photo did not fit. Retake it and send again."
   },
   "gate": {
     "inviteLater": "We connect new people by hand. Write to us.",
@@ -580,7 +583,17 @@
     "closedEarly": "Not confirmed: the page closed too early.",
     "ownJump": "Your own jump is confirmed by the owner.",
     "waiting": "waiting {{count}} h",
-    "openQueue": "Review reports"
+    "openQueue": "Review reports",
+    "small": {
+      "hint_one": "{{count}} small report was accepted automatically. The client sees it once confirmed.",
+      "hint_other": "{{count}} small reports were accepted automatically. The client sees them once confirmed.",
+      "confirmBody_one": "Confirm {{count}} small report? The client will see its %.",
+      "confirmBody_other": "Confirm {{count}} small reports? The client will see their %.",
+      "done_one": "{{count}} report confirmed",
+      "done_other": "{{count}} reports confirmed",
+      "failed": "Did not work: some reports changed. The list is refreshed, try again."
+    },
+    "linkReporter": "Worker via link"
   },
   "status": {
     "markedByOwner": "Marked by the owner",
@@ -607,10 +620,25 @@
       "sheet": "Sheet"
     },
     "pause": "Pause",
-    "pauseConfirm": "Pause this site? It moves down the list without red marks. Reports are still accepted.",
+    "pauseConfirm": "Pause the site? While paused, reports are not accepted and it is not billed. You can return it to work at any time.",
     "resume": "Back to work",
     "complete": "Complete the site",
-    "completeConfirm": "Complete this site? It moves down the list. Photos and history stay."
+    "completeConfirm": "Complete the site? Reports are no longer accepted; photos and history stay. You can return it to work later.",
+    "statusMenu": "Site status",
+    "statusNow": {
+      "active": "Now: active. Reports are accepted, the site is billed.",
+      "paused": "Now: paused. Reports are not accepted, no billing.",
+      "completed": "Now: completed. Reports are not accepted, no billing."
+    },
+    "statusDone": {
+      "active": "The site is active again. Reports are accepted.",
+      "paused": "The site is paused. Reports are not accepted, no billing.",
+      "completed": "The site is completed. Reports are not accepted."
+    },
+    "resumeConfirm": "Return the site to work? Reports are accepted again and the site is billed again.",
+    "completedBanner": "The site is completed, reports are not accepted.",
+    "pausedBanner": "The site is paused, reports are not accepted.",
+    "statusUnchanged": "The status had already been changed (for example in another tab). The current one is shown."
   },
   "errors": {
     "authRequiredDrafts_one": "Sign in in this browser: {{count}} report is waiting.",
@@ -746,7 +774,8 @@
       "export_rate_limit": "Too many exports in a row. Try again in a few minutes.",
       "invalid_upload_size": "The file is too large or empty. Choose another one.",
       "company_read_only": "The trial is over, the firm is read-only.",
-      "worker_link_upload_in_progress": "The previous upload is still running, please wait."
+      "worker_link_upload_in_progress": "The previous upload is still running, please wait.",
+      "project_completed": "The site is completed. Return it to work to issue a link."
     },
     "offline": "A connection is needed to create or revoke links and change what the client sees."
   },
@@ -799,7 +828,12 @@
     "foreignTitle_one": "{{count}} report for this site from another link is on this phone",
     "foreignTitle_other": "{{count}} reports for this site from another link are on this phone",
     "foreignBy": "link “{{name}}”",
-    "takeOver": "Send under my name"
+    "takeOver": "Send under my name",
+    "pausedBanner": "The site is paused. Reports stay on the phone and go out once it is back in work.",
+    "completedBanner": "The site is completed, reports are not accepted.",
+    "expiresOn": "The link works until {{date}}.",
+    "expirySoon": "The link stops working {{date}}. Ask the site owner for a new one in time.",
+    "returnedBecause": "Reason: {{note}}"
   },
   "linkPage": {
     "noLink": {
@@ -820,7 +854,9 @@
       "generic": "Something went wrong. Try again.",
       "projectPaused": "The project is paused. Reports are accepted again once it is resumed.",
       "readOnly": "The trial is over, the firm is read-only. The report is saved on the phone. Once access is extended, press “Send again”.",
-      "inProgress": "The previous upload is still running, please wait."
+      "inProgress": "The previous upload is still running, please wait.",
+      "projectCompleted": "The site is completed, reports are not accepted. The report is saved on the phone.",
+      "photoMissing": "The photo did not reach the server. We will send it again."
     }
   },
   "clientView": {
@@ -838,7 +874,13 @@
     "noLink": {
       "text": "Open the whole link your contractor sent.",
       "who": "A new link comes from your contractor."
-    }
+    },
+    "summary": {
+      "last": "Last confirmation: {{date}}",
+      "openStages_one": "{{count}} stage is open, its progress: {{percent}}%",
+      "openStages_other": "{{count}} stages are open, their average progress: {{percent}}%"
+    },
+    "contractor": "Contractor: {{name}}"
   },
   "client": {
     "disclaimer": {
@@ -847,5 +889,29 @@
   },
   "progress": {
     "thresholdLabel": "review threshold +{{jump}}"
+  },
+  "account": {
+    "readOnly": {
+      "title": "The trial is over, the firm is read-only.",
+      "owner": "Sites, photos and reports stay visible, but new reports, marks and changes are not saved. Contact us to continue.",
+      "team": "Sites, photos and reports stay visible, but new reports and changes are not saved. Ask the firm owner.",
+      "phone": "Phone: {{phone}}"
+    },
+    "summary": {
+      "label": "Your account",
+      "trialDays_one": "{{count}} trial day left",
+      "trialDays_other": "{{count}} trial days left",
+      "active": "Access is paid",
+      "readOnly": "Trial over: read-only",
+      "objects": "Sites active or paused: {{count}} of {{max}}",
+      "storage": "Photos: {{used}} GB of {{max}} GB",
+      "trialLastDay": "The trial ends today"
+    },
+    "error": {
+      "company_read_only": "The trial is over, the firm is read-only. The change was not saved.",
+      "project_completed": "The site is completed; reports and marks are not accepted. The owner can return it to work.",
+      "project_paused": "The site is paused; reports and marks are not accepted. The owner can return it to work.",
+      "active_project_limit": "10 sites are already active or paused. Complete one to return this one."
+    }
   }
 }
