@@ -262,7 +262,8 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
         </Button>
       ) : null}
 
-      <section aria-labelledby="link-stages-title" className="flex flex-col gap-3">
+      {/* a dead link has no stages to show: no empty «Этапы» heading under the «link no longer works» message */}
+      {invalid ? null : <section aria-labelledby="link-stages-title" className="flex flex-col gap-3">
         <h2 id="link-stages-title" className="m-0 text-h3 font-medium text-fg">{t('workerLink.stagesTitle')}</h2>
         {load.state === 'loading' ? <SkeletonRows label={t('common.loading')} /> : null}
         {load.state === 'error' && !invalid ? (
@@ -287,7 +288,7 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
             ))}
           </ul>
         ) : null}
-      </section>
+      </section>}
 
       {invalid ? null : <LinkRecentReports reports={reports} stageName={stageName} error={reportsError} />}
 
