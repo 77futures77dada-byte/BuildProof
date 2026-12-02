@@ -9,6 +9,7 @@ import { isProfileConfigured } from '../lib/profile'
 import { isGateOpen, staleness } from '../lib/freshness'
 import { useSignOutGuard } from '../components/report/SignOutDraftsConfirm'
 import { AppHeader } from '../components/AppHeader'
+import { AccountSummary, ReadOnlyBanner } from '../components/AccountBanners'
 import { ContactLines } from '../components/ContactLines'
 import { Button, EmptyState, Skeleton } from '../components/ui'
 import { ErrorMessage } from '../components/ErrorMessage'
@@ -105,6 +106,8 @@ export function Dashboard() {
     <div className="min-h-screen bg-page text-fg">
       <AppHeader />
       <main className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-6">
+        <ReadOnlyBanner />
+        <AccountSummary />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="m-0 text-h1 font-medium text-fg">
             {isWorker ? t('dashboard.pickProject') : t('dashboard.title')}

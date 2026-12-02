@@ -6,6 +6,7 @@ import { buttonClass, cx, MonoNums } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
 import { founderName, legalContact } from '../lib/emailGate'
 import { PRICING, priceTable, proratedPriceEur } from '../config/pricing'
+import { AccountSummary, ReadOnlyBanner } from '../components/AccountBanners'
 
 /**
  * 03 §4.6 «Тариф» (gc only): only the owner's decisions — price, the table with
@@ -37,6 +38,8 @@ export function Tariff() {
         <div className="flex flex-col gap-4 lg:col-span-2">
           <h1 className="m-0 text-h1 text-fg">{t('tariff.title')}</h1>
           <p className="m-0 text-field text-fg">{t('tariff.lead', { price: p.perObjectEur })}</p>
+          <ReadOnlyBanner />
+          <AccountSummary />
         </div>
 
         <table className="w-full border-separate border-spacing-0 text-left text-body">

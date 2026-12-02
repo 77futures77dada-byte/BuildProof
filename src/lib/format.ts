@@ -1,6 +1,7 @@
 /** Small formatting helpers shared across pages. All output follows the UI language. */
 
 import i18n, { intlTag } from '../i18n'
+import { accountErrorKey, accountErrorOf } from './accountErrors'
 
 // Intl formatters are relatively costly to build; cache one per locale + options.
 const formatterCache = new Map<string, Intl.DateTimeFormat>()
@@ -98,8 +99,14 @@ export function getUpdateFreshness(iso: string | null | undefined): Freshness {
   return { level: 'old', label: i18n.t('freshness.notUpdatedDays', { count }) }
 }
 
-/** Turn an unknown thrown value into a user-facing message. */
+/**
+ * Turn an unknown thrown value into a user-facing message. Account answers
+ * (trial over, object completed / paused, object limit) are said in words,
+ * never as a raw server code (persona audit 1.5).
+ */
 export function toErrorMessage(err: unknown): string {
+  const code = accountErrorOf(err)
+  if (code) return i18n.t(accountErrorKey(code))
   if (err instanceof Error) return err.message
   if (typeof err === 'string') return err
   return i18n.t('common.unexpectedError')
