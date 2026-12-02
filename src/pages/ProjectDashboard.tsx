@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { stageLabel } from '../i18n/stageLabel'
+import { breakHint, stageLabel } from '../i18n/stageLabel'
 import { intlTag } from '../i18n'
 import { useAuth } from '../hooks/useAuth'
 import { useProjectOverview } from '../hooks/useProjectOverview'
@@ -304,7 +304,7 @@ export function ProjectDashboardView({
                 {/* stage colour on the model's own navy (3:1 checked there); the navy ring keeps it visible on the light theme */}
                 <span aria-hidden="true" className="inline-block size-3 shrink-0 rounded-full" style={{ background: stageColor(partByStage.get(stage.id) ?? 'other'), boxShadow: '0 0 0 3px var(--house-bg)' }} />
                 {/* long single words («Sanitaartehnika») wrap instead of running under the percent */}
-                <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{stageLabel(stage.name)}</span>
+                <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{breakHint(stageLabel(stage.name))}</span>
               </span>
             }
             percent={stage.progressPercent}

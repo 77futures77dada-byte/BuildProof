@@ -56,6 +56,7 @@ export function Stages() {
             const status: ChipSpec | undefined = mark ? undefined : { kind: 'noreports', label: t('reportStatus.noMarks') }
             const action = manager || worker ? (
               <Button
+                data-stage-mark=""
                 variant="secondary"
                 aria-label={t('stages.markFor', { stage: name })}
                 onClick={() => (manager ? setMarking(stage) : navigate(`/project/${id}/today?stage=${stage.id}`))}

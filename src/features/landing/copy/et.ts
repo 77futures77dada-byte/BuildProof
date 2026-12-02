@@ -34,11 +34,11 @@ export const et: LandingCopy = {
     ctaExample: 'Vaata objekti 30 sekundiga',
     trustStrong: `${P.trialDays} päeva tasuta`,
     trust: ` · ilma kaardita · edasi alates ${P.perObjectEur}${nbsp}€ objekti${nbsp}kohta, kokku mitte üle ${P.capEur}${nbsp}€ + km`,
-    demoTag: 'Demo-objekt',
-    shotAlt: 'Rakenduse kuvatõmmis demo-objektist „Võru, Jüri 8“: etapid protsentidega ja brigaadi ülesanded',
+    demoTag: 'Demoobjekt',
+    shotAlt: 'Rakenduse kuvatõmmis demoobjektist „Võru, Jüri 8“: etapid protsentidega ja brigaadi ülesanded',
     shotCaption: '„Võru, Jüri 8“ — kuvatõmmis rakendusest. Objekt, inimesed ja andmed on välja mõeldud.',
-    animLabel: 'Animatsioon: demo-objekt kasvab etapp-etapilt — vundament, karkass, katus 60%, aknad 40%',
-    animCaption: 'Sama demo-objekt: etapid kasvavad brigaadi aruannete järgi.',
+    animLabel: 'Animatsioon: demoobjekt kasvab etapp-etapilt — vundament, karkass, katus 60%, aknad 40%',
+    animCaption: 'Sama demoobjekt: etapid kasvavad brigaadi aruannete järgi.',
     animStages: ['Vundament', 'Karkass', 'Katus', 'Aknad'] as string[],
   },
   how: {
@@ -67,7 +67,7 @@ export const et: LandingCopy = {
     pendingJump: (stage: string, from: number, to: number) => `○ ${stage}: ootab kontrolli, ${from} → ${to}%`,
     loopTitle: 'Animatsioon: töölised pildistavad akent, etapp uueneb',
     loopCaption: 'Nii näeb üks aruanne objektil välja: foto, aruande kaart, etapp kasvab. 15 sekundit, siis kordub.',
-    loopLoading: 'Animatsioon laadib…',
+    loopLoading: 'Animatsiooni laaditakse…',
   },
   firstDay: {
     eyebrow: 'Esimene päev',
@@ -87,7 +87,7 @@ export const et: LandingCopy = {
   },
   demo: {
     eyebrow: 'Näidisobjekt',
-    demoNote: 'Demo-objekt: aadress, inimesed ja kuupäevad on välja mõeldud.',
+    demoNote: 'Demoobjekt: aadress, inimesed ja kuupäevad on välja mõeldud.',
     title: 'Nii näeb objekt välja, kui kõik ei lähe libedalt.',
     lead: 'Puudutage mis tahes etappi. Roheline on vastu võetud, kollane on töös, punane on kaua ilma aruandeta. Katkendjoon: veel alustamata.',
     tabsLabel: 'Objekti tüüp',
@@ -112,7 +112,7 @@ export const et: LandingCopy = {
         r: { name: 'Katus', who: 'Jaan', taken: 'E, 15:10', sent: 'T, 07:40 (oli levita)', last: '2 päeva tagasi', note: 'Jaan märkis 90%. 30-punktine hüpe on üle 25% läve, seega ootab see brigadiri. Seni loeb 60%.', issue: '' },
         o: { name: 'Aknad', who: 'Mart', taken: 'eile, 15:30', sent: 'eile, 15:31', last: 'eile', note: '8-st on paigas 3, ülejäänud tulevad reedel.', issue: '' },
         e: { name: 'Elektritööd', who: 'määramata', taken: 'fotot pole', sent: 'pole', last: 'alustamata', note: 'Algab pärast katust.', issue: '' },
-        p: { name: 'Sanitaar­tehnika', who: 'Toomas', taken: '5 päeva tagasi', sent: '5 päeva tagasi', last: '5 päeva ilma aruandeta', note: 'Toomas teatas probleemist ja pole sellest ajast aru andnud.', issue: 'Kiire: PVC-torusid pole, tarne jäi tulemata.' },
+        p: { name: 'Sanitaartehnika', who: 'Toomas', taken: '5 päeva tagasi', sent: '5 päeva tagasi', last: '5 päeva ilma aruandeta', note: 'Toomas teatas probleemist ja pole sellest ajast aru andnud.', issue: 'Kiire: PVC-torusid pole, tarne jäi tulemata.' },
         d: { name: 'Viimistlus', who: 'määramata', taken: 'fotot pole', sent: 'pole', last: 'alustamata', note: '', issue: '' },
       },
       flat: {
@@ -216,7 +216,7 @@ export const et: LandingCopy = {
       { title: 'Tellija näeb ainult kontrollitut', text: 'Oma lingiga näeb ta kontrollitud protsenti ja fotosid etappidest, mille te talle avasite.', aria: 'Tellija leht: „Katus“ 60 % kontrollitud, „Aknad“ pole näidatud' },
     ],
     labels: { roof: 'Katus', windows: 'Aknad', send: 'Saada', photos: '5 fotot', reports: 'ARUANDED', checked: 'KONTROLLITUD ✓', pending: 'ootab kontrolli', confirm: 'Kinnita', client: 'TELLIJA LEHT', hidden: 'pole näidatud' },
-    note: 'Demo-objekt: aadress, inimesed ja kuupäevad on välja mõeldud.',
+    note: 'Demoobjekt: aadress, inimesed ja kuupäevad on välja mõeldud.',
   },
   final: {
     title: 'Seadke oma esimene objekt üles juba täna.',

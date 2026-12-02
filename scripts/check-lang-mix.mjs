@@ -3,7 +3,11 @@
 //
 //   ET / EN: no Cyrillic in interface text.
 //   ET:      also no English left over (distinctly English words: the, and,
-//            your, report, stage… — none of them is an Estonian word).
+//            save, cancel, report, stage… — none of them is an Estonian word).
+//   EN:      also no Estonian left over (õ ä ö ü š ž, or words like etapp,
+//            aruanne, salvesta, kinnita).
+//   All:     user data stays as entered — listed fixture values must appear
+//            verbatim on their screens (a translated object name fails).
 //   RU:      no Latin words outside brands, units and tokens of
 //            scripts/check-ru-latin.allow.json.
 //
@@ -16,7 +20,9 @@
 //   - text inside an element whose `lang` differs from the page language (the
 //     language switcher names each language in itself).
 // Checked: visible text nodes and aria-label / alt / title / placeholder of
-// visible elements, plus document.title.
+// visible elements, plus document.title — on the first paint and after each
+// step of a route (3D play and stage chip, stage actions, status sheet, stage
+// mark sheet, worker report sheet), so sheets and playback are seen too.
 //
 // Serves the existing dist/ (built against the fixture Supabase, as for
 // check-overflow; node scripts/run-checks.mjs builds it).
@@ -40,26 +46,26 @@ const VERBOSE = argv.includes('--verbose')
 
 // ---------- routes ----------
 const P = '/project/p1'
-/** [name, path, as (fixture user, null = signed out), width] */
+/** [name, path, as (fixture user, null = signed out), width, steps (selectors), must show verbatim] */
 const ROUTES = [
   ['landing', '/', null, 1440],
   ['login', '/login', null, 1440],
   ['dashboard', '/dashboard', 'gc', 1440],
   ['tariff', '/tariff', 'gc', 1440],
-  ['overview', P, 'gc', 1440],
-  ['stages', `${P}/stages`, 'gc', 1440],
+  ['overview', P, 'gc', 1440, ['[data-house-chip]', '[data-house-play]', 'button[aria-haspopup="dialog"]', '[data-status-entry]:visible'], ['Частный дом, Виймси', 'Нет ПВХ-труб, доставка не пришла']],
+  ['stages', `${P}/stages`, 'gc', 1440, ['[data-stage-mark]']],
   ['photos', `${P}/photos`, 'gc', 1440],
-  ['issues', `${P}/issues`, 'gc', 1440],
-  ['tasks', `${P}/tasks`, 'gc', 1440],
-  ['people', `${P}/settings`, 'gc', 1440],
+  ['issues', `${P}/issues`, 'gc', 1440, [], ['Нет ПВХ-труб, доставка не пришла']],
+  ['tasks', `${P}/tasks`, 'gc', 1440, [], ['Закончить обрешётку']],
+  ['people', `${P}/settings`, 'gc', 1440, [], ['Март Сепп']],
   ['links', `${P}/links`, 'gc', 1440],
   ['review', '/review', 'gc', 1440],
   ['overview (phone)', P, 'gc', 390],
   ['worker today', `${P}/today`, 'w1', 390],
   ['foreman overview', P, 'foreman', 390],
   ['client account', P, 'client', 390],
-  ['worker link', `/w#t=${WORKER_TOKEN}`, null, 390],
-  ['client link', `/c#t=${CLIENT_TOKEN}`, null, 390],
+  ['worker link', `/w#t=${WORKER_TOKEN}`, null, 390, ['[data-link-stages] li button, [data-link-stages] li [role=button], [data-link-stages] li'], ['Частный дом, Виймси']],
+  ['client link', `/c#t=${CLIENT_TOKEN}`, null, 390, [], ['Частный дом, Виймси']],
 ].filter(([name, path]) => !ONLY || name.includes(ONLY) || path.includes(ONLY))
 const LANGS = ['et', 'en', 'ru']
 
@@ -87,19 +93,27 @@ const DATA = [...collect([TABLES, extraUsers, WORKER_LINKS, CLIENT_LINKS, PREVIE
 const { tokens } = JSON.parse(readFileSync(join(root, 'scripts/check-ru-latin.allow.json'), 'utf8'))
 const LATIN_OK = new Set([...tokens, 'BuildProof', 'ET', 'RU', 'EN'].map((t) => t.toLowerCase()))
 
+const escapeRe = (v) => v.replace(/[.*+?^${}()|[\]\\]/g, (m) => `\\${m}`)
+const DATA_RE = DATA.map((d) => new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(d)}(?![\\p{L}\\p{N}])`, 'gu'))
+/** Fixture values removed as whole words / phrases only. */
 function stripData(text) {
   let s = text
-  for (const d of DATA) if (s.includes(d)) s = s.split(d).join(' ')
+  DATA.forEach((d, i) => { if (s.includes(d)) s = s.replace(DATA_RE[i], ' ') })
   return s
 }
 const CYRILLIC = /\p{Script=Cyrillic}/u
 /** English words that never occur in Estonian text (an English leftover on an ET screen). */
-const ENGLISH = /\b(?:the|and|with|your|you|is|are|for|this|that|from|not|sign|report|reports|stage|stages|photo|photos|site|sites|start|free|days|waiting|review|worker|workers|owner|client|people|tasks|issues|settings|overview|loading|send|sent|accepted|checked)\b/i
+const ENGLISH = /\b(?:the|and|with|your|you|is|are|for|this|that|from|not|sign|report|reports|stage|stages|photo|photos|site|sites|start|free|days|waiting|review|worker|workers|owner|client|people|tasks|issues|settings|overview|loading|send|sent|accepted|checked|save|cancel|delete|close|back|next|add|open|upload|today|name|date|email|password|login|retry|edit|done|error|show|hide|new|all|more|less|yes|confirm|return|pause|play)\b/i
+/** Estonian on an English screen: its letters, or words that are not English. */
+const ESTONIAN = /[õäöüšžÕÄÖÜŠŽ]|\b(?:ja|ei|või|kuni|ning|pole|etapp|etapid|etappi|aruanne|aruanded|aruannet|objekt|objekti|objektid|tööline|töölised|salvesta|saada|vaata|kinnita|tühista|ootab|kontrolli|kontrollitud|vastu|võetud|omanik|tellija|brigadir)\b/i
+/** Estonian words that are names in the English landing copy (the demo address, the diary's own name). */
+const EN_KEEP = ['Võru, Jüri 8', 'ehituspäevik', 'KMKR', 'OÜ', 'E-arve']
 function offending(lang, raw) {
   const text = stripData(raw)
     .replace(/\b(?:https?:\/\/|www\.)\S+/gi, ' ')
     .replace(/[\p{L}\p{N}._+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu, ' ')
   if (lang === 'et') return CYRILLIC.test(text) || ENGLISH.test(text)
+  if (lang === 'en') return CYRILLIC.test(text) || ESTONIAN.test(EN_KEEP.reduce((t, k) => t.split(k).join(' '), text))
   if (lang !== 'ru') return CYRILLIC.test(text)
   // «3D-модель»: the digits belong to the token (as in check-ru-latin)
   const words = text.match(/\p{N}*\p{Script=Latin}[\p{Script=Latin}\p{N}²'’-]*/gu) ?? []
@@ -159,7 +173,7 @@ function grab() {
 const findings = []
 let loads = 0
 for (const lang of LANGS) {
-  for (const [name, path, as, width] of ROUTES) {
+  for (const [name, path, as, width, steps = [], mustShow = []] of ROUTES) {
     const touch = width < 1024
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch, locale: lang === 'en' ? 'en-GB' : lang === 'et' ? 'et-EE' : 'ru-RU' })
     await installFixtures(ctx, { as, extended: true })
@@ -171,11 +185,28 @@ for (const lang of LANGS) {
     try {
       await page.goto(`${base}${path}`, { waitUntil: 'networkidle', timeout: 30000 })
       await page.waitForTimeout(400)
-      const strings = [...new Set(await page.evaluate(grab))]
+      const where = `${name} (${path.split('#')[0]})`
+      const check = async (state) => {
+        const strings = [...new Set(await page.evaluate(grab))]
+        const bad = strings.filter((s) => offending(lang, s.replace(/^\[[a-z-]+\] /, '')))
+        for (const s of bad) findings.push(`${where}${state} | ${lang} | ${s.slice(0, 160)}`)
+        if (VERBOSE) console.log(`${name}${state} ${lang}: ${strings.length} strings, ${bad.length} bad`)
+        return strings
+      }
+      const first = await check('')
       loads += 1
-      const bad = strings.filter((s) => offending(lang, s.replace(/^\[[a-z-]+\] /, '')))
-      for (const s of bad) findings.push(`${name} (${path.split('#')[0]}) | ${lang} | ${s.slice(0, 160)}`)
-      if (VERBOSE) console.log(`${name} ${lang}: ${strings.length} strings, ${bad.length} bad`)
+      // user data is shown as entered, in every language
+      const all = first.join('\n')
+      for (const v of mustShow) if (!all.includes(v)) findings.push(`${where} | ${lang} | user data changed or missing: «${v}»`)
+      for (const sel of steps) {
+        const target = page.locator(sel).first()
+        if (!(await target.count())) { findings.push(`${where} | ${lang} | step not found: ${sel}`); continue }
+        await target.click({ timeout: 5000 }).catch(() => {})
+        await page.waitForTimeout(sel.includes('house-play') ? 2500 : 600)
+        await check(` → ${sel}`)
+        await page.keyboard.press('Escape').catch(() => {})
+        await page.waitForTimeout(300)
+      }
     } catch (err) {
       findings.push(`${name} (${path.split('#')[0]}) | ${lang} | route did not load: ${String(err).slice(0, 120)}`)
     } finally {

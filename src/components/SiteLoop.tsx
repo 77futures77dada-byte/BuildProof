@@ -19,6 +19,17 @@ interface SiteLoopProps {
  * it starts paused on a single still frame; the Pause / Play button lets
  * anyone stop or start it, and the scrubber is hidden on screens ≤ 640 px.
  */
+/** Seconds with the language's decimal separator and unit (one formatter per language). */
+const SECONDS = new Map<string, Intl.NumberFormat>()
+function secondsFmt(lang: string): Intl.NumberFormat {
+  let f = SECONDS.get(lang)
+  if (!f) {
+    f = new Intl.NumberFormat(lang, { style: 'unit', unit: 'second', unitDisplay: 'short', minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    SECONDS.set(lang, f)
+  }
+  return f
+}
+
 export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
   const text = siteLoopText(lang)
   const svgRef = useRef<SVGSVGElement>(null)
@@ -26,6 +37,9 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
   const timeRef = useRef(0)
   const scrubRef = useRef<HTMLInputElement>(null)
   const clockRef = useRef<HTMLOutputElement>(null)
+  // the clock reads the language from a ref: the drawing callbacks stay free of props
+  const langRef = useRef(lang)
+  useEffect(() => { langRef.current = lang }, [lang])
 
   const reducedMotion = usePrefersReducedMotion()
   const [inView, setInView] = useState(true)
@@ -36,7 +50,7 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
 
   const syncControls = () => {
     if (scrubRef.current) scrubRef.current.value = timeRef.current.toFixed(2)
-    if (clockRef.current) clockRef.current.textContent = `${timeRef.current.toFixed(1)} s`
+    if (clockRef.current) clockRef.current.textContent = secondsFmt(langRef.current).format(Math.round(timeRef.current * 10) / 10)
   }
 
   // Snap to a time without smoothing (limbs ease from the last frame otherwise).
