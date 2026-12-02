@@ -7,6 +7,7 @@ describe('drawing annotations', () => {
     expect(levelLabel(0)).toBe('+0.00')
     expect(levelLabel(2.8)).toBe('+2.80')
     expect(levelLabel(-0.4)).toBe('−0.40')
+    expect(levelLabel(2.8, ',')).toBe('+2,80')
     expect(mmLabel(HOUSE.width)).toBe('10 000')
   })
   it('takes the levels from the model geometry: floor, slab, eave, ridge', () => {

@@ -17,7 +17,17 @@ const xWall = HOUSE.width / 2, zWall = HOUSE.depth / 2, xRoof = xWall + HOUSE.ov
 const ridge = HOUSE.wallHeight + HOUSE.roofRise
 
 /** «+3.00»: level in metres, signed, two decimals (drawing convention). */
-export const levelLabel = (y: number) => `${y < 0 ? '−' : '+'}${Math.abs(y).toFixed(2)}`
+/** Level mark in metres, «+3.00»; `decimal` = the page language's separator («+3,00» in ET / RU). */
+export const levelLabel = (y: number, decimal = '.') => `${y < 0 ? '−' : '+'}${Math.abs(y).toFixed(2).replace('.', decimal)}`
+
+/**
+ * Decimal separator of the page language (the drawing follows the interface language).
+ * Read from <html lang>, which src/i18n keeps in sync, so this module stays free of i18n.
+ */
+function decimalSep(): string {
+  const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'ru'
+  return new Intl.NumberFormat(lang).formatToParts(1.5).find((p) => p.type === 'decimal')?.value ?? '.'
+}
 /** «10 000»: millimetres with a thin space between thousands. */
 export const mmLabel = (metres: number) => String(Math.round(metres * 1000)).replace(/\B(?=(\d{3})+$)/g, ' ')
 
@@ -99,7 +109,7 @@ export function createAnnotations(root: HTMLElement) {
       lastY = point.y
       el('line', { x1: column - 12, y1: point.y, x2: point.x - 4, y2: point.y, stroke: dim, 'stroke-width': 1, 'stroke-dasharray': '4 3' })
       el('path', { d: `M${column - 5} ${point.y - 7}h10l-5 7z`, fill: 'none', stroke: dim, 'stroke-width': 1 })
-      text(levelLabel(y), { x: column - 8, y: point.y - 4, 'text-anchor': 'end' })
+      text(levelLabel(y, decimalSep()), { x: column - 8, y: point.y - 4, 'text-anchor': 'end' })
     }
 
     // --- overall length along the long wall facing the camera, 30 px below it ---

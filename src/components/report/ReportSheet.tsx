@@ -8,6 +8,7 @@ import { Button, NetBar, PercentStepper, Sheet, StatusIcon, cx, useOnline } from
 import { StagePicker } from './StagePicker'
 import { draftErrorKey } from './draftErrors'
 import { removeDraft, saveDraft, sendDraftNow, useDrafts } from './useDrafts'
+import { stageLabel } from '../../i18n/stageLabel'
 
 const REASONS = ['rework', 'mistake', 'demolition'] as const
 /** «Закрыть» is blocked for the first 3 s of sending (03 §6.2). */
@@ -91,7 +92,8 @@ export function ReportSheet({ draft, stages, projectName, userId, paused, onClos
   const decrease = value < base
   const needsReason = decrease && !reason
   const unsentOthers = others.filter((d) => d.userId === userId && isUnsent(d)).length
-  const stageName = stage?.name ?? draft.stageName
+  // display name in the page language; the draft keeps the stored name (stageName below is for display only)
+  const stageName = stageLabel(stage?.name ?? draft.stageName)
 
   const pickStage = (s: EditableStage) => {
     setStageId(s.id)
@@ -111,7 +113,8 @@ export function ReportSheet({ draft, stages, projectName, userId, paused, onClos
       : {
           ...draft,
           stageId: stage?.id ?? draft.stageId,
-          stageName,
+          // stored as in the DB (Russian template name); translated only when shown
+          stageName: stage?.name ?? draft.stageName,
           storagePath: `${draft.projectId}/${stage?.id ?? draft.stageId}/${draft.draftId}.jpg`,
           seenPercent: base,
           newPercent: value,
