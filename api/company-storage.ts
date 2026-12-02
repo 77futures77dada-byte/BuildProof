@@ -1,4 +1,4 @@
-import { owner, type ApiRequest, type ApiResponse } from './_lib/backend.ts'
+import { owner, type ApiRequest, type ApiResponse } from './_lib/backend.js'
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'method_not_allowed' })

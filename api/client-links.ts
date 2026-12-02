@@ -1,4 +1,4 @@
-import { owner, publicError, tokenHash, UUID, linkToken, type ApiRequest, type ApiResponse } from './_lib/backend.ts'
+import { owner, publicError, tokenHash, UUID, linkToken, type ApiRequest, type ApiResponse } from './_lib/backend.js'
 
 export function createClientLinksHandler(getOwner: typeof owner = owner) {
 return async function handler(req: ApiRequest, res: ApiResponse) {

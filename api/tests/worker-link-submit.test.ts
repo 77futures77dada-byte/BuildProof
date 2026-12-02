@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createWorkerLinkSubmitHandler } from '../worker-link-submit.ts'
+import { createWorkerLinkSubmitHandler } from '../worker-link-submit.js'
 
 const token = 'w'.repeat(43)
 const requestId = '20000000-0000-4000-8000-000000000001'

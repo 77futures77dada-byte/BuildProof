@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createClientViewHandler } from '../client-view.ts'
+import { createClientViewHandler } from '../client-view.js'
 
 test('client view signs only same-project paths and returns only contractor name', async () => {
   const signedInputs: string[][] = []

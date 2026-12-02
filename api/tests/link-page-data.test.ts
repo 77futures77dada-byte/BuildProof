@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { contractorContact, visibilityByStage, withProjectName, withReportCounts } from '../_lib/link-page-data.ts'
+import { contractorContact, visibilityByStage, withProjectName, withReportCounts } from '../_lib/link-page-data.js'
 
 test('worker stages include the project title field without changing stage data', () => {
   assert.deepEqual(withProjectName({ project_id: 'p1', stages: [] },'Object name'), {
