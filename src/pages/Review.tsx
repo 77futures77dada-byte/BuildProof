@@ -281,7 +281,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
             label={t('review.title')}
             selected={filter}
             onSelect={(id) => setParams(id === 'all' ? {} : { project: id }, { replace: true })}
-            chips={[{ id: 'all', label: t('photos.allStages') }, ...projects.map(([id, name]) => ({ id, label: name }))]}
+            chips={[{ id: 'all', label: t('review.allProjects') }, ...projects.map(([id, name]) => ({ id, label: name }))]}
           />
         ) : null}
 

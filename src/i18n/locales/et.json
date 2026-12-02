@@ -565,6 +565,7 @@
   },
   "review": {
     "title": "Suured hüpped",
+    "allProjects": "Kõik objektid",
     "checkN": "Kontrolli {{count}}",
     "empty": "Kontrollida pole midagi. Suured hüpped ilmuvad siia, kui töölised need märgivad.",
     "wasClaimed": "oli {{from}}%, märgitud {{to}}%",

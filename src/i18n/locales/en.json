@@ -565,6 +565,7 @@
   },
   "review": {
     "title": "Big jumps",
+    "allProjects": "All sites",
     "checkN": "Check {{count}}",
     "empty": "Nothing to check. Big jumps appear here when workers report them.",
     "wasClaimed": "was {{from}}%, claimed {{to}}%",
