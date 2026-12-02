@@ -564,3 +564,18 @@ Migrations are not applied. Apply 009 company export/storage, 010 upload reserva
 Critics found MED on the initial stage-age backfill. Existing stages now use the parent project's creation time; a new pgTAP assertion covers an old stage with no accepted report. Two consecutive post-fix rounds (attacker, owner, foreman): HIGH=0, MED=0. Email is not sent; the private outbox records `waiting_mail` only.
 
 Migration order: 009 company export/storage, 010 upload reservations, 011 billing trial, 012 stale reminders. Do not apply before approval; roll back in reverse order.
+
+## 2026-12-02 — billing migration 011 fix
+
+| check | result | details |
+|---|---|---|
+| `npm run lint` | PASS | oxlint and token scan passed; tokens report total=0 |
+| `ALLOW_PLACEHOLDERS=1 npm run build` | PASS | production build completed; existing chunk-size advisory only |
+| `npm test` | PASS | 19 files, 137 tests |
+| `npm run test:api` | PASS | 3 API tests |
+| API regression tests | PASS | 5 export/upload tests |
+| SQL source check | PASS | `billing_guard_project_write` in 011 matches the supplied 013 function exactly; storage-limit `IF` is fully parenthesized |
+| `git diff --check` | PASS | no whitespace errors |
+| pgTAP | NOT RUN | Supabase CLI, psql, Docker unavailable; no database migrations run by this agent |
+
+No new migration was applied. The owner reports 010–013 were applied manually.

@@ -40,44 +40,49 @@ grant execute on function public.current_company_can_write() to authenticated,se
 
 create or replace function public.billing_guard_project_write()
 returns trigger language plpgsql security definer set search_path=public as $$
-declare v_project_id uuid; v_company_id uuid; v_subject uuid; v_needs_slot boolean:=false;
+declare v_project_id uuid; v_company_id uuid; v_status text; v_subject uuid;
 begin
-  -- Read-side use timestamps remain writable so worker/client links keep working in read-only mode.
-  if tg_op='UPDATE' and tg_table_name in ('worker_links','client_links')
-     and (to_jsonb(new)-'last_used_at')=(to_jsonb(old)-'last_used_at') then
-    return new;
-  end if;
-  if tg_table_name='projects' then
-    if tg_op='DELETE' then v_project_id:=old.id; v_company_id:=old.company_id;
-    else v_project_id:=new.id; v_company_id:=new.company_id; end if;
-  elsif tg_table_name='stage_history' then
-    if tg_op='DELETE' then v_subject:=old.project_stage_id; else v_subject:=new.project_stage_id; end if;
-    select project_id into v_project_id from public.project_stages where id=v_subject;
-  elsif tg_table_name='worker_report_upload_reservations' then
-    if tg_op='DELETE' then v_subject:=old.worker_link_id; else v_subject:=new.worker_link_id; end if;
-    select p.id,p.company_id into v_project_id,v_company_id from public.worker_links wl
-      join public.projects p on p.id=wl.project_id where wl.id=v_subject;
-  else
-    if tg_op='DELETE' then v_project_id:=old.project_id; else v_project_id:=new.project_id; end if;
-  end if;
-  if v_project_id is null then raise exception 'project_not_found'; end if;
-  if v_company_id is null then select p.company_id into v_company_id from public.projects p where p.id=v_project_id; end if;
-  if not public.company_can_write(v_company_id) then raise exception 'company_read_only'; end if;
-  if tg_table_name='projects' and new.status<>'completed' then
-    if tg_op='INSERT' then v_needs_slot:=true; else v_needs_slot:=old.status='completed'; end if;
-  end if;
-  if v_needs_slot then
-    if (select count(*) from public.projects p where p.company_id=new.company_id and p.status<>'completed')>=10 then
-      raise exception 'active_project_limit';
+  if tg_op='UPDATE' and tg_table_name in ('worker_links','client_links') then
+    if (to_jsonb(new)-'last_used_at'-'revoked_at')=(to_jsonb(old)-'last_used_at'-'revoked_at')
+       and (old.revoked_at is null or new.revoked_at is not null) then
+      return new;
     end if;
   end if;
-  if tg_table_name='projects' and tg_op='UPDATE' and new.company_id is distinct from old.company_id then
-    raise exception 'project_company_immutable';
+  if tg_table_name='projects' then
+    if tg_op='DELETE' then v_company_id:=old.company_id; else v_company_id:=new.company_id; end if;
+  else
+    if tg_table_name='stage_history' then
+      if tg_op='DELETE' then v_subject:=old.project_stage_id; else v_subject:=new.project_stage_id; end if;
+      select ps.project_id into v_project_id from public.project_stages ps where ps.id=v_subject;
+    elsif tg_table_name='worker_report_upload_reservations' then
+      if tg_op='DELETE' then v_subject:=old.worker_link_id; else v_subject:=new.worker_link_id; end if;
+      select wl.project_id into v_project_id from public.worker_links wl where wl.id=v_subject;
+    else
+      if tg_op='DELETE' then v_project_id:=old.project_id; else v_project_id:=new.project_id; end if;
+    end if;
+    if v_project_id is not null then
+      select p.company_id,p.status into v_company_id,v_status from public.projects p where p.id=v_project_id;
+    end if;
+    if v_company_id is null then
+      if tg_op='DELETE' then return old; end if; -- parent already gone (cascade delete)
+      raise exception 'project_not_found';
+    end if;
+  end if;
+  if not public.company_can_write(v_company_id) then raise exception 'company_read_only'; end if;
+  -- A paused object is read-only until the owner resumes it (pausing stops billing, so work must stop too).
+  if tg_table_name<>'projects' and v_status='paused' then raise exception 'project_paused'; end if;
+  if tg_table_name='projects' and tg_op<>'DELETE' then
+    if tg_op='UPDATE' and new.company_id is distinct from old.company_id then raise exception 'project_company_immutable'; end if;
+    if new.status<>'completed' and (tg_op='INSERT' or old.status='completed') then
+      perform pg_advisory_xact_lock(hashtextextended('company-projects:'||new.company_id::text,0));
+      if (select count(*) from public.projects p where p.company_id=new.company_id and p.status<>'completed')>=10 then
+        raise exception 'active_project_limit';
+      end if;
+    end if;
   end if;
   if tg_op='DELETE' then return old; end if;
   return new;
 end $$;
-
 create trigger billing_guard_projects before insert or update or delete on public.projects
   for each row execute function public.billing_guard_project_write();
 create trigger billing_guard_project_access before insert or update or delete on public.project_access
@@ -163,11 +168,13 @@ begin
   if tg_op='DELETE' then return old; end if;
   if coalesce(new.metadata->>'size','') !~ '^[0-9]+$' then raise exception 'storage_size_missing'; end if;
   v_size:=(new.metadata->>'size')::bigint;
-  if public.company_storage_used(v_company_id)-
-       case when tg_op='UPDATE' and old.bucket_id='project-photos' then
-         case when old.metadata->>'size' ~ '^[0-9]+$' then (old.metadata->>'size')::bigint else 0 end
-       else 0 end
-       +v_size > 50::bigint*1024*1024*1024 then raise exception 'storage_limit_exceeded'; end if;
+  if (
+       public.company_storage_used(v_company_id)
+       - (case when tg_op='UPDATE' and old.bucket_id='project-photos' then
+            (case when old.metadata->>'size' ~ '^[0-9]+$' then (old.metadata->>'size')::bigint else 0 end)
+          else 0 end)
+       + v_size > 50::bigint*1024*1024*1024
+     ) then raise exception 'storage_limit_exceeded'; end if;
   return new;
 end $$;
 create trigger project_photo_storage_limit before insert or update or delete on storage.objects
