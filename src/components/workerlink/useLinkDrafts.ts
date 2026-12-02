@@ -98,7 +98,8 @@ async function adoptDrafts(owner: string, projectId: string, workerName: string 
  * for a revoked link) must not mark the new link dead (critic r3).
  */
 function reOwned(d: Draft, owner: string): Draft {
-  return { ...d, userId: owner, lastError: null, state: d.state === 'stale' ? 'stale' : 'queued' }
+  // only the error is reset; the state (stale, editing, queued) is kept, «unknown» becomes «queued»
+  return { ...d, userId: owner, lastError: null, state: d.state === 'unknown' ? 'queued' : d.state }
 }
 
 /** Originals kept when the phone could not compress (photosRaw): compressed again right before sending. */
