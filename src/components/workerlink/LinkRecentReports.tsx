@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDateTimeSmart } from '../../lib/format'
+import { returnNote } from '../../lib/linkTransport'
 import type { WorkerLinkReport } from '../../lib/linkTransport'
 import { EmptyState, PhotoViewer, ReportCard } from '../ui'
 import type { StatusKind } from '../ui'
@@ -19,6 +20,14 @@ export function LinkRecentReports({ reports, stageName, error }: LinkRecentRepor
   const [open, setOpen] = useState<{ report: WorkerLinkReport; index: number } | null>(null)
 
   const statusLabel = (s: string) => (s in STATUS ? t(`workerLink.status.${s}`) : s)
+  const reasonFor = (r: WorkerLinkReport) => {
+    const note = returnNote(r)
+    const lines = [
+      note ? t('workerLink.returnedBecause', { note }) : null,
+      r.photos.length > 1 ? t('workerLink.photoTotal', { count: r.photos.length }) : null,
+    ].filter((x): x is string => !!x)
+    return lines.length ? lines.join(' · ') : undefined
+  }
   const photo = open ? open.report.photos[open.index] : null
 
   return (
@@ -42,7 +51,7 @@ export function LinkRecentReports({ reports, stageName, error }: LinkRecentRepor
                   to={r.claimed_percent}
                   sentAt={formatDateTimeSmart(r.uploaded_at ?? r.created_at)}
                   status={{ kind: STATUS[r.status] ?? 'accepted', label: statusLabel(r.status) }}
-                  reason={r.photos.length > 1 ? t('workerLink.photoTotal', { count: r.photos.length }) : undefined}
+                  reason={reasonFor(r)}
                   photoUrl={first?.url ?? null}
                   photoAlt={t('workerLink.photoAlt', { stage: name })}
                   onOpenPhoto={first ? () => setOpen({ report: r, index: r.photos.indexOf(first) }) : undefined}

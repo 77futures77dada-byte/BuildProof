@@ -4,6 +4,8 @@ import type { SendOutcome } from '../lib/drafts'
 import { forgetLinkToken, rememberLinkProject, storedLinks, switchLink, takeLinkSession } from '../lib/linkSession'
 import type { LinkSession } from '../lib/linkSession'
 import { stageLabel } from '../i18n/stageLabel'
+import { PAUSED_RETRY_MS } from '../lib/drafts'
+import { formatDate, formatDateTimeSmart } from '../lib/format'
 import { fetchWorkerReports, fetchWorkerStages, LinkApiError, linkLoadErrorKey } from '../lib/linkTransport'
 import type { WorkerLinkReport, WorkerLinkStages } from '../lib/linkTransport'
 import { applyRoleTheme } from '../lib/theme'
@@ -39,6 +41,25 @@ export default function WorkerLinkPage() {
   }
   // key: another link on this phone = a fresh page (its own token, object, drafts)
   return <WorkerLinkBody key={session.localId} token={session.token} owner={session.localId} onSwitch={setSession} />
+}
+
+/** Days before the end when the page warns (persona audit 8.2). */
+const EXPIRY_WARN_MS = 2 * 24 * 3600e3
+
+/** «Ссылка действует до …», and a warning in the last 2 days. DOM hook: `[data-link-expiry]`. */
+function LinkExpiry({ at }: { at: string }) {
+  const { t } = useTranslation()
+  const [now] = useState(() => Date.now())
+  const end = Date.parse(at)
+  if (!Number.isFinite(end)) return null
+  const soon = end - now <= EXPIRY_WARN_MS
+  return soon ? (
+    <p data-link-expiry="soon" role="status" className="m-0 flex items-start gap-2 rounded-card border border-warn-border bg-warn-bg p-4 text-field font-medium text-fg">
+      <StatusIcon kind="unknown" className="mt-0.5" />{t('workerLink.expirySoon', { date: formatDateTimeSmart(at) })}
+    </p>
+  ) : (
+    <p data-link-expiry="" className="m-0 text-body text-fg">{t('workerLink.expiresOn', { date: formatDate(at) })}</p>
+  )
 }
 
 function WorkerShell({ title, subtitle, children }: { title?: string; subtitle?: string; children: React.ReactNode }) {
@@ -84,7 +105,10 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   // The object is known from the stages, or (link dead / offline) from what this phone remembered.
   const [stored] = useState(() => storedLinks('worker').find((l) => l.localId === owner) ?? null)
   const projectId = load.state === 'ready' ? load.data.project_id : stored?.projectId ?? null
-  const q = useLinkDrafts(token, owner, projectId, load.state === 'ready' ? load.data.worker_name : null, load.state === 'ready')
+  // Object state from the server (migration 014): paused / completed → no upload, drafts wait on the phone.
+  const status = load.state === 'ready' ? load.data.project_status : null
+  const blocked = status === 'paused' || status === 'completed' ? status : null
+  const q = useLinkDrafts(token, owner, projectId, load.state === 'ready' ? load.data.worker_name : null, load.state === 'ready', blocked)
 
   const loadStages = useCallback(async () => {
     try {
@@ -118,6 +142,23 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
     void loadStages()
     void loadReports()
   }, [sentCount, loadStages, loadReports])
+
+  // While paused / completed, look again every 10 min and when the phone comes back to the page:
+  // a cheap GET, no photos (persona audit 5.5). Back in work → the waiting drafts go out.
+  useEffect(() => {
+    if (!blocked) return
+    const again = () => { if (document.visibilityState === 'visible') void loadStages() }
+    const id = setInterval(again, PAUSED_RETRY_MS)
+    window.addEventListener('focus', again)
+    window.addEventListener('online', again)
+    document.addEventListener('visibilitychange', again)
+    return () => {
+      clearInterval(id)
+      window.removeEventListener('focus', again)
+      window.removeEventListener('online', again)
+      document.removeEventListener('visibilitychange', again)
+    }
+  }, [blocked, loadStages])
 
   useEffect(() => {
     if (!notice || notice.result === 'failed') return
@@ -183,6 +224,12 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
           </ul>
         </section>
       ) : null}
+      {blocked ? (
+        <p data-link-project-state={blocked} role="status" className="m-0 flex items-start gap-2 rounded-card border border-warn-border bg-warn-bg p-4 text-field font-medium text-fg">
+          <StatusIcon kind="paused" className="mt-0.5" />{t(blocked === 'paused' ? 'workerLink.pausedBanner' : 'workerLink.completedBanner')}
+        </p>
+      ) : null}
+      {data?.expires_at && !invalid ? <LinkExpiry at={data.expires_at} /> : null}
       {q.otherObject.length ? (
         // Old reports of this phone made for another object: they wait for that object's link, never go with this one.
         <p data-link-other-drafts role="status" className="m-0 flex items-start gap-2 rounded-card border border-line bg-surface p-4 text-field font-medium text-fg">
@@ -191,7 +238,7 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
       ) : null}
 
       {data && !invalid ? (
-        <Button variant="primary" touch block onClick={() => setSheet({ stageId: null })} disabled={!data.stages.length}>
+        <Button variant="primary" touch block onClick={() => setSheet({ stageId: null })} disabled={!data.stages.length || blocked === 'completed'}>
           {t('workerLink.newReport')}
         </Button>
       ) : null}
@@ -216,7 +263,7 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
                 name={stageLabel(s.name)}
                 percent={s.progress_percent}
                 variant="stages"
-                onPress={invalid ? undefined : () => setSheet({ stageId: s.id })}
+                onPress={invalid || blocked === 'completed' ? undefined : () => setSheet({ stageId: s.id })}
               />
             ))}
           </ul>

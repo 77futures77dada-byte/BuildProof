@@ -13,6 +13,9 @@ export function draftErrorKey(e: DraftError): string {
     case 'comment_required': return 'send.reasonComment'
     case 'project_paused': return 'send.reasonPaused'
     case 'read_only': return 'send.reasonReadOnly'
+    case 'project_completed': return 'send.reasonCompleted'
+    case 'photo_missing': return 'send.reasonPhotoMissing'
+    case 'photo_invalid': return 'send.reasonPhotoInvalid'
     default: return 'errors.generic'
   }
 }

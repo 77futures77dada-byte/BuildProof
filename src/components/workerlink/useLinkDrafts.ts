@@ -110,7 +110,14 @@ const compressRaw = (photos: Blob[]) => compressPhotos(photos)
  * the link's object (null until the stages load): only drafts of that object are
  * sent with this token; drafts of another object wait for their own link.
  */
-export function useLinkDrafts(token: string, owner: string, projectId: string | null, workerName: string | null = null, objectKnown = projectId !== null) {
+export function useLinkDrafts(
+  token: string, owner: string, projectId: string | null, workerName: string | null = null, objectKnown = projectId !== null,
+  /**
+   * The server said the object is paused / completed (worker-link-stages, migration 014):
+   * nothing is sent, no photo is uploaded; drafts wait on the phone (persona audit 5.5).
+   */
+  blocked: 'paused' | 'completed' | null = null,
+) {
   const s = useSyncExternalStore(subscribe, () => snap, () => snap)
   const transport = useMemo(() => workerLinkTransport(token, undefined, compressRaw), [token])
   useEffect(() => { if (!snap.loaded) void reload() }, [])
@@ -126,7 +133,7 @@ export function useLinkDrafts(token: string, owner: string, projectId: string | 
   const otherObject = useMemo(() => (projectId === null ? [] : own.filter((d) => d.projectId !== projectId)), [own, projectId])
   // Clock for the paused hold; moved on when a hold runs out (no Date.now() during render).
   const [now, setNow] = useState(() => Date.now())
-  const pending = sendable(mine, owner, { projectId, now }).length
+  const pending = blocked ? 0 : sendable(mine, owner, { projectId, now }).length
   // Earliest end of a paused hold (absolute time), to re-check exactly then.
   const holdEnds = mine.filter((d) => pausedHold(d, now)).map((d) => (d.lastAttemptAt ?? now) + PAUSED_RETRY_MS)
   const holdEnd = holdEnds.length ? Math.min(...holdEnds) : null
@@ -144,10 +151,24 @@ export function useLinkDrafts(token: string, owner: string, projectId: string | 
   }, [s.drafts, owner, projectId, objectKnown])
   const takeOver = useCallback(async (d: Draft) => { await saveLinkDraft(reOwned(d, owner)) }, [owner])
 
-  const sendNow = useCallback((d: Draft) => sendOne({ draftId: d.draftId, d, t: transport }), [transport])
+  const sendNow = useCallback(async (d: Draft): Promise<SendOutcome> => {
+    if (blocked) {
+      // known pause / completion: keep the draft, do not upload its photos now
+      const error = blocked === 'paused' ? 'project_paused' as const : 'project_completed' as const
+      await saveLinkDraft({ ...d, lastError: error })
+      return { draftId: d.draftId, result: 'failed', error }
+    }
+    return sendOne({ draftId: d.draftId, d, t: transport })
+  }, [transport, blocked])
   const kick = useCallback(() => {
+    if (blocked) return
     if (projectId && sendable(snap.drafts, owner, { projectId }).length) void flush(transport, owner, projectId)
-  }, [transport, owner, projectId])
+  }, [transport, owner, projectId, blocked])
+
+  // The object is back in work: send what waited, right away.
+  useEffect(() => {
+    if (!blocked && projectId && objectKnown) kick()
+  }, [blocked, projectId, objectKnown, kick])
 
   // Retry while the page is open: on `online`, focus, and 15 s / 30 s / 1 min / 2 min; stop after 30 min.
   const [stopped, setStopped] = useState(false)
@@ -189,8 +210,8 @@ export function useLinkDrafts(token: string, owner: string, projectId: string | 
   const retryNow = useCallback(() => {
     setStopped(false)
     setCycle((c) => c + 1)
-    if (projectId) void flush(transport, owner, projectId, true)
-  }, [transport, owner, projectId])
+    if (projectId && !blocked) void flush(transport, owner, projectId, true)
+  }, [transport, owner, projectId, blocked])
 
-  return { drafts: mine, otherObject, foreign, takeOver, canSend: projectId !== null, inFlight: s.inFlight, outcomes: s.outcomes, loaded: s.loaded, sendNow, retryNow, stopped: stopped && pending > 0 }
+  return { drafts: mine, otherObject, foreign, takeOver, canSend: projectId !== null && !blocked, inFlight: s.inFlight, outcomes: s.outcomes, loaded: s.loaded, sendNow, retryNow, stopped: stopped && pending > 0 }
 }

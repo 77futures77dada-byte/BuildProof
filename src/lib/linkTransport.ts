@@ -8,7 +8,17 @@ import type { Draft, DraftError, DraftTransport } from './drafts'
  */
 
 export interface WorkerLinkStage { id: string; name: string; progress_percent: number }
-export interface WorkerLinkStages { project_id: string; worker_name: string; stages: WorkerLinkStage[]; project_name?: string | null }
+export type LinkProjectStatus = 'active' | 'paused' | 'completed'
+export interface WorkerLinkStages {
+  project_id: string
+  worker_name: string
+  stages: WorkerLinkStage[]
+  project_name?: string | null
+  /** Migration 014: object state, so the page can say «на паузе» / «завершён» before any photo is sent. */
+  project_status?: LinkProjectStatus | string | null
+  /** Migration 014: when this link stops working (ISO). */
+  expires_at?: string | null
+}
 export interface LinkPhoto { path: string; url: string | null }
 export type WorkerReportStatus = 'accepted' | 'pending' | 'confirmed' | 'rejected' | 'returned' | string
 export interface WorkerLinkReport {
@@ -16,6 +26,8 @@ export interface WorkerLinkReport {
   stage_id: string
   claimed_percent: number
   status: WorkerReportStatus
+  /** Why the report was returned (owner's words), or a service marker; migration 014. */
+  review_note?: string | null
   created_at: string
   taken_at: string | null
   device_time: string | null
@@ -27,6 +39,16 @@ export interface WorkerLinkSubmitResult {
   status?: string
   duplicate_of?: string | null
   duplicate_request?: boolean
+}
+
+/** Service markers in `review_note` (migration 014) that are not words for the worker. */
+const SERVICE_NOTES = new Set(['confirmed_without_stage_rollback'])
+
+/** The owner's reason for a returned report, or null (persona audit 3.2). */
+export function returnNote(r: Pick<WorkerLinkReport, 'status' | 'review_note'>): string | null {
+  const note = r.review_note?.trim()
+  if (!note || SERVICE_NOTES.has(note) || r.status !== 'rejected') return null
+  return note
 }
 
 /** Same shape as the owner preview (POST /api/client-view). */
@@ -42,6 +64,21 @@ export interface ClientViewData {
   project_name: string
   disclaimer: string
   stages: ClientViewStage[]
+  /** api/client-view: the firm owner's name (migration 014 era: name only, no e-mail/phone). */
+  contractor_contact?: { name: string | null } | null
+}
+
+/**
+ * Client summary from what the API returned (persona audit 4.6): the average
+ * confirmed % of the stages the contractor opened (not the whole object — the
+ * API sends only open stages) and the date of the last confirmation.
+ */
+export function clientSummary(stages: ClientViewStage[]): { percent: number; lastConfirmedAt: string | null } | null {
+  if (!stages.length) return null
+  const percent = Math.round(stages.reduce((sum, s) => sum + (Number(s.confirmed_percent) || 0), 0) / stages.length)
+  const dates = stages.map((s) => s.updated_at).filter((d): d is string => !!d && Number.isFinite(Date.parse(d)))
+  const lastConfirmedAt = dates.length ? dates.reduce((a, b) => (Date.parse(a) >= Date.parse(b) ? a : b)) : null
+  return { percent, lastConfirmedAt }
 }
 
 export type DecreaseReason = 'rework' | 'count_error' | 'demolition'
@@ -162,6 +199,8 @@ const DRAFT_CODES: Record<string, DraftError> = {
   project_paused: 'project_paused',
   company_read_only: 'read_only',
   worker_link_upload_in_progress: 'in_progress',
+  project_completed: 'project_completed',
+  photo_object_not_found: 'photo_missing',
 }
 
 /** Any thrown value → DraftError (network / timeout / contract code). */
@@ -188,6 +227,8 @@ export function linkDraftErrorKey(e: DraftError | null): string | null {
     case 'project_paused': return 'linkPage.error.projectPaused'
     case 'read_only': return 'linkPage.error.readOnly'
     case 'in_progress': return 'linkPage.error.inProgress'
+    case 'project_completed': return 'linkPage.error.projectCompleted'
+    case 'photo_missing': return 'linkPage.error.photoMissing'
     case 'comment_required': return 'linkPage.error.reasonRequired'
     case 'invalid_percent': return 'linkPage.error.percent'
     default: return 'linkPage.error.generic'
