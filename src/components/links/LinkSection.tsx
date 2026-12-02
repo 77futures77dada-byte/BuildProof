@@ -77,12 +77,12 @@ export function LinkSection({ kind, projectId }: { kind: LinkKind; projectId: st
       ) : links.length === 0 ? (
         <p className="m-0 rounded-card border border-dashed border-line p-5 text-body text-fg">{t(`${k}.empty`)}</p>
       ) : (
-        <ul className="m-0 flex flex-col gap-2 p-0">
+        <ul className="m-0 flex flex-col gap-3 p-0">
           {links.map((link) => {
             const state = linkState(link, now)
             return (
-              <li key={link.id} data-link-state={state} className="flex list-none flex-col gap-2 rounded-card border border-line p-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex min-w-0 flex-col gap-1">
+              <li key={link.id} data-link-state={state} className="flex list-none flex-col gap-3 rounded-card border border-line p-4 lg:flex-row lg:items-center lg:justify-between lg:gap-4">
+                <div className="flex min-w-0 flex-col gap-2">
                   <p className="m-0 text-field font-medium text-fg [overflow-wrap:anywhere]">{link.display_name}</p>
                   <StatusChip kind={STATE_KIND[state]} className="self-start">{t(`links.state.${state}`)}</StatusChip>
                   <p className="m-0 text-body text-fg num-col">
@@ -263,7 +263,7 @@ function CreatedLinkSheet({ kind, created, onClose }: { kind: LinkKind; created:
       <div className="flex flex-col gap-3">
         <p className="m-0 text-body font-medium text-fg">{t('links.onceWarning')}</p>
         <p className="m-0 text-body text-fg">{t(`links.${kind}.createdFor`, { name: created?.display_name ?? '', date: formatDate(created?.expires_at) })}</p>
-        <label className="flex flex-col gap-1.5">
+        <label className="flex flex-col gap-2">
           <span className="text-field text-fg">{t('links.linkLabel')}</span>
           <input
             readOnly

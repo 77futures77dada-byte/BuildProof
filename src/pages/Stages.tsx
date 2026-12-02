@@ -100,7 +100,7 @@ function StageHistory({ stageId, refreshToken }: { stageId: string; refreshToken
         ) : entries.length === 0 ? (
           <p className="m-0 text-body text-fg">{t('stages.historyEmpty')}</p>
         ) : (
-          <ul className="m-0 flex flex-col gap-2 p-0">
+          <ul className="m-0 flex flex-col gap-3 p-0">
             {entries.map((e) => (
               <li key={e.id} className="flex list-none flex-col rounded-control bg-surface px-3 py-2">
                 <span className="text-body font-medium text-fg num-col"><MonoNums text={t('stages.historyEntry', { from: e.oldPercent, to: e.newPercent })} /></span>

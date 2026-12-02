@@ -38,7 +38,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="m-0 text-h2 font-medium text-fg">{title}</h2>
-      <ul className="m-0 flex list-none flex-col gap-3 p-0">{children}</ul>
+      <ul className="m-0 flex list-none flex-col gap-4 p-0">{children}</ul>
     </section>
   )
 }
@@ -141,7 +141,7 @@ export function Dashboard() {
         ) : empty ? (
           emptyBlock()
         ) : isWorker ? (
-          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+          <ul className="m-0 flex list-none flex-col gap-4 p-0">
             {projects.map((project) => (
               <li key={project.id}><WorkerProjectCard project={project} /></li>
             ))}
