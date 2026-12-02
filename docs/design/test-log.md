@@ -549,3 +549,17 @@ No schema migration was needed; the additions use current project, link, report,
 Security review `docs/design/08-security-review.md`: found and fixed cross-firm photo-path signing (011 path trigger, Storage SELECT policy, export path filter) and missing photo-insert role allowlists (restored `gc`/`foreman`/`worker`). Tests cover foreign path mismatch and client role photo-row/Storage denial. Two consecutive post-fix critic rounds (attacker, firm owner, foreman): HIGH=0, MED=0. One LOW operational edge remains: an upload reservation can occupy the same request ID until its 10-minute lease expires if trial expiry prevents cancellation between reservation and retry.
 
 Migrations are not applied. Apply 009 company export/storage, 010 upload reservations, then 011 trial/billing; roll back in reverse order.
+## 2026-12-02 — billing migration 011 fix
+
+| check | result | details |
+|---|---|---|
+| `npm run lint` | PASS | oxlint and token scan passed; tokens report total=0 |
+| `ALLOW_PLACEHOLDERS=1 npm run build` | PASS | production build completed; existing chunk-size advisory only |
+| `npm test` | PASS | 19 files, 137 tests |
+| `npm run test:api` | PASS | 3 API tests |
+| API regression tests | PASS | 5 export/upload tests |
+| SQL source check | PASS | `billing_guard_project_write` in 011 matches the supplied 013 function exactly; storage-limit `IF` is fully parenthesized |
+| `git diff --check` | PASS | no whitespace errors |
+| pgTAP | NOT RUN | Supabase CLI, psql, Docker unavailable; no database migrations run by this agent |
+
+No new migration was applied. The owner reports 010–013 were applied manually.
