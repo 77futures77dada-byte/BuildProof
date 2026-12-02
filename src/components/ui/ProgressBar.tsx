@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { cx } from './cx'
 
 interface ProgressBarProps {
@@ -9,8 +10,14 @@ interface ProgressBarProps {
   /** Accessible name, e.g. the stage name. */
   label?: string
   className?: string
-  /** Writes «25» under the review-threshold mark (default: thick bars). The mark's shape is always drawn. */
+  /** Writes «порог проверки +25» under the review-threshold mark (default: thick bars). */
   thresholdLabel?: boolean
+  /**
+   * Draw the review-threshold mark at all (default true). Off for the client:
+   * the threshold is a jump size for the people who check reports, not a level
+   * of the stage (persona audit 4.4).
+   */
+  threshold?: boolean
 }
 
 const clamp = (v: number) => Math.max(0, Math.min(100, Math.round(v)))
@@ -23,13 +30,15 @@ const REVIEW_THRESHOLD = 25
  * Readiness bar as a drawing ruler («Чертёж»): a 1 px frame, solid `--fg` fill,
  * hatched «ждёт проверки» segment, ticks under the scale (10 % short and thin, 25/50/75 long
  * and 2 px). The review threshold (25 %) crosses the scale and ends in a triangle under it —
- * a shape, not only a colour — with «25» written under it on thick bars.
+ * a shape, not only a colour — with «порог проверки +25» written under it on thick bars.
+ * `threshold={false}` (client page) draws a plain ruler.
  */
-export function ProgressBar({ value, withPending, thickness = 'thin', label, className, thresholdLabel }: ProgressBarProps) {
+export function ProgressBar({ value, withPending, thickness = 'thin', label, className, thresholdLabel, threshold: showThreshold = true }: ProgressBarProps) {
+  const { t: tr } = useTranslation()
   const pct = clamp(value)
   const pending = withPending === undefined ? undefined : clamp(withPending)
   const thick = thickness === 'thick'
-  const writeThreshold = thresholdLabel ?? thick
+  const writeThreshold = showThreshold && (thresholdLabel ?? thick)
   return (
     <div
       role="progressbar"
@@ -54,7 +63,7 @@ export function ProgressBar({ value, withPending, thickness = 'thin', label, cla
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 top-0">
           {TICKS.map((t) => {
             const long = t % 25 === 0
-            const threshold = t === REVIEW_THRESHOLD
+            const threshold = showThreshold && t === REVIEW_THRESHOLD
             if (threshold) {
               return (
                 <span key={t} data-tick={t} className="absolute inset-y-0 -translate-x-1/2" style={{ left: `${t}%` }}>
@@ -77,8 +86,9 @@ export function ProgressBar({ value, withPending, thickness = 'thin', label, cla
       </div>
       {writeThreshold ? (
         <span aria-hidden="true" className="relative block h-6 lg:h-5">
-          <span className="num absolute top-0 -translate-x-1/2 font-mono text-body leading-none text-pending lg:text-meta" style={{ left: `${REVIEW_THRESHOLD}%` }}>
-            {REVIEW_THRESHOLD}%
+          {/* starts at the mark and runs right, so a long word never leaves the bar */}
+          <span className="absolute top-0 -translate-x-1 whitespace-nowrap text-body leading-none text-pending lg:text-meta" style={{ left: `${REVIEW_THRESHOLD}%` }}>
+            {tr('progress.thresholdLabel', { jump: REVIEW_THRESHOLD })}
           </span>
         </span>
       ) : null}
