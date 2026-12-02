@@ -72,7 +72,7 @@
     "roof": "Katus",
     "windows": "Aknad",
     "electrical": "Elektritööd",
-    "plumbing": "Sanitaartehnika",
+    "plumbing": "Sanitaar­tehnika",
     "finishing": "Viimistlus",
     "untitled": "Nimetu"
   },
@@ -212,7 +212,7 @@
       "no": "Nr",
       "title": "Probleem",
       "due": "Tähtaeg",
-      "urgency": "Kiireloomulisus"
+      "urgency": "Kiireus"
     },
     "loading": "Objekti laadimine…",
     "loadFailed": "Objekti laadimine ebaõnnestus.",
