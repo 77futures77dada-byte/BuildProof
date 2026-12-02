@@ -222,7 +222,7 @@ export function ReportSheet({ draft, stages, projectName, userId, paused, onClos
               {photoUrl ? <img src={photoUrl} alt={t('report.photoAlt', { stage: stageName })} className="size-full object-cover" /> : null}
             </button>
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="m-0 truncate text-body font-medium text-fg">{projectName} · {stageName}</p>
+              <p className="m-0 min-w-0 text-body font-medium text-fg [overflow-wrap:anywhere]">{projectName} · {stageName}</p>
               <p className="m-0 text-h3 font-medium text-fg" aria-live="polite">
                 {stale ? t('report.yourPercent', { percent: value }) : t('report.wasWill', { from: base, to: value })}
               </p>
@@ -251,7 +251,7 @@ export function ReportSheet({ draft, stages, projectName, userId, paused, onClos
 
           {!stale ? (
             <div className="flex items-center justify-between gap-3">
-              <p className="m-0 line-clamp-2 min-w-0 text-field font-medium text-fg [overflow-wrap:anywhere]">{t('report.stage', { stage: stageName })}</p>
+              <p className="m-0 min-w-0 text-field font-medium text-fg [overflow-wrap:anywhere]">{t('report.stage', { stage: stageName })}</p>
               {/* after an attempt the photo may already sit at this stage's path (and the report may have arrived): stage is fixed */}
               {draft.attempts === 0 ? (
                 <Button variant="secondary" disabled={sending} onClick={() => setView('picker')} className="shrink-0">{t('report.changeStage')}</Button>
