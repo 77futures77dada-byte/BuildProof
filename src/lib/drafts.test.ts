@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   needsWorker, sendable, shotTarget, singleFlight,
   decideBeforeSend, effectiveSeenPercent, expireEditing, flushQueue, memoryStore, nextRetryDelay,
-  overLimit, resolveStale, DRAFT_LIMIT, EDITING_TTL_MS,
+  overLimit, pausedHold, resolveStale, DRAFT_LIMIT, EDITING_TTL_MS, PAUSED_RETRY_MS,
 } from './drafts'
 import type { Draft, DraftError, DraftTransport } from './drafts'
 
@@ -227,5 +227,42 @@ describe('second transport: one-shot submitDraft (worker link)', () => {
 
   it('a rejected photo waits for the worker', () => {
     expect(needsWorker(draft({ lastError: 'photo_invalid' }))).toBe(true)
+  })
+})
+
+describe('persona audit 5.5 / 5.6: read-only firm, paused object, one object per link', () => {
+  it('read-only is not retried and stops the flush (every draft would be refused)', async () => {
+    const a = draft({ draftId: 'ra' })
+    const b = draft({ draftId: 'rb', stageId: 's2' })
+    const store = memoryStore([a, b])
+    const { t, submitted } = transport({ s1: 40, s2: 40 }, { ra: 'read_only' })
+    const out = await flushQueue(store, t, 'u1')
+    expect(out).toEqual([{ draftId: 'ra', result: 'failed', error: 'read_only' }])
+    expect(submitted).toEqual([])
+    expect(needsWorker(store.rows.get('ra')!)).toBe(true)
+  })
+  it('one «paused» answer: the other drafts of that object are not uploaded in the same pass', async () => {
+    const a = draft({ draftId: 'pa' })
+    const b = draft({ draftId: 'pb', stageId: 's2' })
+    const c = draft({ draftId: 'pc', projectId: 'p2', stageId: 's3', storagePath: 'p2/s3/pc.jpg' })
+    const store = memoryStore([a, b, c])
+    const { t, submitted } = transport({ s1: 40, s2: 40, s3: 40 }, { pa: 'project_paused' })
+    const out = await flushQueue(store, t, 'u1')
+    expect(out.map((o) => o.draftId)).toEqual(['pa', 'pc'])
+    expect(submitted.map((x) => x.stageId)).toEqual(['s3'])
+  })
+  it('a paused draft waits PAUSED_RETRY_MS, unless the worker presses «Отправить снова»', () => {
+    const d = draft({ lastError: 'project_paused', lastAttemptAt: 1000 })
+    expect(pausedHold(d, 1000 + PAUSED_RETRY_MS - 1)).toBe(true)
+    expect(sendable([d], 'u1', { now: 1000 + 60_000 })).toEqual([])
+    expect(sendable([d], 'u1', { now: 1000 + 60_000, force: true })).toHaveLength(1)
+    expect(sendable([d], 'u1', { now: 1000 + PAUSED_RETRY_MS })).toHaveLength(1)
+  })
+  it('with a link object, only the drafts of that object are sendable; unknown object → none', () => {
+    const a = draft({ projectId: 'p1' })
+    const b = draft({ projectId: 'p2' })
+    expect(sendable([a, b], 'u1', { projectId: 'p2' })).toEqual([b])
+    expect(sendable([a, b], 'u1', { projectId: null })).toEqual([])
+    expect(sendable([a, b], 'u1')).toHaveLength(2)
   })
 })
