@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ClientProjectView } from '../components/client/ClientProjectView'
 import { ContactLines } from '../components/ContactLines'
@@ -27,11 +27,15 @@ export default function ClientViewPage() {
   useLinkPageMeta()
 
   const token = session?.token ?? null
+  const current = useRef(token)
+  useEffect(() => { current.current = token }, [token])
   const run = useCallback(async () => {
     if (!token) return
     try {
-      setLoad({ state: 'ready', data: await fetchClientView(token) })
+      const data = await fetchClientView(token)
+      if (current.current === token) setLoad({ state: 'ready', data })
     } catch (err) {
+      if (current.current !== token) return
       const code = err instanceof LinkApiError ? err.code : 'network'
       // A revoked / expired link: never keep the dead token on this device.
       if (code === 'invalid_client_link' && session) forgetLinkToken('client', session.localId)

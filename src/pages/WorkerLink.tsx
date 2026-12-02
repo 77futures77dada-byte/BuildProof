@@ -12,7 +12,7 @@ import { LinkDraftList } from '../components/workerlink/LinkDraftList'
 import { LinkPageShell, LinkProblem } from '../components/workerlink/LinkPageShell'
 import { LinkRecentReports } from '../components/workerlink/LinkRecentReports'
 import { LinkReportSheet } from '../components/workerlink/LinkReportSheet'
-import { useLinkDrafts } from '../components/workerlink/useLinkDrafts'
+import { removeLinkDraft, useLinkDrafts } from '../components/workerlink/useLinkDrafts'
 import { useLinkPageMeta } from '../components/workerlink/useLinkPageMeta'
 
 type Load = { state: 'loading' } | { state: 'ready'; data: WorkerLinkStages } | { state: 'error'; code: string }
@@ -153,7 +153,25 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
         </p>
       ) : null}
 
-      <LinkDraftList drafts={q.drafts} inFlight={q.inFlight} stopped={q.stopped} onRetry={q.retryNow} sendNow={q.sendNow} />
+      <LinkDraftList drafts={q.drafts} inFlight={q.inFlight} stopped={q.stopped} onRetry={q.retryNow} sendNow={q.sendNow} canSend={q.canSend} />
+      {q.foreign.length ? (
+        <section data-link-foreign aria-labelledby="link-foreign-title" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 text-fg">
+          <h2 id="link-foreign-title" className="m-0 text-h3 font-medium">{t('workerLink.foreignTitle', { count: q.foreign.length })}</h2>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {q.foreign.map(({ draft: d, workerName }) => (
+              <li key={d.draftId} className="flex flex-col gap-2 border-t border-line pt-3 first:border-t-0 first:pt-0">
+                <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">
+                  {stageLabel(d.stageName)} · {d.newPercent}%{workerName ? ` · ${t('workerLink.foreignBy', { name: workerName })}` : ''}
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <Button variant="secondary" touch onClick={() => void q.takeOver(d)}>{t('workerLink.takeOver')}</Button>
+                  <Button variant="danger" touch onClick={() => { if (window.confirm(t('send.deleteConfirm'))) void removeLinkDraft(d.draftId) }}>{t('common.delete')}</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {q.otherObject.length ? (
         // Old reports of this phone made for another object: they wait for that object's link, never go with this one.
         <p data-link-other-drafts role="status" className="m-0 flex items-start gap-2 rounded-card border border-line bg-surface p-4 text-field font-medium text-fg">

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isUnsent, manualRetryable, resolveStale } from '../../lib/drafts'
+import { isUnsent, manualRetryable, needsWorker, resolveStale } from '../../lib/drafts'
 import type { Draft, SendOutcome } from '../../lib/drafts'
 import { linkDraftErrorKey } from '../../lib/linkTransport'
 import { stageLabel } from '../../i18n/stageLabel'
@@ -21,6 +21,8 @@ interface LinkDraftListProps {
   inFlight: string[]
   stopped: boolean
   onRetry: () => void
+  /** False while the link's object is unknown (offline, old storage): nothing can be sent yet. */
+  canSend?: boolean
   sendNow: (d: Draft) => Promise<SendOutcome>
 }
 
@@ -29,12 +31,14 @@ interface LinkDraftListProps {
  * отправлено» / stale («Не принято: этап уже N%»), each with its own error.
  * DOM hook: `[data-link-drafts]`.
  */
-export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow }: LinkDraftListProps) {
+export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow, canSend = true }: LinkDraftListProps) {
   const { t } = useTranslation()
   const [confirm, setConfirm] = useState<string | null>(null)
   const unsent = drafts.filter(isUnsent)
   if (!unsent.length) return null
-  const anyRetryable = unsent.some((d) => manualRetryable(d) && !inFlight.includes(d.draftId))
+  const anyRetryable = canSend && unsent.some((d) => manualRetryable(d) && !inFlight.includes(d.draftId))
+  // read-only drafts are only sent by hand: the hint must not promise automatic retries for them
+  const anyAuto = canSend && unsent.some((d) => !needsWorker(d))
 
   return (
     <section data-link-drafts aria-labelledby="link-drafts-title" className="flex flex-col gap-3 rounded-card border border-warn-border bg-warn-bg p-4 text-fg">
@@ -42,7 +46,7 @@ export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow }: L
         <StatusIcon kind="queued" />{t('workerLink.queueTitle', { count: unsent.length })}
       </h2>
       {/* «пробуем отправить снова» only when something is retried (not for read-only / retake / stale) */}
-      {anyRetryable || stopped ? <p className="m-0 text-body">{stopped ? t('workerLink.stopped') : t('workerLink.queuedHint')}</p> : null}
+      {anyAuto || stopped ? <p className="m-0 text-body">{stopped ? t('workerLink.stopped') : t('workerLink.queuedHint')}</p> : null}
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {unsent.map((d) => {
           const sending = inFlight.includes(d.draftId)

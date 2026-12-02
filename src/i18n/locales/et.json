@@ -795,7 +795,11 @@
     "otherObjects": "Teised objektid selles telefonis",
     "objectUnnamed": "Nimeta objekt",
     "otherObjectDrafts_one": "Telefonis on {{count}} aruanne teise objekti kohta. See läheb teele, kui avad selle objekti lingi.",
-    "otherObjectDrafts_other": "Telefonis on {{count}} aruannet teise objekti kohta. Need lähevad teele, kui avad selle objekti lingi."
+    "otherObjectDrafts_other": "Telefonis on {{count}} aruannet teise objekti kohta. Need lähevad teele, kui avad selle objekti lingi.",
+    "foreignTitle_one": "Telefonis on {{count}} selle objekti aruanne teise lingi kaudu",
+    "foreignTitle_other": "Telefonis on {{count}} selle objekti aruannet teise lingi kaudu",
+    "foreignBy": "link „{{name}}“",
+    "takeOver": "Saada minu nimel"
   },
   "linkPage": {
     "noLink": {

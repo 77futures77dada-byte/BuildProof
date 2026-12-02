@@ -795,7 +795,11 @@
     "otherObjects": "Other sites on this phone",
     "objectUnnamed": "Unnamed site",
     "otherObjectDrafts_one": "{{count}} report for another site is on this phone. It goes out when you open that site’s link.",
-    "otherObjectDrafts_other": "{{count}} reports for another site are on this phone. They go out when you open that site’s link."
+    "otherObjectDrafts_other": "{{count}} reports for another site are on this phone. They go out when you open that site’s link.",
+    "foreignTitle_one": "{{count}} report for this site from another link is on this phone",
+    "foreignTitle_other": "{{count}} reports for this site from another link are on this phone",
+    "foreignBy": "link “{{name}}”",
+    "takeOver": "Send under my name"
   },
   "linkPage": {
     "noLink": {

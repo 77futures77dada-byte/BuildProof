@@ -118,9 +118,22 @@ export function useLinkDrafts(token: string, owner: string, projectId: string | 
   // Clock for the paused hold; moved on when a hold runs out (no Date.now() during render).
   const [now, setNow] = useState(() => Date.now())
   const pending = sendable(mine, owner, { projectId, now }).length
-  // Earliest end of a paused hold (ms from now), to re-check exactly then.
-  const holdLeft = mine.filter((d) => pausedHold(d, now)).map((d) => (d.lastAttemptAt ?? now) + PAUSED_RETRY_MS - now)
-  const nextHold = holdLeft.length ? Math.max(1000, Math.min(...holdLeft)) : null
+  // Earliest end of a paused hold (absolute time), to re-check exactly then.
+  const holdEnds = mine.filter((d) => pausedHold(d, now)).map((d) => (d.lastAttemptAt ?? now) + PAUSED_RETRY_MS)
+  const holdEnd = holdEnds.length ? Math.min(...holdEnds) : null
+  /**
+   * Reports of this object left by a dead link of another person (shared phone,
+   * or the owner re-issued the link under another name). Never adopted silently;
+   * shown here so the worker can take them over or delete them (critic r2).
+   */
+  const foreign = useMemo(() => {
+    if (!projectId || !objectKnown) return []
+    const links = storedLinks('worker')
+    return s.drafts.filter((d) => d.userId.startsWith('link:') && d.userId !== owner && d.projectId === projectId
+      && d.state !== 'sent' && !links.some((l) => l.localId === d.userId && l.token))
+      .map((d) => ({ draft: d, workerName: links.find((l) => l.localId === d.userId)?.workerName ?? null }))
+  }, [s.drafts, owner, projectId, objectKnown])
+  const takeOver = useCallback(async (d: Draft) => { await saveLinkDraft({ ...d, userId: owner }) }, [owner])
 
   const sendNow = useCallback((d: Draft) => sendOne({ draftId: d.draftId, d, t: transport }), [transport])
   const kick = useCallback(() => {
@@ -157,10 +170,11 @@ export function useLinkDrafts(token: string, owner: string, projectId: string | 
 
   // A paused object's drafts wait PAUSED_RETRY_MS between tries; then they count as pending again.
   useEffect(() => {
-    if (nextHold === null) return
-    const id = setTimeout(() => setNow(Date.now()), nextHold)
+    if (holdEnd === null) return
+    // delay from the real clock: `now` may be old if the page has been open a long time
+    const id = setTimeout(() => setNow(Date.now()), Math.max(1000, holdEnd - Date.now()))
     return () => clearTimeout(id)
-  }, [nextHold])
+  }, [holdEnd])
 
   /** «Отправить снова»: try now, paused drafts included. */
   const retryNow = useCallback(() => {
@@ -169,5 +183,5 @@ export function useLinkDrafts(token: string, owner: string, projectId: string | 
     if (projectId) void flush(transport, owner, projectId, true)
   }, [transport, owner, projectId])
 
-  return { drafts: mine, otherObject, inFlight: s.inFlight, outcomes: s.outcomes, loaded: s.loaded, sendNow, retryNow, stopped: stopped && pending > 0 }
+  return { drafts: mine, otherObject, foreign, takeOver, canSend: projectId !== null, inFlight: s.inFlight, outcomes: s.outcomes, loaded: s.loaded, sendNow, retryNow, stopped: stopped && pending > 0 }
 }

@@ -103,10 +103,10 @@ export function useAutoRetry(userId: string | undefined) {
   const [now, setNow] = useState(() => Date.now())
   const pending = userId ? sendable(drafts, userId, { now }).length : 0
   // Drafts of a paused object wait PAUSED_RETRY_MS between tries (no photo upload every 15 s).
-  const holdLeft = userId
-    ? drafts.filter((d) => d.userId === userId && pausedHold(d, now)).map((d) => (d.lastAttemptAt ?? now) + PAUSED_RETRY_MS - now)
+  const holdEnds = userId
+    ? drafts.filter((d) => d.userId === userId && pausedHold(d, now)).map((d) => (d.lastAttemptAt ?? now) + PAUSED_RETRY_MS)
     : []
-  const nextHold = holdLeft.length ? Math.max(1000, Math.min(...holdLeft)) : null
+  const holdEnd = holdEnds.length ? Math.min(...holdEnds) : null
 
   // Auto-retry gave up (30 min): the banner says it no longer goes by itself.
   const [stopped, setStopped] = useState(false)
@@ -145,10 +145,11 @@ export function useAutoRetry(userId: string | undefined) {
 
   // When the paused hold runs out, re-render so the draft counts as pending again.
   useEffect(() => {
-    if (nextHold === null) return
-    const id = setTimeout(() => setNow(Date.now()), nextHold)
+    if (holdEnd === null) return
+    // delay from the real clock: `now` may be old if the page has been open a long time
+    const id = setTimeout(() => setNow(Date.now()), Math.max(1000, holdEnd - Date.now()))
     return () => clearTimeout(id)
-  }, [nextHold])
+  }, [holdEnd])
 
   /** «Отправить снова»: try now (paused drafts too) and restart the 30-min retry cycle. */
   const retryNow = useCallback(() => {
