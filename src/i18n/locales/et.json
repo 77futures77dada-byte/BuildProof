@@ -185,7 +185,7 @@
     "emptyWorker": "Teid pole veel ühelegi objektile lisatud. Öelge firma omanikule.",
     "workerLastReport": "Teie viimane aruanne: {{date}}",
     "workerNoReport": "Te pole veel aruandeid saatnud",
-    "emptyClient": "Firma omanik pole teile veel objekti avanud."
+    "emptyClient": "Firma omanik pole teile veel objekti avanud. Paluge töövõtjal teile ligipääs anda — objekt ilmub siia."
   },
   "projectCard": {
     "noAddress": "Aadress puudub",

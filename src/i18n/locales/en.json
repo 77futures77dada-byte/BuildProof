@@ -185,7 +185,7 @@
     "emptyWorker": "You have not been added to any site yet. Tell the company owner.",
     "workerLastReport": "Your last report: {{date}}",
     "workerNoReport": "You have not sent any reports yet",
-    "emptyClient": "The company owner has not opened a site for you yet."
+    "emptyClient": "The company owner has not opened a site for you yet. Ask your contractor to give you access — the site will appear here."
   },
   "projectCard": {
     "noAddress": "No address",
