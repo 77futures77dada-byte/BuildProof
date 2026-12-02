@@ -123,7 +123,6 @@ check-overflow: routes=31 loads=248 overflow_failures=0 render_failures=2 page_e
 
 Предыдущий FAIL (render_failures=2, page_errors=1, ERR_NETWORK_IO_SUSPENDED, 6983 s) — машина уходила в сон. Повтор: PASS — routes=31 loads=248 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=191 a11y_small_text=101.
 
-
 ## 2026-11-27T08:46:50Z — слияние 4 групп, без legacy-bridge
 
 | check | result | key numbers |
@@ -368,6 +367,7 @@ OVERFLOW not-found signed in /no-such-page @390: scrollWidth 477 > 390; div.flex
 | check-contrast | PASS | pairs=114 failures=0 drift=0 (0s) |
 | check-ru-latin | PASS | offending=0 strings=824 (json=545, landing=279) (0s) |
 | check-overflow | PASS | routes=32 loads=320 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=8 landing_small_text=95 (194s) |
+
 ## 2026-11-27T15:31:07Z — overview-b плотность: Inter, ≤500, 1px, fit
 
 | check | result | key numbers |
@@ -424,6 +424,7 @@ check-overflow: routes=32 loads=320 overflow_failures=0 render_failures=0 page_e
 | check-contrast | PASS | pairs=116 failures=0 drift=0 (0s) |
 | check-ru-latin | PASS | offending=0 strings=850 (json=571, landing=279) (0s) |
 | check-overflow | PASS | routes=32 loads=320 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=8 landing_small_text=95 (204s) |
+
 ## 2026-11-27 — worker/client links backend
 Изменения проверены в чистой ветке `codex/worker-client-links` от `origin/main` (`64fd2b1`, включает миграцию 006). Ни одна миграция не применялась.
 | check | result | details |
@@ -485,31 +486,6 @@ check-overflow: routes=37 loads=370 overflow_failures=0 render_failures=0 page_e
 | check-ru-latin | PASS | offending=0 strings=981 (json=702, landing=279) (0s) |
 | check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=8 landing_small_text=95 (223s) |
 
-## 2026-11-27 — worker link pgcrypto and decrease threshold correction
-
-| check | result | details |
-|---|---|---|
-| `npm run lint` | PASS | oxlint and token scan passed |
-| `ALLOW_PLACEHOLDERS=1 npm run build` | PASS | production build completed; Vite emitted only chunk-size and mixed-import warnings |
-| `npm test` | PASS | 14 files, 105 tests |
-| API tests | PASS | 5 tests |
-| `git diff --check` | PASS | no whitespace errors |
-| `supabase/tests/worker_client_links.sql` | NOT RUN | pgTAP test updated to 19 assertions; psql, Docker, and Supabase CLI are unavailable. No migrations were applied. |
-
-Added pgTAP coverage for worker-token authorization under `search_path=public,extensions` and a 30-point decrease with threshold 25 remaining `pending` while accepted progress remains unchanged.
-
-## 2026-11-27 — link page metadata for Claude Code UI
-
-| check | result | details |
-|---|---|---|
-| `npm run lint` | PASS | oxlint and token scan passed |
-| `ALLOW_PLACEHOLDERS=1 npm run build` | PASS | production build completed |
-| `npm test` | PASS | 19 files, 137 tests |
-| API tests | PASS | 9 tests, including report counts, project title, visibility defaults, and nullable contact fields |
-| `git diff --check` | PASS | no whitespace errors |
-
-No schema migration was needed; the additions use current project, link, report, visibility, profile, and Auth data via the existing service-role API boundary.
-
 ## 2026-11-27 - landing-v2
 
 | check | result | key numbers |
@@ -534,6 +510,31 @@ Three separate role reads were performed in each pass: owner of a construction f
 | 1 | no HIGH/MED | no HIGH/MED | MED: the dashboard mock's timestamp and stale-report count could look like live customer data | Replaced the fake clock with a visible "Screen example" label and clarified the accessible description as illustrative; example metrics remain labeled as a mock. |
 | 2 | no HIGH/MED | no HIGH/MED | no HIGH/MED | No further changes. |
 | 3 | no HIGH/MED | no HIGH/MED | no HIGH/MED | No further changes; second consecutive clean pass. |
+
+## 2026-11-27 — worker link pgcrypto and decrease threshold correction
+
+| check | result | details |
+|---|---|---|
+| `npm run lint` | PASS | oxlint and token scan passed |
+| `ALLOW_PLACEHOLDERS=1 npm run build` | PASS | production build completed; Vite emitted only chunk-size and mixed-import warnings |
+| `npm test` | PASS | 14 files, 105 tests |
+| API tests | PASS | 5 tests |
+| `git diff --check` | PASS | no whitespace errors |
+| `supabase/tests/worker_client_links.sql` | NOT RUN | pgTAP test updated to 19 assertions; psql, Docker, and Supabase CLI are unavailable. No migrations were applied. |
+
+Added pgTAP coverage for worker-token authorization under `search_path=public,extensions` and a 30-point decrease with threshold 25 remaining `pending` while accepted progress remains unchanged.
+
+## 2026-11-27 — link page metadata for Claude Code UI
+
+| check | result | details |
+|---|---|---|
+| `npm run lint` | PASS | oxlint and token scan passed |
+| `ALLOW_PLACEHOLDERS=1 npm run build` | PASS | production build completed |
+| `npm test` | PASS | 19 files, 137 tests |
+| API tests | PASS | 9 tests, including report counts, project title, visibility defaults, and nullable contact fields |
+| `git diff --check` | PASS | no whitespace errors |
+
+No schema migration was needed; the additions use current project, link, report, visibility, profile, and Auth data via the existing service-role API boundary.
 
 ## 2026-12-01T19:44:38Z — de-ai-look: Чертёж (П+Л)
 
