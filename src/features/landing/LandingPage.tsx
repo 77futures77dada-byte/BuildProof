@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import { useLandingCopy } from './copy'
 import { Hero } from './Hero'
 import { LandingLanguageSwitcher, LogoMark } from './parts'
-import { ThemeSwitcher } from '../../components/ThemeSwitcher'
 import './landing.css'
 
 const loadBelowFold = () => import('./BelowFold')
@@ -29,9 +28,11 @@ export function LandingPage() {
         <div className="in">
           <a className="logo" href="#top" aria-label={n.home}>
             <LogoMark />
-            BuildProof
+            {/* below 480 px only the mark: language and «Войти» never get squeezed (the link keeps its label) */}
+            <span className="word">BuildProof</span>
           </a>
-          <ThemeSwitcher />
+          {/* the theme lives in the footer: the header keeps logo, language, «Войти» and the CTA on one line,
+              nothing cut at 360–1440 px (owner 2026-12-02) */}
           <LandingLanguageSwitcher locale={locale} label={n.language} />
           <Link className="login" to="/login">
             {n.login}
