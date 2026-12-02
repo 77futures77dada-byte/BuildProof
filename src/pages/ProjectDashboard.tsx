@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { stageLabel } from '../i18n/stageLabel'
+import { breakHint, stageLabel } from '../i18n/stageLabel'
 import { intlTag } from '../i18n'
 import { useAuth } from '../hooks/useAuth'
 import { useProjectOverview } from '../hooks/useProjectOverview'
@@ -10,7 +10,7 @@ import type { ActiveIssue, FeedEntry, OverviewPhoto, ProjectOverview, StageProgr
 import { useProjectAccessSettings } from '../hooks/useProjectAccessSettings'
 import type { AccessRow } from '../hooks/useProjectAccessSettings'
 import type { UserRole } from '../types'
-import { formatDate, formatDateTimeSmart, toErrorMessage } from '../lib/format'
+import { formatDate, formatDateTimeSmart, formatDayMonth, toErrorMessage } from '../lib/format'
 import { daysSince, freshnessView, isGateOpen, lastActivityAt, STALE_DAYS } from '../lib/freshness'
 import { updateStageProgress } from '../lib/stages'
 import { issueBorder } from '../lib/issues'
@@ -300,10 +300,11 @@ export function ProjectDashboardView({
             key={stage.id}
             variant="dense"
             name={
-              <span className="inline-flex items-center gap-2">
+              <span className="flex min-w-0 items-center gap-2">
                 {/* stage colour on the model's own navy (3:1 checked there); the navy ring keeps it visible on the light theme */}
                 <span aria-hidden="true" className="inline-block size-3 shrink-0 rounded-full" style={{ background: stageColor(partByStage.get(stage.id) ?? 'other'), boxShadow: '0 0 0 3px var(--house-bg)' }} />
-                {stageLabel(stage.name)}
+                {/* long single words («Sanitaartehnika») wrap instead of running under the percent */}
+                <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{breakHint(stageLabel(stage.name))}</span>
               </span>
             }
             percent={stage.progressPercent}
@@ -472,14 +473,14 @@ function MarkedChip({ stage }: { stage: StageProgress }) {
   return <FreshnessChip className="self-start">{t(key)}</FreshnessChip>
 }
 
-/** Protocol time: «14:32» today, «23.08 14:32» otherwise (mono column of the desktop feed). */
+/** Protocol time: «14:32» today, «23.08 14:32» (EN «23 Aug 14:32») otherwise (mono column of the desktop feed). */
 function protocolTime(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return '—'
   const now = new Date()
   const time = new Intl.DateTimeFormat(intlTag(), { hour: '2-digit', minute: '2-digit' }).format(d)
   const today = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()
-  return today ? time : `${new Intl.DateTimeFormat(intlTag(), { day: '2-digit', month: '2-digit' }).format(d)} ${time}`
+  return today ? time : `${formatDayMonth(d)} ${time}`
 }
 
 function FeedList({ entries, dense = false }: { entries: FeedEntry[]; dense?: boolean }) {

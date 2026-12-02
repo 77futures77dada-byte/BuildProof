@@ -24,6 +24,7 @@ import { StagePicker } from '../components/report/StagePicker'
 import { removeDraft, saveDraft, useAutoRetry, useDrafts } from '../components/report/useDrafts'
 import { DraftThumb } from '../components/report/DraftThumb'
 import { stageFromParam } from '../components/report/stageParam'
+import { stageLabel } from '../i18n/stageLabel'
 
 /** In-progress first, then by deadline (soonest first, no-deadline last). */
 function byUrgency(a: TaskItem, b: TaskItem): number {
@@ -257,7 +258,7 @@ export function Today() {
                       {/* every row opens the sheet: fix, resend or delete from the phone (critic r1 HIGH-3) */}
                       <button type="button" onClick={() => setSheetDraftId(d.draftId)} className="flex min-h-12 w-full items-center gap-3 text-left text-body font-medium text-fg underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
                         <DraftThumb photo={d.photo} />
-                        <span className="min-w-0 [overflow-wrap:anywhere]">{t('send.itemReason', { stage: d.stageName, reason: itemReason(d) })}</span>
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{t('send.itemReason', { stage: stageLabel(d.stageName), reason: itemReason(d) })}</span>
                       </button>
                     </li>
                   ))}
@@ -317,7 +318,7 @@ export function Today() {
         ) : (
           <>
             {paused ? <p className="m-0 flex items-center gap-2 text-field font-medium"><StatusIcon kind="paused" />{t('report.paused')}</p> : null}
-            <p className="m-0 line-clamp-2 text-field font-medium [overflow-wrap:anywhere]" data-today-stage>{t('report.stage', { stage: defaultStage?.name ?? '' })}</p>
+            <p className="m-0 line-clamp-2 text-field font-medium [overflow-wrap:anywhere]" data-today-stage>{t('report.stage', { stage: defaultStage ? stageLabel(defaultStage.name) : '' })}</p>
             <Button variant={bannerHasMain ? 'secondary' : 'primary'} size="main" block onClick={() => openCamera()}>
               {t('today.report')}
             </Button>
@@ -373,7 +374,7 @@ export function Today() {
         <section className="flex flex-col items-start gap-2">
           <p className="m-0 text-field font-medium">
             {t('today.lastReport', {
-              stage: stages.stages.find((s) => s.id === lastReport.project_stage_id)?.name ?? '',
+              stage: stageLabel(stages.stages.find((s) => s.id === lastReport.project_stage_id)?.name ?? ''),
               date: formatDate(lastReport.created_at),
             })}
           </p>

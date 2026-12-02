@@ -40,10 +40,24 @@ function isSameDay(a: Date, b: Date): boolean {
   )
 }
 
-/** Short numeric date in the UI locale (e.g. 23.08.2026). Returns '—' for empty. */
+/**
+ * English has no day-first convention everybody shares (02/12 reads as 12 Feb in the US):
+ * the month is written as a word there («2 Dec 2026»). ET / RU keep dd.MM.yyyy.
+ */
+const EN_DATE_OPTS: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
+const EN_DAY_MONTH_OPTS: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }
+const english = () => intlTag().startsWith('en')
+
+/** Short date in the UI locale: 23.08.2026 (ET / RU), 23 Aug 2026 (EN). Returns '—' for empty. */
 export function formatDate(iso: string | null | undefined): string {
   const d = parse(iso)
-  return d ? dateTimeFormat(DATE_OPTS).format(d) : i18n.t('common.notSet')
+  return d ? dateTimeFormat(english() ? EN_DATE_OPTS : DATE_OPTS).format(d) : i18n.t('common.notSet')
+}
+
+/** Day and month only: 23.08 (ET / RU), 23 Aug (EN). */
+export function formatDayMonth(iso: string | Date): string {
+  const d = iso instanceof Date ? iso : parse(iso)
+  return d ? dateTimeFormat(english() ? EN_DAY_MONTH_OPTS : { day: '2-digit', month: '2-digit' }).format(d) : '—'
 }
 
 /**

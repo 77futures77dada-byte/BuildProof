@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { EditableStage } from '../../hooks/useProjectStages'
 import { cx } from '../ui'
+import { stageLabel } from '../../i18n/stageLabel'
 
 interface StagePickerProps {
   stages: EditableStage[]
@@ -32,7 +33,7 @@ export function StagePicker({ stages, currentId, onPick }: StagePickerProps) {
               )}
             >
               <span className="flex min-w-0 flex-col">
-                <span className="break-words">{s.name}</span>
+                <span className="break-words">{stageLabel(s.name)}</span>
                 {current ? <span className="text-body font-medium">{t('stagePicker.current')}</span> : null}
               </span>
               <span className="num shrink-0">{s.progressPercent}%</span>

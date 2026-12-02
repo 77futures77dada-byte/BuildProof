@@ -1,5 +1,6 @@
 import { stageColor } from './palette'
 import { isStagePart, type MappedStage, type StagePart } from './types'
+import { stageLabel } from '../../i18n/stageLabel'
 
 /**
  * Stage list on the dark model panel: colour stripe, name, percent, mini bar.
@@ -11,7 +12,7 @@ export function StageRows({ stages, selected = null, onSelect }: { stages: Mappe
       const color = stageColor(stage.part), percent = Math.round(stage.percent), part = stage.part
       const body = <>
         <span className="flex items-baseline justify-between gap-3">
-          <span className="truncate text-body text-on-inverse">{stage.name}</span>
+          <span className="truncate text-body text-on-inverse">{stageLabel(stage.name)}</span>
           <span className="font-mono text-body font-medium tabular-nums text-on-inverse">{percent}%</span>
         </span>
         <span className="mt-1.5 block h-1.5 overflow-hidden rounded-chip bg-inverse-line">

@@ -11,6 +11,8 @@ import { StageChipStrip } from './StageChips'
 import type { Callout } from './houseAnnotations'
 import './house3d.css'
 import { STAGE_PARTS, isStagePart, type HouseRendererSnapshot, type MappedStage, type StagePart } from './types'
+import { stageLabel } from '../../i18n/stageLabel'
+import { useTranslation } from 'react-i18next'
 
 const GROUPS = buildStageGroups()
 
@@ -92,12 +94,14 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
 
   // Callouts on the model: the stage being played or selected; otherwise the finished stages,
   // the latest few only (2 on the compact model, 4 on the full one), so the model stays readable.
+  const { i18n: { language: lang } } = useTranslation()
   const callouts = useMemo<Callout[]>(() => {
-    const toCallout = (stage: MappedStage): Callout => ({ part: stage.part as StagePart, name: stage.name, percent: stage.percent })
+    // template stage names are stored in Russian: shown in the page language (stageLabel)
+    const toCallout = (stage: MappedStage): Callout => ({ part: stage.part as StagePart, name: stageLabel(stage.name, lang), percent: stage.percent })
     const focus = playingPart ?? selected
     if (focus) return modelStages.filter(stage => stage.part === focus).map(toCallout)
     return modelStages.filter(stage => stage.percent >= 100).slice(-(compact ? 2 : 4)).map(toCallout)
-  }, [modelStages, playingPart, selected, compact])
+  }, [modelStages, playingPart, selected, compact, lang])
   useEffect(() => { live.current.callouts = callouts; sceneRef.current?.setCallouts(callouts) }, [callouts])
 
   // Esc clears the selection and stops playback.
@@ -127,16 +131,16 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
     ? { total: GROUPS[selected].elements.length, done: doneCount(GROUPS[selected].elements.length, selectedStage.percent) }
     : null
   const playingStage = playingPart ? modelStages.find(stage => stage.part === playingPart) : null
-  const rows = stages.map(stage => `${stage.name}: ${Math.round(stage.percent)}%`).join(', ')
+  const rows = stages.map(stage => `${stageLabel(stage.name)}: ${Math.round(stage.percent)}%`).join(', ')
 
-  const playButton = !failed && modelStages.length ? <button type="button" onClick={play} disabled={!!playingPart}
+  const playButton = !failed && modelStages.length ? <button type="button" data-house-play="" onClick={play} disabled={!!playingPart}
           className="inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-control bg-inverse-line px-3 text-body pointer-fine:min-h-9 text-on-inverse hover:bg-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-inverse disabled:cursor-default disabled:opacity-60">
           <PlayIcon size={16} aria-hidden />{t.play}
         </button> : null
 
-  const chips = modelStages.map(stage => <button key={stage.key} type="button" aria-pressed={selected === stage.part} onClick={() => toggle(stage.part as StagePart)}
+  const chips = modelStages.map(stage => <button key={stage.key} type="button" data-house-chip="" aria-pressed={selected === stage.part} onClick={() => toggle(stage.part as StagePart)}
           className="inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-1.5 rounded-chip border border-inverse-line px-2.5 text-body text-on-inverse pointer-fine:min-h-9 lg:text-meta transition-colors hover:border-on-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-inverse aria-pressed:border-on-inverse aria-pressed:bg-inverse-line">
-          <span className="size-2.5 shrink-0 rounded-full" style={{ background: STAGE_COLORS[stage.part as StagePart] }} aria-hidden />{stage.name}
+          <span className="size-2.5 shrink-0 rounded-full" style={{ background: STAGE_COLORS[stage.part as StagePart] }} aria-hidden />{stageLabel(stage.name)}
         </button>)
 
   return <section aria-label={t.title} className="overflow-hidden rounded-card border border-inverse-line text-on-inverse" style={{ background: HOUSE_BG }}>
@@ -148,7 +152,7 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
         {playingStage
           ? <div className="space-y-1">
               <p className="text-body text-on-inverse">{t.playing}</p>
-              <p className="text-h3 font-medium" style={{ color: STAGE_COLORS[playingStage.part as StagePart] }}>{playingStage.name}</p>
+              <p className="text-h3 font-medium" style={{ color: STAGE_COLORS[playingStage.part as StagePart] }}>{stageLabel(playingStage.name)}</p>
               <p className="text-body text-on-inverse">{t.playInterrupt}</p>
             </div>
           : <div className={compact ? "flex flex-wrap items-center justify-between gap-2" : undefined}>

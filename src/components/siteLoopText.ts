@@ -67,8 +67,22 @@ export const SITE_LOOP_TEXT: Record<SiteLoopLang, SiteLoopText> = {
     play: 'Пуск',
     timeLabel: 'Время анимации',
   },
-  // TODO native ET review: English placeholder until a native speaker writes the Estonian copy.
-  et: en,
+  et: {
+    ariaLabel:
+      'Animeeritud ehitusplats. Kollaste ja valgete kiivritega töölised kiirustavad akende aluse ja pooleli maja vahel, paigaldavad kolm akent, teevad foto ja kaart näitab etappi „Aknad“ 100% juures.',
+    crate: 'AKNAD',
+    stage: 'ETAPP 4 / 7  ·  AKNAD',
+    cardTitle: 'Aknad',
+    photoAttached: 'Foto lisatud · ootab kontrolli',
+    author: 'Jaan',
+    exampleData: 'NÄIDE',
+    overall: 'Üldine valmidus',
+    hurry: 'Kiiremini!',
+    almost: 'Peaaegu!',
+    pause: 'Paus',
+    play: 'Mängi',
+    timeLabel: 'Animatsiooni aeg',
+  },
 }
 
 export const siteLoopText = (lang: SiteLoopLang): SiteLoopText => SITE_LOOP_TEXT[lang]
