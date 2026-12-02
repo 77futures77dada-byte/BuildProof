@@ -1,3 +1,5 @@
+import { ImageFileError, resizeImageToJpeg } from '../../lib/image'
+
 /** Worker-link submit limits (docs/contracts/worker-links.md). */
 export const MAX_PHOTOS = 5
 export const MAX_PHOTO_BYTES = 2 * 1024 * 1024
@@ -31,8 +33,9 @@ export class PhotosTooLargeError extends Error {
  * and 3 MiB total. Throws PhotosTooLargeError if even the last step does not fit.
  */
 export async function compressPhotos(
-  files: File[],
-  resize: (f: File, edge: number, quality: number) => Promise<Blob> = async (f, e, q) => (await (await import('../../lib/image')).resizeImageToJpeg(f, e, q)).blob,
+  files: Blob[],
+  // Static import: the page must compress photos with no network (persona audit 5.1; a lazy chunk cannot load offline).
+  resize: (f: Blob, edge: number, quality: number) => Promise<Blob> = async (f, e, q) => (await resizeImageToJpeg(f, e, q)).blob,
   /** «Готовим фото N из M» (1-based), called before each photo. */
   onProgress?: (n: number, total: number) => void,
 ): Promise<Blob[]> {
@@ -45,4 +48,24 @@ export async function compressPhotos(
     if (fitsLimits(out.map((b) => b.size))) return out
   }
   throw new PhotosTooLargeError()
+}
+
+/**
+ * Photos for a draft. Compressed when the phone can; if compression fails for a
+ * reason other than the file itself (canvas, memory), the originals are kept so
+ * the report is not lost (`raw: true`, compressed again before sending).
+ * Throws ImageFileError (the file is not a usable image: retake) and
+ * PhotosTooLargeError (even the smallest step is too big: remove one).
+ */
+export async function preparePhotos(
+  files: Blob[],
+  resize?: (f: Blob, edge: number, quality: number) => Promise<Blob>,
+  onProgress?: (n: number, total: number) => void,
+): Promise<{ blobs: Blob[]; raw: boolean }> {
+  try {
+    return { blobs: await compressPhotos(files, resize, onProgress), raw: false }
+  } catch (err) {
+    if (err instanceof ImageFileError || err instanceof PhotosTooLargeError) throw err
+    return { blobs: files, raw: true }
+  }
 }

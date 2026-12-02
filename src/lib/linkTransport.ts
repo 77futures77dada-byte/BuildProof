@@ -8,7 +8,7 @@ import type { Draft, DraftError, DraftTransport } from './drafts'
  */
 
 export interface WorkerLinkStage { id: string; name: string; progress_percent: number }
-export interface WorkerLinkStages { project_id: string; worker_name: string; stages: WorkerLinkStage[] }
+export interface WorkerLinkStages { project_id: string; worker_name: string; stages: WorkerLinkStage[]; project_name?: string | null }
 export interface LinkPhoto { path: string; url: string | null }
 export type WorkerReportStatus = 'accepted' | 'pending' | 'confirmed' | 'rejected' | 'returned' | string
 export interface WorkerLinkReport {
@@ -128,8 +128,13 @@ function asReason(r: string | null): DecreaseReason | null {
   return r && (DECREASE_REASONS as readonly string[]).includes(r) ? (r as DecreaseReason) : null
 }
 
-export async function submitBodyFor(d: Draft, percent: number, reason: string | null): Promise<SubmitBody> {
-  const blobs = d.photos?.length ? d.photos : d.photo ? [d.photo] : []
+/** Compresses originals kept in a draft (`photosRaw`) before sending; throws if the photos cannot be used. */
+export type RawPhotoCompressor = (photos: Blob[]) => Promise<Blob[]>
+
+export async function submitBodyFor(d: Draft, percent: number, reason: string | null, compressRaw?: RawPhotoCompressor): Promise<SubmitBody> {
+  let blobs = d.photos?.length ? d.photos : d.photo ? [d.photo] : []
+  // Originals saved when the phone could not compress: try again now; if it still fails, send them and let the server judge.
+  if (d.photosRaw && compressRaw) blobs = await compressRaw(blobs).catch(() => blobs)
   return {
     stage_id: d.stageId,
     claimed_percent: percent,
@@ -155,6 +160,8 @@ const DRAFT_CODES: Record<string, DraftError> = {
   total_photo_size_exceeded: 'photo_invalid',
   stage_not_found: 'stage_not_found',
   project_paused: 'project_paused',
+  company_read_only: 'read_only',
+  worker_link_upload_in_progress: 'in_progress',
 }
 
 /** Any thrown value → DraftError (network / timeout / contract code). */
@@ -179,6 +186,8 @@ export function linkDraftErrorKey(e: DraftError | null): string | null {
     case 'photo_invalid': return 'linkPage.error.photo'
     case 'stage_not_found': return 'linkPage.error.stageNotFound'
     case 'project_paused': return 'linkPage.error.projectPaused'
+    case 'read_only': return 'linkPage.error.readOnly'
+    case 'in_progress': return 'linkPage.error.inProgress'
     case 'comment_required': return 'linkPage.error.reasonRequired'
     case 'invalid_percent': return 'linkPage.error.percent'
     default: return 'linkPage.error.generic'
@@ -194,7 +203,7 @@ export function linkLoadErrorKey(code: string): string {
 }
 
 /** Draft queue transport for a worker link (one POST with photos; server dedupes by client_request_id). */
-export function workerLinkTransport(token: string, f?: FetchLike): DraftTransport {
+export function workerLinkTransport(token: string, f?: FetchLike, compressRaw?: RawPhotoCompressor): DraftTransport {
   return {
     async currentPercent(stageId) {
       const res = await fetchWorkerStages(token, f)
@@ -207,7 +216,7 @@ export function workerLinkTransport(token: string, f?: FetchLike): DraftTranspor
     async submit() { throw new Error('use submitDraft') },
     classify: classifyLinkError,
     async submitDraft(d, percent, reason) {
-      await submitWorkerReport(token, await submitBodyFor(d, percent, reason), f)
+      await submitWorkerReport(token, await submitBodyFor(d, percent, reason, compressRaw), f)
     },
   }
 }
