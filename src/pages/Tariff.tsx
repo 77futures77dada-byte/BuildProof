@@ -5,7 +5,7 @@ import { AppLoading } from '../components/AppLoading'
 import { buttonClass, cx, MonoNums } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
 import { founderName, legalContact } from '../lib/emailGate'
-import { PRICING, priceTable } from '../config/pricing'
+import { PRICING, priceTable, proratedPriceEur } from '../config/pricing'
 
 /**
  * 03 §4.6 «Тариф» (gc only): only the owner's decisions — price, the table with
@@ -15,8 +15,13 @@ import { PRICING, priceTable } from '../config/pricing'
  * объектам» is always there. Without a contact the cap row does not promise
  * «по договорённости».
  */
+/** 29.97 → «29,97» (ru/et) or «29.97» (en). */
+function eur(value: number, lang: string): string {
+  return new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
+}
+
 export function Tariff() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { profile } = useAuth()
   const p = PRICING
   const { email } = legalContact()
@@ -58,6 +63,16 @@ export function Tariff() {
 
         <div className="flex flex-col gap-4">
           <p className="m-0 text-body text-fg">{t('tariff.trial', { days: p.trialDays })}</p>
+          {/* the server bills per calendar day (docs/contracts/billing.md): say so, with a 31-day month (persona audit 2.2) */}
+          <div data-tariff-days className="flex flex-col gap-2">
+            <p className="m-0 text-body text-fg">{t('tariff.dayRule', { price: p.perObjectEur, divisor: p.daysPerMonth, cap: p.capEur })}</p>
+            <p className="m-0 text-body text-fg">
+              <MonoNums text={t('tariff.dayExample', {
+                price: p.perObjectEur, divisor: p.daysPerMonth, days: 31,
+                eur: eur(proratedPriceEur(31), i18n.language),
+              })} />
+            </p>
+          </div>
           <p className="m-0 rounded-card bg-surface p-4 text-body text-fg">{t('tariff.noBilling')}</p>
           {founderName() ? <p className="m-0 text-body text-fg">{t('auth.madeBy', { name: founderName() })}</p> : null}
           {email ? (
