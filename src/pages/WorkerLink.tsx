@@ -112,9 +112,11 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   const q = useLinkDrafts(token, owner, projectId, load.state === 'ready' ? load.data.worker_name : null, load.state === 'ready', blocked)
 
   const stagesInFlight = useRef(false)
-  const loadStages = useCallback(async () => {
-    // focus + online + visibilitychange fire together: one request, not three on a weak network
-    if (stagesInFlight.current) return
+  const stagesAgain = useRef(false)
+  const loadStages = useCallback(async (): Promise<void> => {
+    // focus + online + visibilitychange fire together: one request at a time on a weak network;
+    // a call that arrives meanwhile is not lost — one more request runs right after (critic B r2)
+    if (stagesInFlight.current) { stagesAgain.current = true; return }
     stagesInFlight.current = true
     try {
       const data = await fetchWorkerStages(token)
@@ -124,8 +126,11 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
       setLoad((prev) => (prev.state === 'ready' && codeOf(err) !== 'invalid_worker_link' ? prev : { state: 'error', code: codeOf(err) }))
     } finally {
       stagesInFlight.current = false
+      if (stagesAgain.current) { stagesAgain.current = false; void loadStagesRef.current() }
     }
   }, [token, owner])
+  const loadStagesRef = useRef(loadStages)
+  useEffect(() => { loadStagesRef.current = loadStages }, [loadStages])
   const loadReports = useCallback(async () => {
     try {
       setReports(await fetchWorkerReports(token, 20))
