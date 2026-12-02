@@ -57,6 +57,14 @@ test('rejects a rate-limited link before storage is touched', async () => {
   assert.equal(h.calls.includes('storage.upload'), false)
 })
 
+test('returns a safe conflict when a request ID belongs to another project', async () => {
+  const h = harness({ data: null, error: { message: 'client_request_id_conflict' } })
+  await h.handler(h.req, h.response)
+  assert.equal(h.response.code, 409)
+  assert.deepEqual(h.response.body, { error: 'client_request_id_conflict' })
+  assert.equal(h.calls.includes('storage.upload'), false)
+})
+
 test('returns a completed idempotent request without uploading duplicate files', async () => {
   const h = harness({ data: { reserved: false, report_id: '60000000-0000-4000-8000-000000000001', status: 'accepted', duplicate_request: true }, error: null })
   await h.handler(h.req, h.response)
@@ -86,7 +94,7 @@ test('treats a statement timeout response as an ambiguous RPC outcome', async ()
 test('cleans uploaded files only after a definite database rejection', async () => {
   const h = harness(undefined, { data: null, error: { code: 'P0001', message: 'project_paused' } })
   await h.handler(h.req, h.response)
-  assert.equal(h.response.code, 400)
+  assert.equal(h.response.code, 409)
   assert.equal(h.calls.includes('storage.remove'), true)
   assert.equal(h.calls.includes('cancel_worker_link_report_upload'), true)
 })

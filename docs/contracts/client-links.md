@@ -36,11 +36,11 @@ Requires an owning GC JWT. Body: `{"project_id":"uuid","stage_id":"uuid","visibl
 
 ### `GET /api/client-view`
 
-Public client view. `Authorization: Bearer <client-link-token>`. Returns `{project_id, project_name, disclaimer, contractor_contact:{name}, stages:[{stage_id,name,confirmed_percent,updated_at,photos:[{path,url}]}]}`. `contractor_contact.name` comes from the owning GC's profile and is `null` if no name is available. Email and phone are not returned. Photo paths must begin with this project's ID; legacy rows with another prefix are omitted before signing. Errors: `invalid_client_link`, `contractor_contact_unavailable`, `server_misconfigured`.
+Public client view. `Authorization: Bearer <client-link-token>`. Returns `{project_id, project_name, disclaimer, overall_confirmed_percent, last_confirmed_at, contractor_contact:{name}, stages:[{stage_id,name,confirmed_percent,updated_at,photos:[{path,url}]}]}`. `overall_confirmed_percent` is the rounded, weight-adjusted mean over every project stage, including hidden stages; only the aggregate number is returned. `last_confirmed_at` is the newest confirmed-report timestamp or `null`. See [reports.md](reports.md) for the formula and default stage weight. `contractor_contact.name` comes from the owning GC's profile and is `null` if no name is available. Email and phone are not returned. Photo paths must begin with this project's ID; legacy rows with another prefix are omitted before signing. Errors: `invalid_client_link`, `contractor_contact_unavailable`, `server_misconfigured`.
 
 ### `POST /api/client-view`
 
-Owner preview. Requires the owning GC JWT and body `{"project_id":"uuid"}`. Calls the same `client_project_view` RPC, returns the same name-only `contractor_contact`, and applies the same project-path validation and photo URL signing as GET. Errors: `unauthorized`, `forbidden`, `invalid_project_id`, `project_not_found`, `contractor_contact_unavailable`.
+Owner preview. Requires the owning GC JWT and body `{"project_id":"uuid"}`. Calls the same `client_project_view` RPC, returns the same aggregate fields and name-only `contractor_contact`, and applies the same project-path validation and photo URL signing as GET. Errors: `unauthorized`, `forbidden`, `invalid_project_id`, `project_not_found`, `contractor_contact_unavailable`.
 
 ## Database RPCs
 

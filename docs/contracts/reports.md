@@ -58,7 +58,7 @@ There is no automatic confirmation. **Escalation** (backend trigger or cron): a 
 ## 4. What the UI reads
 
 - Stage readiness: `confirmed_percent` of the stage (accepted + confirmed). Second figure: the latest `claimed_percent` including pending.
-- Project readiness = Σ(weight × confirmed) / Σ weight, and the same over claimed. The UI needs `project_stages.weight` (int; template defaults, editable per object).
+- Project readiness = `round(Σ(project_stages.weight × progress_percent) / Σ(project_stages.weight))` across **all** stages, including hidden client stages. Migration 015 adds integer `project_stages.weight`, default `1` for existing and new rows; larger weights give a stage more influence. The client API returns only the resulting number, never hidden stage data. `last_confirmed_at` is the maximum confirmation timestamp (`coalesce(reviewed_at, created_at)`) across confirmed reports in the project; it is null if there are none.
 - Labels: `accepted` → «Принято», `pending` → «Ждёт проверки ○», `confirmed` → «Проверено ✓». The ✓ appears only for `confirmed`.
 - Report card: «снято {taken_at} · отправлено {uploaded_at}», plus «был офлайн» when `uploaded_at − device_time` > 15 min. If `taken_at` is null: «время съёмки неизвестно».
 - Freshness of a stage or project, from the latest `uploaded_at`: today / 1–2 days / 3–6 / 7+. A planned pause (`project_stages.paused_until` or a pause reason) turns red off.

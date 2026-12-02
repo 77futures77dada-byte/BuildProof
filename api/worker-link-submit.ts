@@ -71,7 +71,7 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
   if (reservationError) {
     const code = publicError(reservationError)
     return res.status(code === 'worker_link_rate_limit' ? 429 : code === 'invalid_worker_link' ? 401
-      : code === 'worker_link_upload_in_progress' || code === 'project_completed' ? 409
+      : code === 'worker_link_upload_in_progress' || code === 'project_completed' || code === 'project_paused' || code === 'client_request_id_conflict' ? 409
         : code === 'company_read_only' ? 403 : 400)
       .json({ error: code })
   }
@@ -110,7 +110,8 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
     await admin.rpc('cancel_worker_link_report_upload', { p_token: token, p_client_request_id: body.client_request_id })
     const code = publicError(error)
     return res.status(code === 'worker_link_rate_limit' ? 429 : code === 'invalid_worker_link' ? 401
-      : code === 'project_completed' ? 409 : code === 'company_read_only' ? 403 : 400).json({ error: code })
+      : code === 'project_completed' || code === 'project_paused' || code === 'client_request_id_conflict' ? 409
+        : code === 'company_read_only' ? 403 : 400).json({ error: code })
   }
   if (data?.duplicate_request) await admin.storage.from('project-photos').remove(uploaded)
   return res.status(200).json(data)
