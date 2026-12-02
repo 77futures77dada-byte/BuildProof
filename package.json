@@ -19,6 +19,7 @@
     "check:ru": "node scripts/check-ru-latin.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:overflow": "node scripts/check-overflow.mjs",
+    "check:link-sheets": "node scripts/check-link-sheets.mjs",
     "checks": "node scripts/run-checks.mjs"
   },
   "dependencies": {

@@ -84,8 +84,17 @@ export function Sheet({ open, onClose, title, children, footer, busy, closeLabel
     if (!open || !withHistory) return
     const key = `bp-sheet-${titleId}`
     const pending = pendingBack.get(key)
+    const below = window.history.state?.bpSheet as string | undefined
+    const handoff = below ? pendingBack.get(below) : undefined
     if (pending) { clearTimeout(pending); pendingBack.delete(key) }
-    else window.history.pushState({ ...(window.history.state ?? {}), bpSheet: key }, '')
+    else if (below && handoff) {
+      // Another sheet closed in this same render (create form → «link created»):
+      // take over its entry instead of pushing on top of it. Otherwise its
+      // deferred back() would pop our fresh entry and close this sheet at once.
+      clearTimeout(handoff)
+      pendingBack.delete(below)
+      window.history.replaceState({ ...(window.history.state ?? {}), bpSheet: key }, '')
+    } else window.history.pushState({ ...(window.history.state ?? {}), bpSheet: key }, '')
     let popped = false
     const onPop = () => {
       // a sheet stacked on top of this one went back to our entry

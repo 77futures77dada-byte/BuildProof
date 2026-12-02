@@ -1,7 +1,7 @@
 // Runs every check of the redesign in order and appends the result to
 // docs/design/test-log-claude.md (Claude's own log; docs/design/test-log.md is shared with Codex and is not written by this script):
 //   lint → build (fixture Supabase, ALLOW_PLACEHOLDERS=1) → test → check-tokens →
-//   check-contrast → check-ru-latin → check-overflow → check-lang-mix
+//   check-contrast → check-ru-latin → check-overflow → check-lang-mix → check-link-sheets
 //
 //   node scripts/run-checks.mjs [--step "<name>"] [--tokens-report] [--strict-a11y]
 // --tokens-report   run check-tokens in report mode (counts only, never fails)
@@ -86,6 +86,11 @@ const CHECKS = [
     // one language per screen: ET / EN without Cyrillic (and ET without English), RU without stray Latin
     name: 'check-lang-mix', cmd: 'scripts/check-lang-mix.mjs', args: [], needs: 'build',
     numbers: (o) => lastLine(o, 'check-lang-mix:'),
+  },
+  {
+    // the new link's token sheet opens, shows the token and does not close by itself
+    name: 'check-link-sheets', cmd: 'scripts/check-link-sheets.mjs', args: [], needs: 'build',
+    numbers: (o) => lastLine(o, 'check-link-sheets:'),
   },
 ]
 
