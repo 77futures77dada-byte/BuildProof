@@ -80,6 +80,7 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   const [reportsError, setReportsError] = useState<string | null>(null)
   const [sheet, setSheet] = useState<{ stageId: string | null } | null>(null)
   const [notice, setNotice] = useState<SendOutcome | null>(null)
+  const [confirmForeign, setConfirmForeign] = useState<string | null>(null)
   // The object is known from the stages, or (link dead / offline) from what this phone remembered.
   const [stored] = useState(() => storedLinks('worker').find((l) => l.localId === owner) ?? null)
   const projectId = load.state === 'ready' ? load.data.project_id : stored?.projectId ?? null
@@ -163,10 +164,20 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
                 <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">
                   {stageLabel(d.stageName)} · {d.newPercent}%{workerName ? ` · ${t('workerLink.foreignBy', { name: workerName })}` : ''}
                 </p>
-                <div className="flex flex-wrap gap-3">
-                  <Button variant="secondary" touch onClick={() => void q.takeOver(d)}>{t('workerLink.takeOver')}</Button>
-                  <Button variant="danger" touch onClick={() => { if (window.confirm(t('send.deleteConfirm'))) void removeLinkDraft(d.draftId) }}>{t('common.delete')}</Button>
-                </div>
+                {confirmForeign === d.draftId ? (
+                  <div className="flex flex-col gap-3 rounded-card border border-stale bg-page p-3">
+                    <p className="m-0 text-field font-medium">{t('send.deleteConfirm')}</p>
+                    <div className="flex flex-wrap gap-3">
+                      <Button variant="danger" touch onClick={() => { setConfirmForeign(null); void removeLinkDraft(d.draftId) }}>{t('common.delete')}</Button>
+                      <Button variant="secondary" touch onClick={() => setConfirmForeign(null)}>{t('common.cancel')}</Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-3">
+                    <Button variant="secondary" touch onClick={() => void q.takeOver(d)}>{t('workerLink.takeOver')}</Button>
+                    <Button variant="danger" touch onClick={() => setConfirmForeign(d.draftId)}>{t('common.delete')}</Button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

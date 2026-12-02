@@ -89,8 +89,16 @@ async function adoptDrafts(owner: string, projectId: string, workerName: string 
   const moves = snap.drafts.filter((d) => d.userId.startsWith('link:') && d.userId !== owner
     && draftOwnerFor(d.userId, d.projectId, links, { localId: owner, projectId, workerName }) === owner)
   if (!moves.length) return
-  for (const d of moves) await draftStore().put({ ...d, userId: owner })
+  for (const d of moves) await draftStore().put(reOwned(d, owner))
   await reload()
+}
+
+/**
+ * A draft moved to another link starts clean: the old link's error (often `auth`
+ * for a revoked link) must not mark the new link dead (critic r3).
+ */
+function reOwned(d: Draft, owner: string): Draft {
+  return { ...d, userId: owner, lastError: null, state: d.state === 'stale' ? 'stale' : 'queued' }
 }
 
 /** Originals kept when the phone could not compress (photosRaw): compressed again right before sending. */
@@ -133,7 +141,7 @@ export function useLinkDrafts(token: string, owner: string, projectId: string | 
       && d.state !== 'sent' && !links.some((l) => l.localId === d.userId && l.token))
       .map((d) => ({ draft: d, workerName: links.find((l) => l.localId === d.userId)?.workerName ?? null }))
   }, [s.drafts, owner, projectId, objectKnown])
-  const takeOver = useCallback(async (d: Draft) => { await saveLinkDraft({ ...d, userId: owner }) }, [owner])
+  const takeOver = useCallback(async (d: Draft) => { await saveLinkDraft(reOwned(d, owner)) }, [owner])
 
   const sendNow = useCallback((d: Draft) => sendOne({ draftId: d.draftId, d, t: transport }), [transport])
   const kick = useCallback(() => {
