@@ -19,6 +19,9 @@
 // overview at 1440x900 / 1366x768 needs scrolling to show panel, model, stages and the card row.
 // Below 1024 px the browser runs as touch (pointer: coarse, 48 px targets); from 1024 px as mouse
 // (36 px targets, 16 px secondary text).
+// FAIL also on cut text (ellipsis, line clamp or nowrap + overflow hidden that hides part of a
+// word; owner 2026-12-02: «ничего не обрезается») and on multi-line running text (< 20 px, two or
+// more lines) with line-height below 1.3 (headings ≥ 20 px keep 1.2–1.25).
 // FAIL also when the report sheet «Отправить» is not fully visible at 360×553 /
 // 390×553 (growth and decrease). Landing controls and text must also meet a11y minimums.
 // Last line: `check-overflow: routes=… loads=… overflow_failures=… render_failures=… page_errors=… a11y_small_targets=… a11y_small_text=… send_checks=… send_failures=… landing_small_*=…`.
@@ -84,6 +87,9 @@ const ROUTES = [
   ['worker link', `/w#t=${WORKER_TOKEN}`, null, '/w'],
   ['client link', `/c#t=${CLIENT_TOKEN}`, null, '/c'],
   ['link missing', '/w', null],
+  ['worker link dead', '/w#t=fixtureDeadWorkerToken_0123456789abcdefghij', null, '/w'],
+  ['foreman stages', `${P}/stages`, 'foreman'],
+  ['foreman issues', `${P}/issues`, 'foreman'],
 ].filter(([name, path]) => !ONLY || name.includes(ONLY) || path.includes(ONLY))
 
 // ---------- preflight ----------
@@ -174,6 +180,42 @@ function measure() {
     if (w > 500) heavyText.push(`svg text ${w} «${el.textContent.trim().slice(0, 24)}»`)
   }
   const seen = new Set()
+  // cut text and tight multi-line text (owner 2026-12-02)
+  const clippedText = []
+  const tightText = []
+  // A box that hides what sticks out of it (overflow hidden / clip) up to the nearest scroll
+  // container: text or a control pushed past its edge is cut (e.g. ET/RU/EN squeezed by the logo).
+  const cutBy = (el, rect) => {
+    for (let e = el.parentElement; e && e !== document.documentElement; e = e.parentElement) {
+      const s = getComputedStyle(e)
+      if (s.position === 'fixed') return null
+      const sx = /(auto|scroll)/.test(s.overflowX)
+      const sy = /(auto|scroll)/.test(s.overflowY)
+      const hx = /(hidden|clip)/.test(s.overflowX)
+      const hy = /(hidden|clip)/.test(s.overflowY)
+      if (hx || hy) {
+        const b = e.getBoundingClientRect()
+        if (b.width <= 2 || b.height <= 2) return null // visually hidden (sr-only)
+        if (hx && (rect.right > b.right + 1 || rect.left < b.left - 1)) return describe(e)
+        if (hy && (rect.bottom > b.bottom + 1 || rect.top < b.top - 1)) return describe(e)
+      }
+      if (sx || sy) return null // reachable by scrolling from here on
+    }
+    return null
+  }
+  for (const el of document.querySelectorAll('button, a[href], select, input:not([type=hidden]), textarea')) {
+    if (!visible(el)) continue
+    const r = el.getBoundingClientRect()
+    if (r.width <= 2 || r.height <= 2) continue
+    const by = cutBy(el, r)
+    if (by) clippedText.push(`${el.tagName.toLowerCase()} «${(el.textContent || el.value || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 24)}» cut by ${by}`)
+  }
+  const lineCount = (node) => {
+    const range = document.createRange()
+    range.selectNodeContents(node)
+    const tops = new Set([...range.getClientRects()].filter((q) => q.width > 0 && q.height > 0).map((q) => Math.round(q.top)))
+    return tops.size
+  }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const el = n.parentElement
@@ -187,6 +229,23 @@ function measure() {
     const size = parseFloat(cs.fontSize)
     if (Number(cs.fontWeight) > 500) heavyText.push(`${el.tagName.toLowerCase()} ${cs.fontWeight} «${n.textContent.trim().slice(0, 24)}»`)
     if (size < minText) smallText.push(`${el.tagName.toLowerCase()} ${size}px «${n.textContent.trim().slice(0, 24)}»`)
+    const label = `${el.tagName.toLowerCase()} «${n.textContent.trim().replace(/\s+/g, ' ').slice(0, 32)}»`
+    const ellipsis = cs.textOverflow === 'ellipsis' || (cs.whiteSpace === 'nowrap' && /(hidden|clip)/.test(cs.overflowX))
+    if (ellipsis && el.scrollWidth > el.clientWidth + 1) clippedText.push(`${label} ${el.scrollWidth}>${el.clientWidth}px wide`)
+    {
+      const range = document.createRange()
+      range.selectNodeContents(n)
+      const tr = range.getBoundingClientRect()
+      const by = tr.width > 0 && tr.height > 0 ? cutBy(el, tr) : null
+      if (by && !el.closest('button, a[href], select')) clippedText.push(`${label} cut by ${by}`)
+    }
+    const clamp = cs.webkitLineClamp ?? cs.getPropertyValue('-webkit-line-clamp')
+    if (clamp && clamp !== 'none' && el.scrollHeight > el.clientHeight + 1) clippedText.push(`${label} clamped to ${clamp} lines`)
+    if (size < 20 && !el.closest('h1, h2, h3, h4, h5, h6') && lineCount(n) >= 2) {
+      const lh = cs.lineHeight === 'normal' ? 1.2 : parseFloat(cs.lineHeight) / size
+      // 0.005 tolerance: computed line heights are rounded (23.4 px / 18 px = 1.2999)
+      if (lh < 1.295) tightText.push(`${label} ${size}px/${lh.toFixed(2)}`)
+    }
   }
   const rootEl = document.getElementById('root')
   return {
@@ -197,6 +256,8 @@ function measure() {
     smallTargets,
     smallText,
     heavyText,
+    clippedText,
+    tightText,
     rootText: (rootEl?.innerText ?? '').trim().length,
     h1: [...document.querySelectorAll('h1')].map((h) => h.innerText.trim()).filter(Boolean).join(' | ').slice(0, 60),
     // what makes this screen this screen: active tab + first heading inside <main>
@@ -246,7 +307,7 @@ async function runJob({ scheme, width, role }) {
       const rendered = m.rootText > 0 && m.finalPath === (expected ?? path)
       results.push({ ...current, ...m, rendered, overflow: m.scrollWidth > m.innerWidth || m.offenders.length > 0 })
     } catch (e) {
-      results.push({ ...current, rendered: false, overflow: false, error: e.message.split('\n')[0], offenders: [], smallTargets: [], smallText: [], heavyText: [] })
+      results.push({ ...current, rendered: false, overflow: false, error: e.message.split('\n')[0], offenders: [], smallTargets: [], smallText: [], heavyText: [], clippedText: [], tightText: [] })
     }
   }
   await ctx.close()
@@ -272,19 +333,31 @@ async function runJob({ scheme, width, role }) {
     wide.id = 'selftest-wide'
     wide.style.cssText = 'width:900px;height:10px'
     document.getElementById('root').append(wide)
+    const cut = document.createElement('p')
+    cut.style.cssText = 'width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:17px'
+    cut.textContent = 'selftest-cut words that do not fit'
+    const tight = document.createElement('p')
+    tight.style.cssText = 'width:120px;font-size:17px;line-height:1.1'
+    tight.textContent = 'selftest-tight words that wrap over lines'
+    const box = document.createElement('div')
+    box.style.cssText = 'width:60px;overflow:hidden;display:flex'
+    box.innerHTML = '<button style="flex-shrink:0;width:48px">AA</button><button style="flex-shrink:0;width:48px">selftest-squeezed</button>'
+    document.getElementById('root').append(cut, tight, box)
   })
   const planted = await page.evaluate(measure)
   await ctx.close()
   const ok = clean.rootText > 0
     && stripped.offenders.length === clean.offenders.length && stripped.scrollWidth === clean.scrollWidth
     && planted.scrollWidth > planted.innerWidth && planted.offenders.some((o) => o.sel.includes('selftest-wide'))
+    && planted.clippedText.some((c) => c.includes('selftest-cut')) && planted.clippedText.some((c) => c.includes('selftest-squeezed')) && planted.tightText.some((c) => c.includes('selftest-tight'))
+    && !clean.clippedText.length && !clean.tightText.length
   if (!ok) {
     console.error('check-overflow: SELF-TEST FAILED — detector is not trustworthy', JSON.stringify({ clean, stripped, planted }).slice(0, 800))
     await browser.close()
     await new Promise((r) => server.httpServer.close(r))
     process.exit(1)
   }
-  console.log('self-test: planted 900px element detected; scroll-strip content ignored.')
+  console.log('self-test: planted 900px element, cut text, squeezed control and tight text detected; scroll-strip content ignored.')
 }
 
 // Send button of the worker report sheet must be fully on screen without
@@ -462,6 +535,8 @@ let pageErrors = 0
 let a11yTargets = 0
 let a11yText = 0
 let heavyText = 0
+let clippedTextFailures = 0
+let tightTextFailures = 0
 let landingTargets = 0
 let landingText = 0
 const failLines = [...sendFailures, ...defaultFailures, ...stickyFailures, ...fitFailures]
@@ -484,6 +559,17 @@ for (const [k, list] of byRoute) {
   const heavy = [...new Set(list.flatMap((r) => r.heavyText ?? []))]
   heavyText += heavy.length
   for (const h of heavy.slice(0, 5)) failLines.push(`WEIGHT ${name} ${path}: ${h} > 500`)
+  // per route: distinct cut / tight texts, with the narrowest width they appear at
+  const cutAt = new Map()
+  const tightAt = new Map()
+  for (const r of list) {
+    for (const c of r.clippedText ?? []) if (!cutAt.has(c) || cutAt.get(c) > r.width) cutAt.set(c, r.width)
+    for (const c of r.tightText ?? []) if (!tightAt.has(c) || tightAt.get(c) > r.width) tightAt.set(c, r.width)
+  }
+  clippedTextFailures += cutAt.size
+  tightTextFailures += tightAt.size
+  for (const [c, w] of [...cutAt].slice(0, 5)) failLines.push(`CUT ${name} ${path} @${w}: ${c}`)
+  for (const [c, w] of [...tightAt].slice(0, 5)) failLines.push(`LINE-HEIGHT ${name} ${path} @${w}: ${c} < 1.3`)
   overflowFailures += over.length
   renderFailures += notRendered.length
   pageErrors += errs.length
@@ -508,6 +594,6 @@ for (const [k, list] of byRoute) {
 }
 if (failLines.length) console.log(`\nFAILURES:\n${failLines.join('\n')}`)
 const a11yNote = STRICT_A11Y ? '' : ' (a11y = warnings; --strict-a11y to fail)'
-console.log(`\ncheck-overflow: routes=${byRoute.size} loads=${results.length} overflow_failures=${overflowFailures} render_failures=${renderFailures} page_errors=${pageErrors} a11y_small_targets=${a11yTargets} a11y_small_text=${a11yText} heavy_text=${heavyText} fit_failures=${fitFailures.length} fit_blocks=${fitBlocks} theme_failures=${themeFailures + defaultFailures.length} send_checks=${sendChecks} send_failures=${sendFailures.length} sticky_failures=${stickyFailures.length} landing_small_targets=${landingTargets} landing_small_text=${landingText}${a11yNote}`)
-const failed = overflowFailures || renderFailures || pageErrors || heavyText || fitFailures.length || themeFailures || defaultFailures.length || stickyFailures.length || sendFailures.length || landingTargets || landingText || (STRICT_A11Y && (a11yTargets || a11yText))
+console.log(`\ncheck-overflow: routes=${byRoute.size} loads=${results.length} overflow_failures=${overflowFailures} render_failures=${renderFailures} page_errors=${pageErrors} a11y_small_targets=${a11yTargets} a11y_small_text=${a11yText} heavy_text=${heavyText} clipped_text=${clippedTextFailures} tight_text=${tightTextFailures} fit_failures=${fitFailures.length} fit_blocks=${fitBlocks} theme_failures=${themeFailures + defaultFailures.length} send_checks=${sendChecks} send_failures=${sendFailures.length} sticky_failures=${stickyFailures.length} landing_small_targets=${landingTargets} landing_small_text=${landingText}${a11yNote}`)
+const failed = overflowFailures || renderFailures || pageErrors || heavyText || clippedTextFailures || tightTextFailures || fitFailures.length || themeFailures || defaultFailures.length || stickyFailures.length || sendFailures.length || landingTargets || landingText || (STRICT_A11Y && (a11yTargets || a11yText))
 process.exit(failed ? 1 : 0)
