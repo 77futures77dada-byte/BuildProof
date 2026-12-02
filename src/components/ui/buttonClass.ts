@@ -13,7 +13,7 @@ export interface ButtonStyle {
 
 const VARIANT: Record<ButtonVariant, string> = {
   // brand yellow; one per screen (03 Ж4), marked with data-main
-  primary: 'border-accent-border bg-accent font-medium text-on-accent shadow-press hover:bg-accent-pressed',
+  primary: 'border-accent-border bg-accent font-medium text-on-accent hover:bg-accent-pressed',
   // second level («Все люди», «…», «Добавить на объект»): ghost-like — transparent, 1 px muted edge, lighter on hover
   secondary: 'border-line bg-transparent text-fg hover:border-line-strong hover:bg-surface-2',
   ghost: 'border-transparent bg-transparent text-fg underline-offset-4 hover:bg-surface hover:underline',

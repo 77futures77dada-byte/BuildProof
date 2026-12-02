@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { StatusChip } from './StatusChip'
 import type { ChipSpec } from './ProjectCard'
 import { cx } from './cx'
+import { ArrowRightIcon } from '../icons'
 
 interface ReportCardProps {
   stage: ReactNode
@@ -25,11 +26,7 @@ interface ReportCardProps {
 }
 
 function Arrow() {
-  return (
-    <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false" className="shrink-0">
-      <path d="M3 10h13m-4-4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
+  return <ArrowRightIcon size={18} />
 }
 
 /** One report: photo thumbnail, stage, % change, author, time, status. */
@@ -45,8 +42,8 @@ export function ReportCard({ stage, from, to, author, sentAt, status, reason, ph
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">{stage}</p>
         <p className="m-0 flex items-center gap-2 text-field font-medium tabular-nums">
-          {from !== undefined ? <><span>{from}%</span><Arrow /></> : null}
-          <span>{to}%</span>
+          {from !== undefined ? <><span className="num">{from}%</span><Arrow /></> : null}
+          <span className="num">{to}%</span>
         </p>
         {author || sentAt ? (
           <p className="m-0 text-body font-medium">

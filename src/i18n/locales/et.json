@@ -208,6 +208,12 @@
     "noId": "Objekti ei loodud. Proovige uuesti."
   },
   "overview": {
+    "issueCols": {
+      "no": "Nr",
+      "title": "Probleem",
+      "due": "Tähtaeg",
+      "urgency": "Kiireloomulisus"
+    },
     "loading": "Objekti laadimine…",
     "loadFailed": "Objekti laadimine ebaõnnestus.",
     "readiness": "Valmidus",
@@ -480,7 +486,8 @@
     "reasonNetwork": "ei jõudnud kohale, proovime uuesti",
     "reasonTimeout": "vastust pole veel, kontrollige hiljem",
     "reasonAuth": "logige uuesti sisse",
-    "reasonComment": "vähendamiseks on vaja põhjust"
+    "reasonComment": "vähendamiseks on vaja põhjust",
+    "reasonPaused": "Objekt on pausil. Aruandeid võetakse vastu pärast jätkamist."
   },
   "gate": {
     "inviteLater": "Uusi inimesi liidame käsitsi. Kirjutage meile.",
@@ -587,6 +594,14 @@
     }
   },
   "project": {
+    "stamp": {
+      "label": "Nurgatempel",
+      "object": "Objekt",
+      "address": "Aadress",
+      "date": "Kuupäev",
+      "owner": "Vastutaja",
+      "sheet": "Leht"
+    },
     "pause": "Peata",
     "pauseConfirm": "Kas peatada objekt? See liigub loendis alla, punaseid märke pole. Aruandeid võetakse ikka vastu.",
     "resume": "Taasta töö",
@@ -630,6 +645,8 @@
     "updated": "Uuendatud",
     "countOf": "{{done}} / {{total}}",
     "clearSelection": "Tühista valik",
+    "scrollBack": "Etapid tagasi, peidus: {{count}}",
+    "scrollForward": "Etapid edasi, peidus: {{count}}",
     "play": "Mängi ehitus läbi",
     "playing": "Ehitus",
     "playInterrupt": "Peatamiseks puuduta ükskõik kus",
@@ -720,7 +737,10 @@
       "invalid_visibility": "Salvestamine ei õnnestunud. Värskenda lehte.",
       "stage_not_found": "Etappi ei leitud. Värskenda lehte.",
       "network": "Ühendus puudub. Proovi uuesti.",
-      "generic": "Midagi läks valesti. Proovi uuesti."
+      "generic": "Midagi läks valesti. Proovi uuesti.",
+      "project_paused": "Objekt on pausil. Aruandeid võetakse vastu pärast jätkamist.",
+      "export_rate_limit": "Liiga palju eksporte järjest. Proovi mõne minuti pärast uuesti.",
+      "invalid_upload_size": "Fail on liiga suur või tühi. Vali teine."
     },
     "offline": "Linkide loomiseks, tühistamiseks ja nähtavuse muutmiseks on vaja võrku."
   },
@@ -783,7 +803,8 @@
       "network": "Võrku pole. Aruanne on telefonis.",
       "loadNetwork": "Ei laadinud. Kontrolli võrku.",
       "timeout": "Vastust pole. Aruanne on telefonis, kontrollime uuesti.",
-      "generic": "Ei õnnestunud. Proovi uuesti."
+      "generic": "Ei õnnestunud. Proovi uuesti.",
+      "projectPaused": "Objekt on pausil. Aruandeid võetakse vastu pärast jätkamist."
     }
   },
   "clientView": {

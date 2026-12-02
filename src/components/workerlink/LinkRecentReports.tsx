@@ -27,7 +27,7 @@ export function LinkRecentReports({ reports, stageName, error }: LinkRecentRepor
       {error ? <p role="alert" className="m-0 text-body font-medium text-fg">{error}</p> : null}
       {reports === null && !error ? <p className="m-0 text-body text-fg">{t('common.loadingEllipsis')}</p> : null}
       {reports && reports.length === 0 ? (
-        <EmptyState text={t('workerLink.recentEmpty')} who={t('workerLink.recentEmptyWho')} />
+        <EmptyState tool="brick" text={t('workerLink.recentEmpty')} who={t('workerLink.recentEmptyWho')} />
       ) : null}
       {reports && reports.length ? (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">

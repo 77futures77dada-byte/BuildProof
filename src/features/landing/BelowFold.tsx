@@ -2,7 +2,9 @@ import type { Locale } from '../../i18n'
 import type { LandingCopy } from './copy'
 import { DemoObjectSection } from './DemoObjectSection'
 import { HowItWorks } from './HowItWorks'
-import { FaqSection, PricingSection, TrustSection } from './InfoSections'
+import { DrawingsSection } from './drawings'
+import { FaqSection, FounderSection, PricingSection, TrustSection } from './InfoSections'
+import { ReportFlowSection } from './ReportFlowSection'
 import { SignupSection } from './SignupSection'
 import { ComparisonSection, FirstDaySection } from './DecisionSections'
 
@@ -14,11 +16,14 @@ export function BelowFold({ copy, locale }: { copy: LandingCopy; locale: Locale 
     <>
       <HowItWorks copy={copy} locale={locale} />
       <FirstDaySection copy={copy} />
+      <DrawingsSection copy={copy} />
       <DemoObjectSection copy={copy} />
       <TrustSection copy={copy} />
       <PricingSection copy={copy} />
       <ComparisonSection copy={copy} />
       <FaqSection copy={copy} />
+      <FounderSection copy={copy} />
+      <ReportFlowSection copy={copy} />
       <SignupSection copy={copy} />
     </>
   )

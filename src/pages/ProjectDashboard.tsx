@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { stageLabel } from '../i18n/stageLabel'
+import { intlTag } from '../i18n'
 import { useAuth } from '../hooks/useAuth'
 import { useProjectOverview } from '../hooks/useProjectOverview'
 import type { ActiveIssue, FeedEntry, OverviewPhoto, ProjectOverview, StageProgress } from '../hooks/useProjectOverview'
@@ -13,7 +14,7 @@ import { formatDate, formatDateTimeSmart, toErrorMessage } from '../lib/format'
 import { daysSince, freshnessView, isGateOpen, lastActivityAt, STALE_DAYS } from '../lib/freshness'
 import { updateStageProgress } from '../lib/stages'
 import { issueBorder } from '../lib/issues'
-import { Button, Disclosure, FreshnessChip, LG_QUERY, ProgressBar, Sheet, Skeleton, StageRow, buttonClass, useMediaQuery } from '../components/ui'
+import { Button, Disclosure, FreshnessChip, LG_QUERY, MonoNums, ProgressBar, Sheet, Skeleton, StageRow, buttonClass, useMediaQuery } from '../components/ui'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { Modal } from '../components/Modal'
 import { PhotoUploadForm } from '../components/PhotoUploadForm'
@@ -26,6 +27,7 @@ import { HouseModelBlock } from '../features/house3d/HouseModelBlock'
 import { stageColor } from '../features/house3d/palette'
 import { stagesToParts } from '../features/house3d/stagesToParts'
 import { UrgentBadge } from '../components/UrgentBadge'
+import { PlusIcon } from '../components/icons'
 
 function capabilitiesFor(role: UserRole | undefined): StageActionCapabilities {
   const manager = role === 'gc' || role === 'foreman'
@@ -258,8 +260,8 @@ export function ProjectDashboardView({
   const desktop = useMediaQuery(LG_QUERY)
 
   const stateCard = (
-    <section className={desktop ? 'flex flex-col gap-3' : 'flex flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-card'}>
-      <p className="m-0 text-figure font-medium">{t('overview.readyPercent', { percent: overallPercent })}</p>
+    <section className={desktop ? 'flex flex-col gap-3' : 'flex flex-col gap-3 rounded-card border border-line bg-surface p-4'}>
+      <p className="m-0 text-figure font-medium"><MonoNums text={t('overview.readyPercent', { percent: overallPercent })} /></p>
       <ProgressBar value={overallPercent} thickness="thick" label={t('overview.readiness')} />
       {isManager ? (
         <FreshnessChip icon={fresh.icon} className="self-start">{fresh.label}</FreshnessChip>
@@ -386,6 +388,8 @@ export function ProjectDashboardView({
     >
       {activeIssues.length === 0 ? (
         <p className="m-0 text-body">{t('overview.noActiveIssues')}</p>
+      ) : desktop ? (
+        <IssueJournal issues={activeIssues} />
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {(desktop ? activeIssues : activeIssues.slice(0, take)).map((issue) => <IssueRow key={issue.id} issue={issue} dense={desktop} />)}
@@ -403,7 +407,7 @@ export function ProjectDashboardView({
 
   // Desktop (≥ 1024 px), fits 1366×768 and 1440×900 without scrolling (check-overflow «fit»):
   //   one band — panel 33 % (state + main action) │ 3D model (height tied to the window) │ stage list —
-  //   then a row of three compact cards: issues │ people │ feed; photos below the fold.
+  //   then a row of three compact cards of different form: issue log 5 │ feed protocol 4 │ people 3; photos below the fold.
   //   Reading order = DOM order = Tab order. Columns 4/4/4 up to 1279 px, 4/5/3 from 1280 px.
   // Phone: panel, the model right under it (~300 px, flat placeholder until it nears the screen,
   //   then three.js loads), stages, issues, people, feed, photos.
@@ -424,10 +428,12 @@ export function ProjectDashboardView({
             ) : null}
           </div>
         </section>
-        <div data-fit="cards" className="grid grid-cols-3 items-start gap-4">
+        {/* «Чертёж»: three different forms — issue log (5) │ feed protocol (4) │ people list (3) */}
+        {/* the cards stay direct children of data-fit (check-overflow counts `> section`) */}
+        <div data-fit="cards" className="grid grid-cols-12 items-start gap-4 [&>*]:min-w-0 [&>*:nth-child(1)]:col-span-5 [&>*:nth-child(2)]:col-span-4 [&>*:nth-child(3)]:col-span-3">
           {issuesBlock}
-          {knownBlock ?? <div />}
           {feedBlock ?? <div />}
+          {knownBlock ?? <div />}
         </div>
         {photosBlock}
         {overlays}
@@ -466,8 +472,39 @@ function MarkedChip({ stage }: { stage: StageProgress }) {
   return <FreshnessChip className="self-start">{t(key)}</FreshnessChip>
 }
 
+/** Protocol time: «14:32» today, «23.08 14:32» otherwise (mono column of the desktop feed). */
+function protocolTime(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return '—'
+  const now = new Date()
+  const time = new Intl.DateTimeFormat(intlTag(), { hour: '2-digit', minute: '2-digit' }).format(d)
+  const today = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()
+  return today ? time : `${new Intl.DateTimeFormat(intlTag(), { day: '2-digit', month: '2-digit' }).format(d)} ${time}`
+}
+
 function FeedList({ entries, dense = false }: { entries: FeedEntry[]; dense?: boolean }) {
   const { t } = useTranslation()
+  if (dense) {
+    // desktop: a protocol — time in a mono column on the left, the event on the right
+    return (
+      <ol className="m-0 flex list-none flex-col p-0">
+        {entries.map((e) => {
+          const name = e.name ?? t('common.noName')
+          const stage = stageLabel(e.stage)
+          return (
+            <li key={`${e.kind}-${e.id}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-b border-line py-1 last:border-b-0">
+              <time dateTime={e.at} title={formatDateTimeSmart(e.at)} className="num pt-px text-body text-muted-strong lg:text-meta">{protocolTime(e.at)}</time>
+              <span className="text-body [overflow-wrap:anywhere] lg:text-meta">
+                {e.kind === 'report'
+                  ? t('activity.report', { name, stage, from: e.from, to: e.to })
+                  : t('activity.photo', { name, stage })}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+    )
+  }
   return (
     <ul className="m-0 flex list-none flex-col gap-3 p-0">
       {entries.map((e) => {
@@ -480,7 +517,7 @@ function FeedList({ entries, dense = false }: { entries: FeedEntry[]; dense?: bo
                 ? t('activity.report', { name, stage, from: e.from, to: e.to })
                 : t('activity.photo', { name, stage })}
             </span>
-            <span className="num-col text-body text-muted-strong lg:text-meta">{formatDateTimeSmart(e.at)}</span>
+            <span className="num-col text-body text-muted-strong lg:text-meta"><MonoNums text={formatDateTimeSmart(e.at)} /></span>
           </li>
         )
       })}
@@ -497,7 +534,8 @@ function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false }: { rows: Ac
     <Section
       title={dense ? `${t('known.title')} · ${rows.length}` : t('known.title')}
       dense={dense}
-      more={<Link to={allTo} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('people.all')}</Link>}
+      // dense (narrow card): «Все люди» goes under the list so the title keeps one line
+      more={dense ? undefined : <Link to={allTo} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('people.all')}</Link>}
     >
       {dense ? null : <p className="m-0 text-body">{t('known.hint')}</p>}
       <ul className={dense ? 'm-0 flex list-none flex-col gap-1 p-0' : 'm-0 flex list-none flex-col gap-3 p-0'}>
@@ -508,7 +546,9 @@ function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false }: { rows: Ac
             </span>
             <Button
               variant="secondary"
-              className={dense ? 'shrink-0 whitespace-nowrap px-3' : undefined}
+              className={dense ? 'size-12 shrink-0 px-0 pointer-fine:size-10' : undefined}
+              aria-label={dense ? `${t('known.add')}: ${row.name}` : undefined}
+              title={dense ? t('known.add') : undefined}
               loading={busy === row.userId}
               onClick={async () => {
                 setBusy(row.userId)
@@ -523,11 +563,12 @@ function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false }: { rows: Ac
                 }
               }}
             >
-              {t('known.add')}
+              {dense ? (busy === row.userId ? null : <PlusIcon size={20} />) : t('known.add')}
             </Button>
           </li>
         ))}
       </ul>
+      {dense ? <Link to={allTo} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('people.all')}</Link> : null}
       <p aria-live="polite" className="m-0 text-body empty:hidden">{message}</p>
       <ErrorMessage message={error} />
     </Section>
@@ -554,6 +595,59 @@ function PhotoTile({ photo }: { photo: OverviewPhoto }) {
   )
 }
 
+/** Desktop issue log: № · issue · due · urgency, 1 px rules, mono figures. Each title links to «Проблемы». */
+function IssueJournal({ issues }: { issues: ActiveIssue[] }) {
+  const { t } = useTranslation()
+  const { id } = useParams<{ id: string }>()
+  const th = 'border-b border-line-strong px-1.5 py-0.5 text-left text-body font-medium lg:text-meta text-muted-strong'
+  const td = 'border-b border-line px-1.5 align-middle'
+  return (
+    <table className="w-full table-fixed border-collapse text-body lg:text-meta">
+      <colgroup>
+        <col className="w-8" />
+        <col />
+        <col className="w-[6.5rem]" />
+        <col className="w-[7.25rem]" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col" className={th}>{t('overview.issueCols.no')}</th>
+          <th scope="col" className={th}>{t('overview.issueCols.title')}</th>
+          <th scope="col" className={th}>{t('overview.issueCols.due')}</th>
+          <th scope="col" className={th}>{t('overview.issueCols.urgency')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {issues.map((issue, i) => (
+          <tr key={issue.id} className="hover:bg-surface-2">
+            <td className={`${td} num text-muted-strong`}>{i + 1}</td>
+            <td className={td}>
+              <Link
+                to={`/project/${id}/issues`}
+                title={issue.title}
+                className="flex min-h-10 items-center text-fg no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              >
+                <span className="truncate">{issue.title}</span>
+              </Link>
+            </td>
+            <td className={`${td} num`}>{issue.dueDate ? formatDate(issue.dueDate) : '—'}</td>
+            <td className={td}>
+              {issue.priority === 'high' ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <span aria-hidden="true" className="inline-block size-2 shrink-0 bg-stale" />
+                  {t('issues.urgent')}
+                </span>
+              ) : (
+                <span className="text-muted-strong">—</span>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
 function IssueRow({ issue, dense = false }: { issue: ActiveIssue; dense?: boolean }) {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
@@ -565,7 +659,7 @@ function IssueRow({ issue, dense = false }: { issue: ActiveIssue; dense?: boolea
       >
         <span className="flex min-w-0 flex-col gap-1">
           <span title={dense ? issue.title : undefined} className={dense ? 'truncate text-body' : 'text-field [overflow-wrap:anywhere]'}>{issue.title}</span>
-          {issue.dueDate ? <span className="text-body text-muted-strong lg:text-meta">{t('common.due', { date: formatDate(issue.dueDate) })}</span> : null}
+          {issue.dueDate ? <span className="num-col text-body text-muted-strong lg:text-meta"><MonoNums text={t('common.due', { date: formatDate(issue.dueDate) })} /></span> : null}
         </span>
         <UrgentBadge priority={issue.priority} />
       </Link>
@@ -577,7 +671,7 @@ function IssueRow({ issue, dense = false }: { issue: ActiveIssue; dense?: boolea
 function HousePlaceholder() {
   const { t } = useTranslation()
   return (
-    <div className="flex h-[300px] items-end rounded-2xl border border-inverse-line p-4 text-body text-on-inverse" style={{ background: 'var(--house-bg)' }}>
+    <div className="flex h-[300px] items-end rounded-card border border-inverse-line p-4 text-body text-on-inverse" style={{ background: 'var(--house-bg)' }}>
       {t('house.title')}
     </div>
   )

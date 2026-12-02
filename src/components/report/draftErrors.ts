@@ -11,6 +11,7 @@ export function draftErrorKey(e: DraftError): string {
     case 'nothing_to_report': return 'errors.nothingToReport'
     case 'invalid_photo_path': return 'errors.invalidPhotoPath'
     case 'comment_required': return 'send.reasonComment'
+    case 'project_paused': return 'send.reasonPaused'
     default: return 'errors.generic'
   }
 }

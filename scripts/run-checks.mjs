@@ -1,5 +1,5 @@
 // Runs every check of the redesign in order and appends the result to
-// docs/design/test-log.md:
+// docs/design/test-log-claude.md (Claude's own log; docs/design/test-log.md is shared with Codex and is not written by this script):
 //   lint → build (fixture Supabase, ALLOW_PLACEHOLDERS=1) → test → check-tokens →
 //   check-contrast → check-ru-latin → check-overflow
 //
@@ -17,7 +17,7 @@ const argv = process.argv.slice(2)
 const flag = (name) => argv.includes(name)
 const STEP = argv.includes('--step') ? argv[argv.indexOf('--step') + 1] : 'manual run'
 const TOKENS_REPORT = flag('--tokens-report') || process.env.CHECK_TOKENS_MODE === 'report'
-const LOG = join(root, 'docs/design/test-log.md')
+const LOG = join(root, 'docs/design/test-log-claude.md')
 const FIXTURE_ENV = {
   ALLOW_PLACEHOLDERS: '1',
   VITE_SUPABASE_URL: 'https://fixture.supabase.co',

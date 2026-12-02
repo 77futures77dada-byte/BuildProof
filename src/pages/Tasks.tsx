@@ -13,6 +13,7 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import { TaskForm } from '../components/TaskForm'
 import { TaskCard } from '../components/TaskCard'
 import { StageMarkSheet } from '../components/report/StageMarkSheet'
+import { TaskIcon } from '../components/icons'
 
 const MANAGER_ROLES = new Set(['gc', 'foreman'])
 
@@ -64,7 +65,7 @@ function TasksView({ projectId, manager }: { projectId: string | undefined; mana
       <NetBar />
       <h2 className="m-0 text-h2 font-medium text-fg">{t('tasks.title')}</h2>
       {manager ? (
-        <Button variant="primary" block onClick={() => setShowForm(true)} className="sm:w-auto sm:self-start">{t('tasks.create')}</Button>
+        <Button variant="primary" block onClick={() => setShowForm(true)} className="sm:w-auto sm:self-start"><TaskIcon />{t('tasks.create')}</Button>
       ) : null}
 
       {loading ? (

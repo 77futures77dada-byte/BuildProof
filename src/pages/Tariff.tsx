@@ -2,7 +2,7 @@ import { Link, Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AppHeader } from '../components/AppHeader'
 import { AppLoading } from '../components/AppLoading'
-import { buttonClass, cx } from '../components/ui'
+import { buttonClass, cx, MonoNums } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
 import { founderName, legalContact } from '../lib/emailGate'
 import { PRICING, priceTable } from '../config/pricing'
@@ -45,10 +45,10 @@ export function Tariff() {
             {priceTable().map((row) => (
               <tr key={row.objects}>
                 <td className={cx('px-3 py-3 align-top', row.capped ? 'rounded-l-control border-y border-l border-fg' : 'border-b border-line')}>
-                  {row.capped ? t(email ? 'tariff.capRow' : 'tariff.capRowNoContact', { from: row.objects, max: p.capMaxObjects }) : t('tariff.objects', { count: row.objects })}
+                  {row.capped ? t(email ? 'tariff.capRow' : 'tariff.capRowNoContact', { from: row.objects, max: p.capMaxObjects }) : <MonoNums text={t('tariff.objects', { count: row.objects })} />}
                 </td>
                 <td className={cx('px-3 py-3 text-right align-top whitespace-nowrap', row.capped ? 'rounded-r-control border-y border-r border-fg' : 'border-b border-line')}>
-                  <span className="num-col text-h3">{row.eur} €</span>
+                  <span className="num text-h3">{row.eur} €</span>
                   {row.capped ? <span className="block font-medium">{t('tariff.capNote', { eur: p.capEur })}</span> : null}
                 </td>
               </tr>

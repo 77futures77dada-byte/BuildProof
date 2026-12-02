@@ -16,6 +16,8 @@ const v = (name: string) => `var(${name})`
 export const HOUSE_BG = v('--house-bg')
 export const HOUSE_GRID = v('--house-grid')
 export const HOUSE_GRID_SUB = v('--house-grid-sub')
+/** Dimension and level lines, their numbers, callout leaders. */
+export const HOUSE_DIM = v('--house-dim')
 
 /** CSS variable per stage: colour = stage. Single source for the 3D lines, the stage list and the legend. */
 export const STAGE_VARS: Record<StagePart, string> = {

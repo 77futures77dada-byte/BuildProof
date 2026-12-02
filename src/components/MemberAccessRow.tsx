@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { AccessRow } from '../hooks/useProjectAccessSettings'
 import { formatDate } from '../lib/format'
 import { Button, StatusIcon, cx } from './ui'
+import { MoreIcon } from './icons'
 
 interface MemberAccessRowProps {
   row: AccessRow
@@ -66,7 +67,7 @@ export function MemberAccessRow({ row, variant, onAdd, onRemove, onSendCode, sil
             onClick={() => setMenu((v) => !v)}
             className="min-w-12 shrink-0 px-3"
           >
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="currentColor"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>
+            <MoreIcon />
           </Button>
         ) : null}
         {variant === 'in-company' && onAdd ? (

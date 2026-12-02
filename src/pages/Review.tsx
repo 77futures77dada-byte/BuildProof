@@ -14,7 +14,7 @@ import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { ThemeSwitcher } from '../components/ThemeSwitcher'
 import { Spinner } from '../components/Spinner'
 import { ErrorMessage } from '../components/ErrorMessage'
-import { Button, FilterChips, NetBar, PhotoViewer, Sheet, StatusChip, UndoBar, buttonClass, cx, useOnline } from '../components/ui'
+import { Button, FilterChips, NetBar, PhotoViewer, Sheet, StatusChip, UndoBar, buttonClass, cx, useOnline, MonoNums } from '../components/ui'
 
 /** K15 queue item: a `pending` stage_reports row (docs/contracts/reports.md §2). */
 interface QueueItem {
@@ -327,8 +327,8 @@ function ReviewQueue({ myId }: { myId: string | null }) {
                           <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">
                             {[item.reporterName ?? t('common.noName'), stageLabel(item.stageName)].join(' · ')}
                           </p>
-                          <p className="m-0 text-field font-medium num-col">{t('review.wasClaimed', { from: item.from, to: item.to })}</p>
-                          <p className="m-0 text-body font-medium num-col">{t('review.waiting', { count: waitedHours(item.createdAt, now) })}</p>
+                          <p className="m-0 text-field font-medium num-col"><MonoNums text={t('review.wasClaimed', { from: item.from, to: item.to })} /></p>
+                          <p className="m-0 text-body font-medium num-col"><MonoNums text={t('review.waiting', { count: waitedHours(item.createdAt, now) })} /></p>
                         </div>
                       </div>
                       {broken.has(item.id) ? <p className="m-0 text-body font-medium">{t('photos.imageFailed')}</p> : null}

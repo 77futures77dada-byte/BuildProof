@@ -72,7 +72,7 @@ const PAIRS = [
   ...['--bg', '--surface'].map((bg) => ['--line-strong', bg, NONTEXT, 'form-field edge (1 px)']),
   ['--accent-border', '--bg', NONTEXT, 'main button edge'],
   ['--warn-border', '--warn-bg', NONTEXT, 'banner edge'],
-  ...['--house-foundation', '--house-frame', '--house-roof', '--house-windows', '--house-electric', '--house-plumbing', '--house-finish', '--house-contour', '--house-other']
+  ...['--house-foundation', '--house-frame', '--house-roof', '--house-windows', '--house-electric', '--house-plumbing', '--house-finish', '--house-contour', '--house-other', '--house-dim']
     .map((v) => [v, '--house-bg', NONTEXT, '3D line on model background']),
 ]
 

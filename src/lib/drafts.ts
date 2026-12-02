@@ -32,6 +32,8 @@ export type DraftError =
   | 'photo_invalid'
   /** Worker link: the stage is no longer in this object. */
   | 'stage_not_found'
+  /** The project is paused: the draft stays on the phone and goes out after the owner resumes it (project_paused). */
+  | 'project_paused'
   | 'other'
 
 export interface Draft {

@@ -1,0 +1,14 @@
+/* 3D object model: drawing annotations and the stage-chip strip. Colours are tokens (--house-*). */
+.house3d-annotations { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.house3d-annotations text { paint-order: stroke; stroke: var(--house-bg); stroke-width: 4px; stroke-linejoin: round; }
+.house3d-annotations .house3d-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.house3d-annotations .house3d-label { font-family: var(--font-sans); }
+
+/* Stage chips in one scrolling row (compact model): no native scrollbar, faded edges with arrows. */
+.house3d-chips { scrollbar-width: none; -ms-overflow-style: none; scroll-behavior: smooth; }
+.house3d-chips::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { .house3d-chips { scroll-behavior: auto; } }
+.house3d-chip-edge { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; pointer-events: none; width: 80px; }
+.house3d-chip-edge--start { left: 0; justify-content: flex-start; background: linear-gradient(to right, var(--house-bg) 40%, transparent); }
+.house3d-chip-edge--end { right: 0; justify-content: flex-end; background: linear-gradient(to left, var(--house-bg) 40%, transparent); }
+.house3d-chip-edge button { pointer-events: auto; }

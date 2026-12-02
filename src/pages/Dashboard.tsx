@@ -76,6 +76,7 @@ export function Dashboard() {
       if (creating) return null
       return (
         <EmptyState
+          tool="helmet"
           title={t('dashboard.empty.title')}
           text={t('dashboard.empty.step1')}
           who={gateOpen ? t('dashboard.empty.step2Open') : t('dashboard.empty.step2')}

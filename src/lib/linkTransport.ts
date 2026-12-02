@@ -154,6 +154,7 @@ const DRAFT_CODES: Record<string, DraftError> = {
   photo_size_or_type_invalid: 'photo_invalid',
   total_photo_size_exceeded: 'photo_invalid',
   stage_not_found: 'stage_not_found',
+  project_paused: 'project_paused',
 }
 
 /** Any thrown value → DraftError (network / timeout / contract code). */
@@ -177,6 +178,7 @@ export function linkDraftErrorKey(e: DraftError | null): string | null {
     case 'rate_limit': return 'linkPage.error.rateLimit'
     case 'photo_invalid': return 'linkPage.error.photo'
     case 'stage_not_found': return 'linkPage.error.stageNotFound'
+    case 'project_paused': return 'linkPage.error.projectPaused'
     case 'comment_required': return 'linkPage.error.reasonRequired'
     case 'invalid_percent': return 'linkPage.error.percent'
     default: return 'linkPage.error.generic'

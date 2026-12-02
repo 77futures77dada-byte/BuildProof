@@ -13,18 +13,24 @@ interface StatusChipProps {
 
 /**
  * Status chip: SVG shape + word. Word in `--fg`, status colour only on the icon
- * and the 4 px left edge (02-type §6.1). 17 px / 600.
+ * and the left edge (02-type §6.1). «Чертёж»: 1 px frame; the edge is solid,
+ * except «ждёт проверки» (pending), whose edge is hatched.
  */
 export function StatusChip({ kind, children, className }: StatusChipProps) {
   return (
     <span
       data-status={kind}
       className={cx(
-        'inline-flex min-h-8 max-w-full items-center gap-2 rounded-chip border-l-4 bg-surface py-1 pr-3 pl-2 text-body font-medium text-fg',
+        'relative inline-flex min-h-8 max-w-full items-center gap-2 overflow-hidden rounded-chip border border-line bg-surface py-1 pr-3 pl-3.5 text-body font-medium text-fg',
         className,
       )}
-      style={{ borderLeftColor: STATUS_COLOR[kind] }}
     >
+      <span
+        aria-hidden="true"
+        data-edge={kind === 'pending' ? 'hatch' : 'solid'}
+        className={cx('absolute inset-y-0 left-0 w-1.5', kind === 'pending' && 'hatch-pending')}
+        style={kind === 'pending' ? undefined : { background: STATUS_COLOR[kind] }}
+      />
       <StatusIcon kind={kind} />
       <span className="min-w-0">{children}</span>
     </span>
