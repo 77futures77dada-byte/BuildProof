@@ -111,11 +111,12 @@ async function forgetDeadLinks(owner: string, projectId: string): Promise<void> 
   const owners = snap.drafts.filter((d) => d.projectId === projectId && (isUnsent(d) || d.state === 'editing')).map((d) => d.userId)
   for (const l of linksToProbe(storedLinks('worker'), owners, { localId: owner, projectId })) {
     if (!l.token || probed.has(l.localId)) continue
-    probed.add(l.localId)
     try {
       await fetchWorkerStages(l.token)
+      probed.add(l.localId) // still works: keeps its photos
     } catch (err) {
-      if (err instanceof LinkApiError && isDeadLinkCode(err.code)) forgetLinkToken('worker', l.localId)
+      // only a definite answer counts; after a network error the next run asks again
+      if (err instanceof LinkApiError && isDeadLinkCode(err.code)) { probed.add(l.localId); forgetLinkToken('worker', l.localId) }
     }
   }
 }
