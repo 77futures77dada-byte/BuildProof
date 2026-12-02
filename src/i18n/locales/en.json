@@ -637,7 +637,8 @@
     },
     "resumeConfirm": "Return the site to work? Reports are accepted again and the site is billed again.",
     "completedBanner": "The site is completed, reports are not accepted.",
-    "pausedBanner": "The site is paused, reports are not accepted."
+    "pausedBanner": "The site is paused, reports are not accepted.",
+    "statusUnchanged": "The status had already been changed (for example in another tab). The current one is shown."
   },
   "errors": {
     "authRequiredDrafts_one": "Sign in in this browser: {{count}} report is waiting.",
@@ -875,9 +876,9 @@
       "who": "A new link comes from your contractor."
     },
     "summary": {
-      "label": "Overall progress",
-      "percent": "Progress of the open stages",
-      "last": "Last confirmation: {{date}}"
+      "last": "Last confirmation: {{date}}",
+      "openStages_one": "{{count}} stage is open, its progress: {{percent}}%",
+      "openStages_other": "{{count}} stages are open, their average progress: {{percent}}%"
     },
     "contractor": "Contractor: {{name}}"
   },
@@ -892,8 +893,9 @@
   "account": {
     "readOnly": {
       "title": "The trial is over, the firm is read-only.",
-      "owner": "Sites, photos and reports stay visible, but new reports, marks and changes are not saved. Write to us to continue.",
-      "team": "Sites, photos and reports stay visible, but new reports and changes are not saved. Ask the firm owner."
+      "owner": "Sites, photos and reports stay visible, but new reports, marks and changes are not saved. Contact us to continue.",
+      "team": "Sites, photos and reports stay visible, but new reports and changes are not saved. Ask the firm owner.",
+      "phone": "Phone: {{phone}}"
     },
     "summary": {
       "label": "Your account",
@@ -901,8 +903,9 @@
       "trialDays_other": "{{count}} trial days left",
       "active": "Access is paid",
       "readOnly": "Trial over: read-only",
-      "objects": "Active sites: {{count}} of {{max}}",
-      "storage": "Photos: {{used}} GB of {{max}} GB"
+      "objects": "Sites active or paused: {{count}} of {{max}}",
+      "storage": "Photos: {{used}} GB of {{max}} GB",
+      "trialLastDay": "The trial ends today"
     },
     "error": {
       "company_read_only": "The trial is over, the firm is read-only. The change was not saved.",

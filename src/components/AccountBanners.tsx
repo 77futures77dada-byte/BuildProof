@@ -17,7 +17,7 @@ export function ReadOnlyBanner() {
   const { canWrite } = useAccount()
   if (canWrite !== false) return null
   const owner = profile?.role === 'gc'
-  const { email } = legalContact()
+  const { email, phone } = legalContact()
   return (
     <section data-read-only role="status" className="flex flex-col gap-3 rounded-card border border-warn-border bg-warn-bg p-4 text-fg">
       <p className="m-0 flex items-start gap-2 text-field font-medium">
@@ -26,6 +26,8 @@ export function ReadOnlyBanner() {
       <p className="m-0 text-body">{t(owner ? 'account.readOnly.owner' : 'account.readOnly.team')}</p>
       {owner && email ? (
         <a href={`mailto:${email}`} className={buttonClass({ variant: 'secondary' }, 'self-start')}>{t('tariff.contact')}</a>
+      ) : owner && phone ? (
+        <p className="m-0 text-body"><MonoNums text={t('account.readOnly.phone', { phone })} /></p>
       ) : null}
     </section>
   )
@@ -45,7 +47,9 @@ export function AccountSummary({ className = '' }: { className?: string }) {
     <section data-account-summary aria-label={t('account.summary.label')} className={`flex flex-col gap-1 rounded-card border border-line p-4 text-fg ${className}`}>
       {billing ? (
         <p className="m-0 text-field font-medium">
-          {billing.status === 'trial' ? <MonoNums text={t('account.summary.trialDays', { count: billing.daysRemaining })} />
+          {billing.status === 'trial' ? (billing.daysRemaining > 0
+            ? <MonoNums text={t('account.summary.trialDays', { count: billing.daysRemaining })} />
+            : t('account.summary.trialLastDay'))
             : billing.status === 'active' ? t('account.summary.active')
             : t('account.summary.readOnly')}
         </p>

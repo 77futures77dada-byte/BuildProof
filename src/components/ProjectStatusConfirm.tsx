@@ -19,8 +19,8 @@ interface ProjectStatusConfirmProps {
   /** Which change to confirm; null = closed. */
   action: ProjectStatusAction | null
   onClose: () => void
-  /** After the server changed the status (reload the project). */
-  onDone: (status: ProjectStatus) => void
+  /** After the RPC: `changed` false = the status was already different (another tab); reload either way. */
+  onDone: (status: ProjectStatus, changed: boolean) => void
 }
 
 /**
@@ -37,7 +37,7 @@ export function ProjectStatusConfirm({ projectId, action, onClose, onDone }: Pro
     if (!action) return
     setBusy(true)
     setFailed(null)
-    const { error } = await supabase.rpc(RPC[action], { p_project_id: projectId })
+    const { data, error } = await supabase.rpc(RPC[action], { p_project_id: projectId })
     setBusy(false)
     if (error) {
       const code = accountErrorOf(error)
@@ -45,7 +45,7 @@ export function ProjectStatusConfirm({ projectId, action, onClose, onDone }: Pro
       setFailed(code ? t(accountErrorKey(code)) : t('common.unexpectedError'))
       return
     }
-    onDone(TARGET[action])
+    onDone(TARGET[action], data !== false)
     onClose()
   }
 

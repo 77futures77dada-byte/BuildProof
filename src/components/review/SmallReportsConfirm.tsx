@@ -47,6 +47,7 @@ export function SmallReportsConfirm({ myId, projectId }: { myId: string | null; 
   const run = useCallback(async () => {
     setBusy(true)
     setFailed(null)
+    setDone(null)
     let confirmed = 0
     try {
       for (const chunk of batches(ids)) {
@@ -60,7 +61,8 @@ export function SmallReportsConfirm({ myId, projectId }: { myId: string | null; 
       const code = accountErrorOf(err)
       if (code === 'company_read_only') markReadOnly()
       // a report changed meanwhile (confirmed elsewhere, object completed): reload the count
-      setFailed(code ? t(accountErrorKey(code)) : t('review.small.failed'))
+      const changed = /report_not_reviewable|report_not_found|duplicate_report/.test(String((err as { message?: string } | null)?.message ?? ''))
+      setFailed(code ? t(accountErrorKey(code)) : changed ? t('review.small.failed') : t('common.unexpectedError'))
       if (confirmed) setDone(confirmed)
     } finally {
       setBusy(false)

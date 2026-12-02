@@ -637,7 +637,8 @@
     },
     "resumeConfirm": "Kas võtta objekt tööse tagasi? Aruandeid võetakse jälle vastu ja objekt on jälle tasuline.",
     "completedBanner": "Objekt on lõpetatud, aruandeid vastu ei võeta.",
-    "pausedBanner": "Objekt on pausil, aruandeid vastu ei võeta."
+    "pausedBanner": "Objekt on pausil, aruandeid vastu ei võeta.",
+    "statusUnchanged": "Olek oli juba muudetud (näiteks teises vahekaardis). Näidatud on praegune."
   },
   "errors": {
     "authRequiredDrafts_one": "Logige selles brauseris sisse: {{count}} aruanne ootab.",
@@ -875,9 +876,9 @@
       "who": "Uue lingi annab sinu töövõtja."
     },
     "summary": {
-      "label": "Tööde käik tervikuna",
-      "percent": "Valmidus avatud etappide järgi",
-      "last": "Viimane kinnitus: {{date}}"
+      "last": "Viimane kinnitus: {{date}}",
+      "openStages_one": "Avatud on {{count}} etapp, selle valmidus: {{percent}}%",
+      "openStages_other": "Avatud on {{count}} etappi, nende keskmine valmidus: {{percent}}%"
     },
     "contractor": "Töövõtja: {{name}}"
   },
@@ -892,8 +893,9 @@
   "account": {
     "readOnly": {
       "title": "Prooviaeg on läbi, firma on ainult lugemisrežiimis.",
-      "owner": "Objektid, fotod ja aruanded on nähtavad, kuid uusi aruandeid, märkeid ja muudatusi ei salvestata. Jätkamiseks kirjutage meile.",
-      "team": "Objektid, fotod ja aruanded on nähtavad, kuid uusi aruandeid ja muudatusi ei salvestata. Küsige firma omanikult."
+      "owner": "Objektid, fotod ja aruanded on nähtavad, kuid uusi aruandeid, märkeid ja muudatusi ei salvestata. Jätkamiseks võtke meiega ühendust.",
+      "team": "Objektid, fotod ja aruanded on nähtavad, kuid uusi aruandeid ja muudatusi ei salvestata. Küsige firma omanikult.",
+      "phone": "Telefon: {{phone}}"
     },
     "summary": {
       "label": "Teie konto",
@@ -901,8 +903,9 @@
       "trialDays_other": "Prooviaega on jäänud {{count}} päeva",
       "active": "Juurdepääs on makstud",
       "readOnly": "Prooviaeg on läbi: ainult lugemine",
-      "objects": "Aktiivsed objektid: {{count}} / {{max}}",
-      "storage": "Fotod: {{used}} GB / {{max}} GB"
+      "objects": "Objektid töös või pausil: {{count}} / {{max}}",
+      "storage": "Fotod: {{used}} GB / {{max}} GB",
+      "trialLastDay": "Prooviaeg lõpeb täna"
     },
     "error": {
       "company_read_only": "Prooviaeg on läbi, firma on ainult lugemisrežiimis. Muudatust ei salvestatud.",

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SendOutcome } from '../lib/drafts'
 import { forgetLinkToken, rememberLinkProject, storedLinks, switchLink, takeLinkSession } from '../lib/linkSession'
@@ -51,7 +51,8 @@ function LinkExpiry({ at }: { at: string }) {
   const { t } = useTranslation()
   const [now] = useState(() => Date.now())
   const end = Date.parse(at)
-  if (!Number.isFinite(end)) return null
+  // past or unreadable: the link check itself says it no longer works
+  if (!Number.isFinite(end) || end <= now) return null
   const soon = end - now <= EXPIRY_WARN_MS
   return soon ? (
     <p data-link-expiry="soon" role="status" className="m-0 flex items-start gap-2 rounded-card border border-warn-border bg-warn-bg p-4 text-field font-medium text-fg">
@@ -110,13 +111,19 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   const blocked = status === 'paused' || status === 'completed' ? status : null
   const q = useLinkDrafts(token, owner, projectId, load.state === 'ready' ? load.data.worker_name : null, load.state === 'ready', blocked)
 
+  const stagesInFlight = useRef(false)
   const loadStages = useCallback(async () => {
+    // focus + online + visibilitychange fire together: one request, not three on a weak network
+    if (stagesInFlight.current) return
+    stagesInFlight.current = true
     try {
       const data = await fetchWorkerStages(token)
       rememberLinkProject('worker', owner, data.project_id, data.project_name ?? null, data.worker_name ?? null)
       setLoad({ state: 'ready', data })
     } catch (err) {
       setLoad((prev) => (prev.state === 'ready' && codeOf(err) !== 'invalid_worker_link' ? prev : { state: 'error', code: codeOf(err) }))
+    } finally {
+      stagesInFlight.current = false
     }
   }, [token, owner])
   const loadReports = useCallback(async () => {
@@ -159,6 +166,13 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
       document.removeEventListener('visibilitychange', again)
     }
   }, [blocked, loadStages])
+
+  // The owner paused / completed the object after the page loaded: a send says so → read the state now.
+  const blockedAnswer = q.drafts.some((d) => d.lastError === 'project_paused' || d.lastError === 'project_completed')
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- refetch on a server answer
+    if (blockedAnswer && !blocked) void loadStages()
+  }, [blockedAnswer, blocked, loadStages])
 
   useEffect(() => {
     if (!notice || notice.result === 'failed') return

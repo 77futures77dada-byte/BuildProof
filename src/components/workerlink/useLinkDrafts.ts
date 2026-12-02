@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { draftStore, flushQueue, nextRetryDelay, pausedHold, PAUSED_RETRY_MS, requestPersistentStorage, sendDraft, sendable, singleFlight } from '../../lib/drafts'
 import type { Draft, DraftTransport, SendOutcome } from '../../lib/drafts'
 import { draftOwnerFor, storedLinks } from '../../lib/linkSession'
@@ -165,10 +165,16 @@ export function useLinkDrafts(
     if (projectId && sendable(snap.drafts, owner, { projectId }).length) void flush(transport, owner, projectId)
   }, [transport, owner, projectId, blocked])
 
-  // The object is back in work: send what waited, right away.
+  // The object is back in work: send what waited, right away — drafts refused as «completed»
+  // too (a permanent error otherwise needs a manual tap; critic B r1).
+  const wasBlocked = useRef(blocked)
   useEffect(() => {
-    if (!blocked && projectId && objectKnown) kick()
-  }, [blocked, projectId, objectKnown, kick])
+    const before = wasBlocked.current
+    wasBlocked.current = blocked
+    if (blocked || !projectId || !objectKnown) return
+    if (before) void flush(transport, owner, projectId, true)
+    else kick()
+  }, [blocked, projectId, objectKnown, kick, transport, owner])
 
   // Retry while the page is open: on `online`, focus, and 15 s / 30 s / 1 min / 2 min; stop after 30 min.
   const [stopped, setStopped] = useState(false)

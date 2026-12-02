@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDate } from '../../lib/format'
 import type { ClientViewData } from '../../lib/linkTransport'
-import { EmptyState, PhotoViewer, ProgressBar } from '../ui'
+import { EmptyState, MonoNums, PhotoViewer, ProgressBar } from '../ui'
 import { disclaimerKeyFor } from './disclaimer'
 import { clientSummary } from '../../lib/linkTransport'
 import { stageLabel } from '../../i18n/stageLabel'
@@ -31,12 +31,12 @@ export function ClientProjectView({ data, showTitle = false }: ClientProjectView
     <div data-client-view className="flex flex-col gap-4 text-fg">
       {showTitle ? <h2 className="m-0 text-h2 font-medium [overflow-wrap:anywhere]">{data.project_name}</h2> : null}
       {summary ? (
-        <section data-client-summary aria-label={t('clientView.summary.label')} className="flex flex-col gap-2">
-          <div className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0 text-field font-medium">{t('clientView.summary.percent')}</span>
-            <span className="num shrink-0 text-h3">{summary.percent}%</span>
-          </div>
-          <ProgressBar value={summary.percent} threshold={false} thickness="thick" label={t('clientView.summary.percent')} />
+        // Only the stages the contractor opened come from the API: say so in the same line as the
+        // figure, never a big «NN%» that reads as the whole object (critic B r1).
+        <section data-client-summary className="flex flex-col gap-1">
+          <p className="m-0 text-field font-medium">
+            <MonoNums text={t('clientView.summary.openStages', { count: data.stages.length, percent: summary.percent })} />
+          </p>
           {summary.lastConfirmedAt ? (
             <p className="m-0 text-body">{t('clientView.summary.last', { date: formatDate(summary.lastConfirmedAt) })}</p>
           ) : null}

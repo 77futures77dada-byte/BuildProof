@@ -218,8 +218,8 @@ export function ProjectLayout() {
             projectId={project.id}
             action={statusAction}
             onClose={() => setStatusAction(null)}
-            onDone={(next) => {
-              setStatusDone(t(`project.statusDone.${next}`))
+            onDone={(next, changed) => {
+              setStatusDone(t(changed ? `project.statusDone.${next}` : 'project.statusUnchanged'))
               reload()
               // billing and the active-object count changed
               if (profile) void refreshAccount(profile.id, true)
