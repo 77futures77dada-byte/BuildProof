@@ -73,6 +73,7 @@ export function expiryIso(days: number, now: number): string {
 const KNOWN_ERRORS = new Set([
   'unauthorized', 'forbidden', 'invalid_display_name', 'invalid_expiry', 'project_not_found', 'worker_link_limit',
   'client_link_limit', 'link_not_found', 'invalid_visibility', 'stage_not_found', 'network',
+  'project_paused', 'export_rate_limit', 'invalid_upload_size',
 ])
 
 /** API error code → i18n key under `links.error.*` (unknown codes → generic). */
