@@ -13,11 +13,11 @@ interface StageCardProps {
 
 export function StageCard({ stage, canEdit, onCommit, historyToken }: StageCardProps) {
   return (
-    <li className="flex list-none flex-col gap-3 rounded-card border border-line bg-surface p-4 text-fg shadow-card">
+    <li className="flex list-none flex-col gap-3 rounded-card border border-line bg-surface p-4 text-fg">
       <div className="flex items-center justify-between gap-3">
         <h3 className="m-0 min-w-0 text-h3 font-medium [overflow-wrap:anywhere]">{stageLabel(stage.name)}</h3>
         {!canEdit ? (
-          <span className="shrink-0 text-h3 font-medium">
+          <span className="num shrink-0 text-h3">
             {Math.round(stage.progressPercent)}%
           </span>
         ) : null}
@@ -30,7 +30,7 @@ export function StageCard({ stage, canEdit, onCommit, historyToken }: StageCardP
           onCommit={(percent) => onCommit(stage.id, percent)}
         />
       ) : (
-        <ProgressBar value={stage.progressPercent} />
+        <ProgressBar value={stage.progressPercent} thresholdLabel />
       )}
 
       <StageHistoryPanel projectStageId={stage.id} refreshToken={historyToken} />

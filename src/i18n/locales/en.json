@@ -208,6 +208,12 @@
     "noId": "The site was not created. Try again."
   },
   "overview": {
+    "issueCols": {
+      "no": "No.",
+      "title": "Issue",
+      "due": "Due",
+      "urgency": "Urgency"
+    },
     "loading": "Loading project…",
     "loadFailed": "Could not load the project.",
     "readiness": "Progress",
@@ -587,6 +593,14 @@
     }
   },
   "project": {
+    "stamp": {
+      "label": "Title block",
+      "object": "Project",
+      "address": "Address",
+      "date": "Date",
+      "owner": "Responsible",
+      "sheet": "Sheet"
+    },
     "pause": "Pause",
     "pauseConfirm": "Pause this site? It moves down the list without red marks. Reports are still accepted.",
     "resume": "Back to work",
@@ -630,6 +644,8 @@
     "updated": "Updated",
     "countOf": "{{done}} of {{total}}",
     "clearSelection": "Clear selection",
+    "scrollBack": "Scroll stages back, {{count}} hidden",
+    "scrollForward": "Scroll stages forward, {{count}} hidden",
     "play": "Play the build",
     "playing": "Building",
     "playInterrupt": "Tap anywhere to stop",

@@ -1,19 +1,5 @@
 [
   {
-    "file": "src/components/siteLoopScene.ts",
-    "kinds": [
-      "hex"
-    ],
-    "reason": "2D-canvas illustration of the landing loop (fixed always-dark blueprint artwork, not UI chrome); canvas cannot use var(); reading 109 vars at runtime per frame is not worth it."
-  },
-  {
-    "file": "src/components/SiteLoop.tsx",
-    "kinds": [
-      "hex"
-    ],
-    "reason": "SVG artwork of the same landing loop illustration; must match the canvas palette of siteLoopScene.ts exactly; theme-independent."
-  },
-  {
     "file": "index.html",
     "kinds": [
       "hex"

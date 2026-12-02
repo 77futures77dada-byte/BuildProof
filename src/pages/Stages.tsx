@@ -10,7 +10,7 @@ import { useStageHistory } from '../hooks/useStageHistory'
 import { useLastMarks } from '../hooks/useLastMarks'
 import type { LastMark } from '../hooks/useLastMarks'
 import { formatDate, formatDateTimeSmart } from '../lib/format'
-import { Button, Disclosure, NetBar, SkeletonRows, StageRow, StatusIcon } from '../components/ui'
+import { Button, Disclosure, NetBar, SkeletonRows, StageRow, StatusIcon, MonoNums } from '../components/ui'
 import type { ChipSpec } from '../components/ui'
 import { StageMarkSheet } from '../components/report/StageMarkSheet'
 import { ErrorMessage } from '../components/ErrorMessage'
@@ -102,9 +102,9 @@ function StageHistory({ stageId, refreshToken }: { stageId: string; refreshToken
           <ul className="m-0 flex flex-col gap-2 p-0">
             {entries.map((e) => (
               <li key={e.id} className="flex list-none flex-col rounded-control bg-surface px-3 py-2">
-                <span className="text-body font-medium text-fg num-col">{t('stages.historyEntry', { from: e.oldPercent, to: e.newPercent })}</span>
+                <span className="text-body font-medium text-fg num-col"><MonoNums text={t('stages.historyEntry', { from: e.oldPercent, to: e.newPercent })} /></span>
                 <span className="text-body text-fg">
-                  <span className="num-col">{formatDateTimeSmart(e.changedAt)}</span>
+                  <span className="num-col"><MonoNums text={formatDateTimeSmart(e.changedAt)} /></span>
                   {' · '}{e.changedByName ?? t('stages.unknownUser')}
                 </span>
               </li>

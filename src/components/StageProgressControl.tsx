@@ -125,7 +125,7 @@ export function StageProgressControl({ value, label, onCommit }: StageProgressCo
           <span aria-hidden="true">+</span>
         </button>
 
-        <span aria-live="polite" className="num-col w-16 shrink-0 text-right text-h3 font-medium text-fg">
+        <span aria-live="polite" className="num w-16 shrink-0 text-right text-h3 text-fg">
           {saving ? '…' : `${shown}%`}
         </span>
       </div>

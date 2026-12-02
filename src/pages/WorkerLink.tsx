@@ -125,7 +125,7 @@ function WorkerLinkBody({ token, owner }: { token: string; owner: string }) {
           </div>
         ) : null}
         {data && data.stages.length === 0 ? (
-          <EmptyState text={t('workerLink.noStages')} who={t('workerLink.noStagesWho')} />
+          <EmptyState tool="tape" text={t('workerLink.noStages')} who={t('workerLink.noStagesWho')} />
         ) : null}
         {data && data.stages.length ? (
           <ul className="m-0 flex list-none flex-col p-0" data-link-stages>

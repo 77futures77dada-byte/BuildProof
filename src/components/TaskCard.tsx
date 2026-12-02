@@ -6,7 +6,7 @@ import type { StageOption } from '../hooks/useStageOptions'
 import type { TaskItem, TaskPatch } from '../hooks/useTasks'
 import type { TaskStatus } from '../types'
 import { formatDate, toErrorMessage } from '../lib/format'
-import { Button, FormField, StatusIcon, controlClass } from './ui'
+import { Button, FormField, StatusIcon, controlClass, MonoNums } from './ui'
 import { ErrorMessage } from './ErrorMessage'
 
 type Variant = 'worker' | 'manager' | 'readonly'
@@ -72,7 +72,7 @@ export function TaskCard({ task, variant, members, stages, onUpdate, onCompleted
 
       <p className="m-0 flex flex-wrap items-center gap-x-2 text-body font-medium text-fg">
         {overdue ? <StatusIcon kind="stale" /> : null}
-        <span className="num-col">{t('common.due', { date: formatDate(task.deadline) })}</span>
+        <span className="num-col"><MonoNums text={t('common.due', { date: formatDate(task.deadline) })} /></span>
         {overdue ? <span>{t('tasks.overdue')}</span> : null}
       </p>
       {meta ? <p className="m-0 text-body text-fg">{meta}</p> : null}

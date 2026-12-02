@@ -11,6 +11,7 @@ import { Button, FilterChips, NetBar, PhotoViewer, Sheet } from '../components/u
 import { Spinner } from '../components/Spinner'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { PhotoUploadForm } from '../components/PhotoUploadForm'
+import { CameraIcon, PhotoIcon } from '../components/icons'
 
 const UPLOAD_ROLES = new Set(['gc', 'foreman', 'worker'])
 
@@ -48,8 +49,8 @@ export function Photos() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPick} />
           <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onPick} />
-          <Button variant="primary" block onClick={() => cameraRef.current?.click()} className="sm:w-auto">{t('photos.takePhoto')}</Button>
-          <Button variant="secondary" onClick={() => galleryRef.current?.click()}>{t('today.fromGallery')}</Button>
+          <Button variant="primary" block onClick={() => cameraRef.current?.click()} className="sm:w-auto"><CameraIcon />{t('photos.takePhoto')}</Button>
+          <Button variant="secondary" onClick={() => galleryRef.current?.click()}><PhotoIcon />{t('today.fromGallery')}</Button>
         </div>
       ) : null}
 

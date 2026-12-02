@@ -123,7 +123,6 @@ check-overflow: routes=31 loads=248 overflow_failures=0 render_failures=2 page_e
 
 Предыдущий FAIL (render_failures=2, page_errors=1, ERR_NETWORK_IO_SUSPENDED, 6983 s) — машина уходила в сон. Повтор: PASS — routes=31 loads=248 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=191 a11y_small_text=101.
 
-
 ## 2026-11-27T08:46:50Z — слияние 4 групп, без legacy-bridge
 
 | check | result | key numbers |
@@ -368,6 +367,7 @@ OVERFLOW not-found signed in /no-such-page @390: scrollWidth 477 > 390; div.flex
 | check-contrast | PASS | pairs=114 failures=0 drift=0 (0s) |
 | check-ru-latin | PASS | offending=0 strings=824 (json=545, landing=279) (0s) |
 | check-overflow | PASS | routes=32 loads=320 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=8 landing_small_text=95 (194s) |
+
 ## 2026-11-27T15:31:07Z — overview-b плотность: Inter, ≤500, 1px, fit
 
 | check | result | key numbers |
@@ -424,6 +424,7 @@ check-overflow: routes=32 loads=320 overflow_failures=0 render_failures=0 page_e
 | check-contrast | PASS | pairs=116 failures=0 drift=0 (0s) |
 | check-ru-latin | PASS | offending=0 strings=850 (json=571, landing=279) (0s) |
 | check-overflow | PASS | routes=32 loads=320 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=8 landing_small_text=95 (204s) |
+
 ## 2026-11-27 — worker/client links backend
 Изменения проверены в чистой ветке `codex/worker-client-links` от `origin/main` (`64fd2b1`, включает миграцию 006). Ни одна миграция не применялась.
 | check | result | details |
@@ -534,3 +535,49 @@ Added pgTAP coverage for worker-token authorization under `search_path=public,ex
 | `git diff --check` | PASS | no whitespace errors |
 
 No schema migration was needed; the additions use current project, link, report, visibility, profile, and Auth data via the existing service-role API boundary.
+
+## 2026-12-01T19:44:38Z — de-ai-look: Чертёж (П+Л)
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (3s) |
+| build | PASS | built in 1.16s, VITE_SUPABASE_URL=fixture (18s) |
+| test | PASS | 20 passed (20); 139 passed (139) (11s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=209 allowlisted=3 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | FAIL | offending=3 strings=1019 (json=714, landing=305) (0s) |
+| check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=8 landing_small_text=133 (239s) |
+
+<details><summary>check-ru-latin: first lines of the failure</summary>
+
+```
+src/features/landing/copy/ru.ts:131 foundation: [XPS] «Утеплитель XPS 100»
+src/features/landing/copy/ru.ts:131 foundation: [XPS] «Плита пола 120 по XPS 100»
+src/features/landing/copy/ru.ts:135 electric: [N, PE] «Шины N и PE»
+check-ru-latin: offending=3 strings=1019 (json=714, landing=305)
+```
+</details>
+
+## 2026-12-01T19:55:57Z — de-ai-look после rebase на main + landing-v2
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (3s) |
+| build | PASS | built in 1.14s, VITE_SUPABASE_URL=fixture (18s) |
+| test | PASS | 20 passed (20); 139 passed (139) (11s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=210 allowlisted=3 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1035 (json=714, landing=321) (0s) |
+| check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (245s) |
+
+## 2026-12-01T20:06:23Z — de-ai-look r1 + SiteLoop на токенах
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (2s) |
+| build | PASS | built in 1.25s, VITE_SUPABASE_URL=fixture (17s) |
+| test | PASS | 20 passed (20); 139 passed (139) (11s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=210 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1036 (json=714, landing=322) (0s) |
+| check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (227s) |

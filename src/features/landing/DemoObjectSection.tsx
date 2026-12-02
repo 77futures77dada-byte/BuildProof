@@ -103,6 +103,9 @@ export function DemoObjectSection({ copy }: { copy: LandingCopy }) {
           <div className="eyebrow">{d.eyebrow}</div>
           <h2 id="object-title">{d.title}</h2>
           <p>{d.lead}</p>
+          <p className="demo-note">
+            <span className="demo-tag">{copy.hero.demoTag}</span> {d.demoNote}
+          </p>
         </div>
 
         <div className="tabs" role="tablist" aria-label={d.tabsLabel}>
@@ -193,11 +196,6 @@ export function DemoObjectSection({ copy }: { copy: LandingCopy }) {
                   {current.confirmed}%<small>{isPending(current) ? d.byReport(current.claimed) : d.acceptedSmall}</small>
                 </div>
               </div>
-              {current.state !== 'none' && (
-                <div className="photo">
-                  <span>{currentText.taken}</span>
-                </div>
-              )}
               <dl className="kv">
                 <div>
                   <dt>{d.fields.who}</dt>

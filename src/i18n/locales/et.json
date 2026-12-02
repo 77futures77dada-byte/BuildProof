@@ -208,6 +208,12 @@
     "noId": "Objekti ei loodud. Proovige uuesti."
   },
   "overview": {
+    "issueCols": {
+      "no": "Nr",
+      "title": "Probleem",
+      "due": "Tähtaeg",
+      "urgency": "Kiireloomulisus"
+    },
     "loading": "Objekti laadimine…",
     "loadFailed": "Objekti laadimine ebaõnnestus.",
     "readiness": "Valmidus",
@@ -587,6 +593,14 @@
     }
   },
   "project": {
+    "stamp": {
+      "label": "Nurgatempel",
+      "object": "Objekt",
+      "address": "Aadress",
+      "date": "Kuupäev",
+      "owner": "Vastutaja",
+      "sheet": "Leht"
+    },
     "pause": "Peata",
     "pauseConfirm": "Kas peatada objekt? See liigub loendis alla, punaseid märke pole. Aruandeid võetakse ikka vastu.",
     "resume": "Taasta töö",
@@ -630,6 +644,8 @@
     "updated": "Uuendatud",
     "countOf": "{{done}} / {{total}}",
     "clearSelection": "Tühista valik",
+    "scrollBack": "Etapid tagasi, peidus: {{count}}",
+    "scrollForward": "Etapid edasi, peidus: {{count}}",
     "play": "Mängi ehitus läbi",
     "playing": "Ehitus",
     "playInterrupt": "Peatamiseks puuduta ükskõik kus",

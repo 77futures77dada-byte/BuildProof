@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type Dispatch } from 'react'
-import { Play } from 'lucide-react'
+import { PlayIcon } from '../../components/icons'
 import { createHouseScene, type HouseScene } from './houseScene'
 import { STAGE_KIND, buildStageGroups, doneCount } from './stageElements'
 import { initialSelection, selectionReducer, type SelectionAction, type SelectionState } from './selection'
@@ -7,6 +7,9 @@ import { HOUSE_BG, STAGE_COLORS } from './palette'
 import { StageRows } from './StageRows'
 import { StageCard } from './StageCard'
 import { useHouseStrings } from './strings'
+import { StageChipStrip } from './StageChips'
+import type { Callout } from './houseAnnotations'
+import './house3d.css'
 import { STAGE_PARTS, isStagePart, type HouseRendererSnapshot, type MappedStage, type StagePart } from './types'
 
 const GROUPS = buildStageGroups()
@@ -55,8 +58,8 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
   }, [stages])
   const percents = useMemo(() => Object.fromEntries(modelStages.map(stage => [stage.part, stage.percent])) as Partial<Record<StagePart, number>>, [modelStages])
 
-  const live = useRef({ dispatch, onRendererDispose, reduced, percents, selected })
-  useEffect(() => { live.current = { dispatch, onRendererDispose, reduced, percents, selected } })
+  const live = useRef({ dispatch, onRendererDispose, reduced, percents, selected, callouts: [] as Callout[] })
+  useEffect(() => { live.current = { ...live.current, dispatch, onRendererDispose, reduced, percents, selected } })
 
   useEffect(() => {
     const root = host.current
@@ -73,7 +76,7 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
       queueMicrotask(() => setFailed(true))
       return
     }
-    scene.setProgress(live.current.percents); scene.select(live.current.selected)
+    scene.setProgress(live.current.percents); scene.select(live.current.selected); scene.setCallouts(live.current.callouts)
     sceneRef.current = scene
     return () => {
       sceneRef.current = null
@@ -86,6 +89,16 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
   useEffect(() => { sceneRef.current?.setProgress(percents) }, [percents])
   useEffect(() => { sceneRef.current?.select(selected) }, [selected])
   useEffect(() => { sceneRef.current?.setReducedMotion(reduced) }, [reduced])
+
+  // Callouts on the model: the stage being played or selected; otherwise the finished stages,
+  // the latest few only (2 on the compact model, 4 on the full one), so the model stays readable.
+  const callouts = useMemo<Callout[]>(() => {
+    const toCallout = (stage: MappedStage): Callout => ({ part: stage.part as StagePart, name: stage.name, percent: stage.percent })
+    const focus = playingPart ?? selected
+    if (focus) return modelStages.filter(stage => stage.part === focus).map(toCallout)
+    return modelStages.filter(stage => stage.percent >= 100).slice(-(compact ? 2 : 4)).map(toCallout)
+  }, [modelStages, playingPart, selected, compact])
+  useEffect(() => { live.current.callouts = callouts; sceneRef.current?.setCallouts(callouts) }, [callouts])
 
   // Esc clears the selection and stops playback.
   useEffect(() => {
@@ -117,11 +130,16 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
   const rows = stages.map(stage => `${stage.name}: ${Math.round(stage.percent)}%`).join(', ')
 
   const playButton = !failed && modelStages.length ? <button type="button" onClick={play} disabled={!!playingPart}
-          className="inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-lg bg-inverse-line px-3 text-body pointer-fine:min-h-9 text-on-inverse hover:bg-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-inverse disabled:cursor-default disabled:opacity-60">
-          <Play className="size-4" aria-hidden />{t.play}
+          className="inline-flex min-h-12 cursor-pointer items-center gap-1.5 rounded-control bg-inverse-line px-3 text-body pointer-fine:min-h-9 text-on-inverse hover:bg-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-inverse disabled:cursor-default disabled:opacity-60">
+          <PlayIcon size={16} aria-hidden />{t.play}
         </button> : null
 
-  return <section aria-label={t.title} className="overflow-hidden rounded-2xl border border-inverse-line text-on-inverse shadow-sm" style={{ background: HOUSE_BG }}>
+  const chips = modelStages.map(stage => <button key={stage.key} type="button" aria-pressed={selected === stage.part} onClick={() => toggle(stage.part as StagePart)}
+          className="inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-1.5 rounded-chip border border-inverse-line px-2.5 text-body text-on-inverse pointer-fine:min-h-9 lg:text-meta transition-colors hover:border-on-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-inverse aria-pressed:border-on-inverse aria-pressed:bg-inverse-line">
+          <span className="size-2.5 shrink-0 rounded-full" style={{ background: STAGE_COLORS[stage.part as StagePart] }} aria-hidden />{stage.name}
+        </button>)
+
+  return <section aria-label={t.title} className="overflow-hidden rounded-card border border-inverse-line text-on-inverse" style={{ background: HOUSE_BG }}>
     <div className={compact ? undefined : "lg:grid lg:grid-cols-[minmax(0,1fr)_17rem]"}>
       {!failed
         ? <div ref={host} className={compact ? "house3d-canvas house3d-canvas--fit w-full" : "house3d-canvas w-full"} style={height ? { height } : undefined} role="img" aria-label={t.modelLabel(rows)} />
@@ -142,17 +160,14 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
       </aside>
     </div>
     <div className={compact ? "space-y-2 border-t border-inverse-line p-3" : "space-y-4 border-t border-inverse-line p-4"}>
-      <div role="group" aria-label={t.stageLegend} className={compact ? "flex gap-1.5 overflow-x-auto pb-1" : "flex flex-wrap gap-1.5"}>
-        {modelStages.map(stage => <button key={stage.key} type="button" aria-pressed={selected === stage.part} onClick={() => toggle(stage.part as StagePart)}
-          className="inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-inverse-line px-2.5 text-body text-on-inverse pointer-fine:min-h-9 lg:text-meta transition-colors hover:border-on-inverse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-on-inverse aria-pressed:border-on-inverse aria-pressed:bg-inverse-line">
-          <span className="size-2.5 shrink-0 rounded-full" style={{ background: STAGE_COLORS[stage.part as StagePart] }} aria-hidden />{stage.name}
-        </button>)}
-      </div>
+      {compact
+        ? <StageChipStrip label={t.stageLegend}>{chips}</StageChipStrip>
+        : <div role="group" aria-label={t.stageLegend} className="flex flex-wrap gap-1.5">{chips}</div>}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ul aria-label={t.stateLegend} className="flex flex-wrap gap-x-4 gap-y-1 text-body text-on-inverse lg:text-meta">
-          <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 rounded bg-on-inverse shadow-[0_0_6px_1px_rgba(255,255,255,.7)]" aria-hidden />{t.ready} {compact ? null : <span className="text-on-inverse">({t.readyHint})</span>}</li>
-          <li className="flex items-center gap-1.5"><span className="flex h-0.5 w-5 overflow-hidden rounded" aria-hidden><span className="w-1/2 bg-on-inverse" /><span className="w-1/2 bg-inverse-line" /></span>{t.working} {compact ? null : <span className="text-on-inverse">({t.workingHint})</span>}</li>
-          <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 rounded bg-inverse-line" aria-hidden />{t.notStarted} {compact ? null : <span className="text-on-inverse">({t.notStartedHint})</span>}</li>
+          <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-on-inverse" aria-hidden />{t.ready} {compact ? null : <span className="text-on-inverse">({t.readyHint})</span>}</li>
+          <li className="flex items-center gap-1.5"><span className="flex h-0.5 w-5 overflow-hidden" aria-hidden><span className="w-1/2 bg-on-inverse" /><span className="w-1/2 bg-inverse-line" /></span>{t.working} {compact ? null : <span className="text-on-inverse">({t.workingHint})</span>}</li>
+          <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-inverse-line" aria-hidden />{t.notStarted} {compact ? null : <span className="text-on-inverse">({t.notStartedHint})</span>}</li>
         </ul>
         {compact ? null : playButton}
       </div>
