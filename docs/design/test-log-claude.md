@@ -188,3 +188,17 @@ check-overflow: routes=40 loads=400 overflow_failures=0 render_failures=0 page_e
 | check-overflow | PASS | routes=40 loads=400 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (235s) |
 | check-lang-mix | PASS | routes=18 loads=54 findings=0 (131s) |
 | check-link-sheets | PASS | cases=4 failures=0 (16s) |
+
+## 2026-12-02T22:46:45Z — typography and air: review fixes
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (2s) |
+| build | PASS | built in 1.08s, VITE_SUPABASE_URL=fixture (19s) |
+| test | PASS | 23 passed (23); 164 passed (164) (10s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=219 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1148 (json=803, landing=345) (0s) |
+| check-overflow | PASS | routes=40 loads=400 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (237s) |
+| check-lang-mix | PASS | routes=18 loads=54 findings=0 (126s) |
+| check-link-sheets | PASS | cases=4 failures=0 (15s) |

@@ -185,12 +185,14 @@ function measure() {
   const tightText = []
   // A box that hides what sticks out of it (overflow hidden / clip) up to the nearest scroll
   // container: text or a control pushed past its edge is cut (e.g. ET/RU/EN squeezed by the logo).
-  const cutBy = (el, rect) => {
-    for (let e = el.parentElement; e && e !== document.documentElement; e = e.parentElement) {
+  // `start`: the first box that may clip (a text's own parent clips it; a control is clipped by its
+  // ancestors). An absolutely positioned box is clipped only from its containing block up.
+  const cutBy = (start, rect, abs0 = false) => {
+    let abs = abs0
+    for (let e = start; e && e !== document.documentElement; e = e.parentElement) {
       const s = getComputedStyle(e)
       if (s.position === 'fixed') return null
-      const sx = /(auto|scroll)/.test(s.overflowX)
-      const sy = /(auto|scroll)/.test(s.overflowY)
+      if (abs && s.position === 'static') continue // not its containing block: neither clips nor scrolls it
       const hx = /(hidden|clip)/.test(s.overflowX)
       const hy = /(hidden|clip)/.test(s.overflowY)
       if (hx || hy) {
@@ -199,7 +201,8 @@ function measure() {
         if (hx && (rect.right > b.right + 1 || rect.left < b.left - 1)) return describe(e)
         if (hy && (rect.bottom > b.bottom + 1 || rect.top < b.top - 1)) return describe(e)
       }
-      if (sx || sy) return null // reachable by scrolling from here on
+      if (/(auto|scroll)/.test(s.overflowX) || /(auto|scroll)/.test(s.overflowY)) return null // reachable by scrolling from here on
+      abs = s.position === 'absolute'
     }
     return null
   }
@@ -207,45 +210,65 @@ function measure() {
     if (!visible(el)) continue
     const r = el.getBoundingClientRect()
     if (r.width <= 2 || r.height <= 2) continue
-    const by = cutBy(el, r)
+    const by = cutBy(el.parentElement, r, getComputedStyle(el).position === 'absolute')
     if (by) clippedText.push(`${el.tagName.toLowerCase()} «${(el.textContent || el.value || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 24)}» cut by ${by}`)
   }
-  const lineCount = (node) => {
-    const range = document.createRange()
-    range.selectNodeContents(node)
-    const tops = new Set([...range.getClientRects()].filter((q) => q.width > 0 && q.height > 0).map((q) => Math.round(q.top)))
-    return tops.size
+  // Lines are counted per block (paragraph, list item, flex item), across all its inline pieces
+  // (<b>, links, figures), so a paragraph made of several text nodes is measured as a whole.
+  const blockOf = (el) => {
+    for (let e = el; e && e !== document.body; e = e.parentElement) {
+      const d = getComputedStyle(e).display
+      if (d !== 'inline') return e
+    }
+    return document.body
   }
+  const blocks = new Map() // block → { tops: number[], label }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const el = n.parentElement
-    if (!el || seen.has(el) || !n.textContent.trim()) continue
+    if (!el || !n.textContent.trim()) continue
     if (el.closest('script, style, noscript, svg, [aria-hidden="true"]')) continue
-    seen.add(el)
     if (!visible(el)) continue
     const r = el.getBoundingClientRect()
     if (r.width <= 2 || r.height <= 2) continue
+    const label = `${el.tagName.toLowerCase()} «${n.textContent.trim().replace(/\s+/g, ' ').slice(0, 32)}»`
+    const range = document.createRange()
+    range.selectNodeContents(n)
+    const pieces = [...range.getClientRects()].filter((q) => q.width > 0 && q.height > 0)
+    const tr = range.getBoundingClientRect()
+    // cut: the text's own box and every clipping box above it (truncate / line clamp on any ancestor
+    // leaves the laid-out text sticking out of that box)
+    const by = tr.width > 0 && tr.height > 0 ? cutBy(el, tr) : null
+    if (by && !el.closest('button, a[href], select')) clippedText.push(`${label} cut by ${by}`)
+    const block = blockOf(el)
+    const entry = blocks.get(block) ?? { tops: [], label }
+    for (const q of pieces) entry.tops.push(q.top)
+    blocks.set(block, entry)
+    if (seen.has(el)) continue
+    seen.add(el)
     const cs = getComputedStyle(el)
     const size = parseFloat(cs.fontSize)
     if (Number(cs.fontWeight) > 500) heavyText.push(`${el.tagName.toLowerCase()} ${cs.fontWeight} «${n.textContent.trim().slice(0, 24)}»`)
     if (size < minText) smallText.push(`${el.tagName.toLowerCase()} ${size}px «${n.textContent.trim().slice(0, 24)}»`)
-    const label = `${el.tagName.toLowerCase()} «${n.textContent.trim().replace(/\s+/g, ' ').slice(0, 32)}»`
     const ellipsis = cs.textOverflow === 'ellipsis' || (cs.whiteSpace === 'nowrap' && /(hidden|clip)/.test(cs.overflowX))
     if (ellipsis && el.scrollWidth > el.clientWidth + 1) clippedText.push(`${label} ${el.scrollWidth}>${el.clientWidth}px wide`)
-    {
-      const range = document.createRange()
-      range.selectNodeContents(n)
-      const tr = range.getBoundingClientRect()
-      const by = tr.width > 0 && tr.height > 0 ? cutBy(el, tr) : null
-      if (by && !el.closest('button, a[href], select')) clippedText.push(`${label} cut by ${by}`)
-    }
     const clamp = cs.webkitLineClamp ?? cs.getPropertyValue('-webkit-line-clamp')
     if (clamp && clamp !== 'none' && el.scrollHeight > el.clientHeight + 1) clippedText.push(`${label} clamped to ${clamp} lines`)
-    if (size < 20 && !el.closest('h1, h2, h3, h4, h5, h6') && lineCount(n) >= 2) {
-      const lh = cs.lineHeight === 'normal' ? 1.2 : parseFloat(cs.lineHeight) / size
-      // 0.005 tolerance: computed line heights are rounded (23.4 px / 18 px = 1.2999)
-      if (lh < 1.295) tightText.push(`${label} ${size}px/${lh.toFixed(2)}`)
-    }
+  }
+  // tight: running text (< 20 px, not a heading) on two or more lines with line height below 1.3
+  for (const [block, { tops, label }] of blocks) {
+    if (block.closest('h1, h2, h3, h4, h5, h6')) continue
+    const cs = getComputedStyle(block)
+    const size = parseFloat(cs.fontSize)
+    if (!(size < 20)) continue
+    const lh = cs.lineHeight === 'normal' ? 1.2 : parseFloat(cs.lineHeight) / size
+    // pieces on one line differ by a few px (baselines of mixed fonts): a new line starts half a line lower
+    const sorted = [...tops].sort((a, b) => a - b)
+    let lines = 0
+    let last = -Infinity
+    for (const top of sorted) if (top - last > (lh * size) / 2) { lines += 1; last = top }
+    // 0.005 tolerance: computed line heights are rounded (23.4 px / 18 px = 1.2999)
+    if (lines >= 2 && lh < 1.295) tightText.push(`${label} ${size}px/${lh.toFixed(2)}`)
   }
   const rootEl = document.getElementById('root')
   return {
@@ -342,14 +365,27 @@ async function runJob({ scheme, width, role }) {
     const box = document.createElement('div')
     box.style.cssText = 'width:60px;overflow:hidden;display:flex'
     box.innerHTML = '<button style="flex-shrink:0;width:48px">AA</button><button style="flex-shrink:0;width:48px">selftest-squeezed</button>'
-    document.getElementById('root').append(cut, tight, box)
+    // a paragraph of several inline pieces, each on its own line; a box clipping its own text;
+    // an absolute child that sticks out of a clipping box which is not its containing block (not cut)
+    const pieces = document.createElement('p')
+    pieces.style.cssText = 'width:70px;font-size:17px;line-height:1.1'
+    pieces.innerHTML = 'selftest-pieces <b>bb</b> <i>cc</i>'
+    const self = document.createElement('p')
+    self.style.cssText = 'width:90px;height:20px;overflow:hidden;font-size:17px;line-height:1.5'
+    self.textContent = 'selftest-self words that wrap below the box'
+    const abs = document.createElement('div')
+    abs.style.cssText = 'position:relative;height:60px'
+    abs.innerHTML = '<div style="overflow:hidden;width:50px;height:20px"><span style="position:absolute;left:0;top:30px;white-space:nowrap">selftest-abs is not clipped</span></div>'
+    document.getElementById('root').append(cut, tight, box, pieces, self, abs)
   })
   const planted = await page.evaluate(measure)
   await ctx.close()
   const ok = clean.rootText > 0
     && stripped.offenders.length === clean.offenders.length && stripped.scrollWidth === clean.scrollWidth
     && planted.scrollWidth > planted.innerWidth && planted.offenders.some((o) => o.sel.includes('selftest-wide'))
-    && planted.clippedText.some((c) => c.includes('selftest-cut')) && planted.clippedText.some((c) => c.includes('selftest-squeezed')) && planted.tightText.some((c) => c.includes('selftest-tight'))
+    && planted.clippedText.some((c) => c.includes('selftest-cut')) && planted.clippedText.some((c) => c.includes('selftest-squeezed'))
+    && planted.clippedText.some((c) => c.includes('selftest-self')) && !planted.clippedText.some((c) => c.includes('selftest-abs'))
+    && planted.tightText.some((c) => c.includes('selftest-pieces')) && planted.tightText.some((c) => c.includes('selftest-tight'))
     && !clean.clippedText.length && !clean.tightText.length
   if (!ok) {
     console.error('check-overflow: SELF-TEST FAILED — detector is not trustworthy', JSON.stringify({ clean, stripped, planted }).slice(0, 800))
@@ -357,7 +393,7 @@ async function runJob({ scheme, width, role }) {
     await new Promise((r) => server.httpServer.close(r))
     process.exit(1)
   }
-  console.log('self-test: planted 900px element, cut text, squeezed control and tight text detected; scroll-strip content ignored.')
+  console.log('self-test: planted 900px element, cut / squeezed / self-clipped text and tight text (one or several pieces) detected; scroll-strip content and an absolute child outside its clipper ignored.')
 }
 
 // Send button of the worker report sheet must be fully on screen without
