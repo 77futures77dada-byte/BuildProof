@@ -3,8 +3,26 @@ import { bearer, clients, publicError, UUID, type ApiRequest, type ApiResponse }
 
 const MAX_FILE = 2 * 1024 * 1024
 const MAX_TOTAL = 3 * 1024 * 1024
+const MAX_BODY_BYTES = 4.5 * 1024 * 1024
 const MIME_EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 type PhotoInput = { base64?: unknown; content_type?: unknown }
+
+function bodyTooLarge(req: ApiRequest) {
+  const raw = req.headers['content-length'] ?? req.headers['Content-Length']
+  const value = Array.isArray(raw) ? raw[0] : raw
+  if (value !== undefined) {
+    if (!/^\d+$/.test(value)) return true
+    if (Number(value) > MAX_BODY_BYTES) return true
+  }
+  try { return Buffer.byteLength(JSON.stringify(req.body ?? null)) > MAX_BODY_BYTES }
+  catch { return true }
+}
+
+function isDefiniteRpcError(error: { code?: string } | null | undefined) {
+  if (!error || /timeout|timed out|network|fetch failed|connection|socket|econn|etimedout/i.test(error.message ?? '')) return false
+  if (typeof error.code !== 'string' || !/^[0-9A-Z]{5}$/.test(error.code)) return false
+  return !error.code.startsWith('08') && !['57014','57P01','57P02','57P03','PGRST003'].includes(error.code)
+}
 
 function imageOk(data: Buffer, mime: string) {
   if (mime === 'image/jpeg') return data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff
@@ -15,6 +33,7 @@ function imageOk(data: Buffer, mime: string) {
 export function createWorkerLinkSubmitHandler(getClients: typeof clients = clients) {
   return async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' })
+  if (bodyTooLarge(req)) return res.status(413).json({ error: 'request_body_too_large' })
   const token = bearer(req)
   if (!token || token.length < 32 || token.length > 128) return res.status(401).json({ error: 'invalid_worker_link' })
   const body = req.body && typeof req.body === 'object' ? req.body as Record<string, unknown> : {}
@@ -52,7 +71,8 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
   if (reservationError) {
     const code = publicError(reservationError)
     return res.status(code === 'worker_link_rate_limit' ? 429 : code === 'invalid_worker_link' ? 401
-      : code === 'worker_link_upload_in_progress' ? 409 : code === 'company_read_only' ? 403 : 400)
+      : code === 'worker_link_upload_in_progress' || code === 'project_completed' ? 409
+        : code === 'company_read_only' ? 403 : 400)
       .json({ error: code })
   }
   if (reservation && reservation.reserved === false) {
@@ -80,14 +100,17 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
     p_token: token, p_stage_id: body.stage_id, p_claimed_percent: claimed,
     p_taken_at: takenTime === null ? null : new Date(takenTime).toISOString(),
     p_device_time: new Date(deviceTime).toISOString(), p_photo_paths: uploaded,
-    p_phash: hash, p_client_request_id: body.client_request_id,p_decrease_reason: decreaseReason,
+    p_content_hash: hash, p_client_request_id: body.client_request_id,p_decrease_reason: decreaseReason,
   })
   if (error) {
+    if (!isDefiniteRpcError(error)) {
+      return res.status(503).json({ error: 'submission_outcome_unknown', client_request_id: body.client_request_id })
+    }
     await admin.storage.from('project-photos').remove(uploaded)
     await admin.rpc('cancel_worker_link_report_upload', { p_token: token, p_client_request_id: body.client_request_id })
     const code = publicError(error)
     return res.status(code === 'worker_link_rate_limit' ? 429 : code === 'invalid_worker_link' ? 401
-      : code === 'company_read_only' ? 403 : 400).json({ error: code })
+      : code === 'project_completed' ? 409 : code === 'company_read_only' ? 403 : 400).json({ error: code })
   }
   if (data?.duplicate_request) await admin.storage.from('project-photos').remove(uploaded)
   return res.status(200).json(data)

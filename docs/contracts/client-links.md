@@ -36,11 +36,11 @@ Requires an owning GC JWT. Body: `{"project_id":"uuid","stage_id":"uuid","visibl
 
 ### `GET /api/client-view`
 
-Public client view. `Authorization: Bearer <client-link-token>`. Returns `{project_id, project_name, disclaimer, contractor_contact:{name,email,phone}, stages:[{stage_id,name,confirmed_percent,updated_at,photos:[{path,url}]}]}`. Contact values come from the owning GC's existing profile and Auth account (`full_name`, email, phone); any missing value is `null`. The current company schema has no separate contractor contact settings. No sample or fallback contact details are fabricated. Errors: `invalid_client_link`, `contractor_contact_unavailable`, `server_misconfigured`.
+Public client view. `Authorization: Bearer <client-link-token>`. Returns `{project_id, project_name, disclaimer, contractor_contact:{name}, stages:[{stage_id,name,confirmed_percent,updated_at,photos:[{path,url}]}]}`. `contractor_contact.name` comes from the owning GC's profile and is `null` if no name is available. Email and phone are not returned. Photo paths must begin with this project's ID; legacy rows with another prefix are omitted before signing. Errors: `invalid_client_link`, `contractor_contact_unavailable`, `server_misconfigured`.
 
 ### `POST /api/client-view`
 
-Owner preview. Requires the owning GC JWT and body `{"project_id":"uuid"}`. Calls the same `client_project_view` RPC, returns the same `contractor_contact` fields (each nullable), and applies the same photo URL signing as GET. Errors: `unauthorized`, `forbidden`, `invalid_project_id`, `project_not_found`, `contractor_contact_unavailable`.
+Owner preview. Requires the owning GC JWT and body `{"project_id":"uuid"}`. Calls the same `client_project_view` RPC, returns the same name-only `contractor_contact`, and applies the same project-path validation and photo URL signing as GET. Errors: `unauthorized`, `forbidden`, `invalid_project_id`, `project_not_found`, `contractor_contact_unavailable`.
 
 ## Database RPCs
 

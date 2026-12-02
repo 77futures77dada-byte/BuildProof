@@ -20,15 +20,15 @@ Source of the rules: `buildproof-decisions.md` §2, §5.
 | `device_time` | timestamptz | phone clock when the report was created (it may be queued offline) |
 | `uploaded_at` | timestamptz default now() | server time of arrival |
 | `photo_path` | text | storage path in `project-photos` |
-| `phash` | text, null | perceptual hash (64-bit, hex). Used only as a duplicate **signal** |
-| `duplicate_of` | uuid → `stage_reports.id`, null | set when `phash` matches a report in the same project |
+| `content_hash` | text, null | SHA-256 hex digest of uploaded image bytes; exact-byte duplicate signal, not a perceptual hash |
+| `duplicate_of` | uuid → `stage_reports.id`, null | set when `content_hash` matches a report in the same project |
 | `decrease_reason` | enum `rework` \| `count_error` \| `demolition`, null | required when `claimed_percent` < `previous_confirmed_percent` |
 | `reviewed_by` | uuid → `profiles.id`, null | |
 | `reviewed_at` | timestamptz, null | |
 | `review_note` | text, null | reason when returned (`rejected`) |
 | `client_request_id` | uuid unique | generated on the phone. Makes retries from the offline queue idempotent |
 
-The deployed schema retains the original `old_percent` / `new_percent` / `reporter_id` columns and adds `claimed_percent`, `previous_confirmed_percent`, `worker_link_id`, EXIF/device/server timestamps, `phash`, `duplicate_of`, and `client_request_id`. A worker link has no `profiles` row; its reports are queried by its own `worker_link_id` only. See [worker-links.md](worker-links.md) for endpoints and limits.
+The deployed schema retains the original `old_percent` / `new_percent` / `reporter_id` columns and adds `claimed_percent`, `previous_confirmed_percent`, `worker_link_id`, EXIF/device/server timestamps, `content_hash`, `duplicate_of`, and `client_request_id`. New values are SHA-256 over image bytes. Legacy digests are retained during the rename; their algorithm is not guaranteed. There is no perceptual hash. A worker link has no `profiles` row; its reports are queried by its own `worker_link_id` only. See [worker-links.md](worker-links.md) for endpoints and limits.
 
 ## 2. Settings
 
@@ -38,15 +38,19 @@ The deployed schema retains the original `old_percent` / `new_percent` / `report
 
 ## 3. Status rules (server-side, in one RPC)
 
-`submit_stage_report(p_link_token | auth, p_project_stage_id, p_claimed, p_taken_at, p_device_time, p_photo_path, p_phash, p_decrease_reason, p_client_request_id)`:
+`submit_stage_report(p_project_stage_id, p_claimed, p_comment, p_photo_paths)` is the authenticated account RPC. Worker-link submission is `submit_worker_link_report(..., p_content_hash, p_client_request_id, ...)` through the service-role API.
 
-1. `jump = claimed − current confirmed`.
-2. `jump > review_threshold` → `pending`. The stage's confirmed value does not change.
-3. `0 ≤ jump ≤ threshold` → `accepted`, `confirmed_percent = claimed`, and the stage value moves. The UI labels it «принято» (from the crew, not reviewed).
-4. `claimed < confirmed` → requires `decrease_reason`. Then `accepted`; the stage value moves down and a `stage_history` row is written with the reason.
+1. `jump = abs(claimed - last confirmed percent)`.
+2. `jump > review_threshold` → `pending`. The stage's confirmed value does not change. Unconfirmed claims are always compared to the last confirmed value.
+3. `jump ≤ threshold` → `accepted`, `confirmed_percent = claimed`, and the stage value moves. The UI labels it «принято» (from the crew, not reviewed).
+4. `claimed < current stage value` → requires `decrease_reason`. Then `accepted`; the stage value moves down and a `stage_history` row is written with the reason.
 5. The same `client_request_id` again returns the existing row (no duplicate).
 
-`review_stage_report(p_report_id, p_decision 'confirm' | 'reject', p_note)` → `confirmed` (the stage value becomes `claimed`) or `rejected`.
+`review_stage_report(p_report_id, p_decision 'confirm' | 'reject', p_note)` → `confirmed` or `rejected`. A stale pending report below the current stage value is confirmed without changing the stage; it keeps `confirmed_percent` at the current stage value and receives `review_note='confirmed_without_stage_rollback'`.
+
+`owner_mark_stage_progress(p_stage_id, p_percent)` records owner-entered progress as a confirmed `stage_reports` row. `update_stage_progress` uses the same reporting/history path for GC and foremen. History is recorded only when the stage value changes; pending reports never write `stage_history`.
+
+Completed projects reject report writes with `project_completed`. The owning GC completes through `complete_project(p_project_id)`; `resume_project(p_project_id)` explicitly reopens a paused or completed project. Direct authenticated status updates to `completed` are rejected.
 `review_worker_day(p_worker_link_id, p_date)` confirms all `pending` and `accepted` reports of one worker for one day in one transaction (batch confirmation).
 
 There is no automatic confirmation. **Escalation** (backend trigger or cron): a `pending` report older than 24 h notifies the foreman (`manager`); after another 24 h it notifies the owner (`gc`).
@@ -62,7 +66,7 @@ There is no automatic confirmation. **Escalation** (backend trigger or cron): a 
 
 ## 5. Open questions for Codex
 
-1. Does phash run on the client (smaller upload, but the client can forge it) or in an Edge Function?
+1. Perceptual duplicate detection is not implemented. Decide separately whether to add a perceptual hash; current `content_hash` is SHA-256 over image bytes only.
 2. Can `other_device_seen_at` be detected without fingerprinting? (Proposal: a random device id in localStorage, sent with each report.)
 3. Is the 24 h / 48 h escalation sent through push (PWA) + e-mail, and which e-mail provider? (The landing «Ваши данные» block needs the name.)
 4. Should `accepted` small reports keep counting toward the main figure if the foreman later returns them (`rejected`)? Proposal: yes, until rejected; on reject the stage goes back to `previous_confirmed_percent`.

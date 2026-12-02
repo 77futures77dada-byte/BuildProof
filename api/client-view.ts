@@ -4,15 +4,20 @@ import { contractorContact } from './_lib/link-page-data.ts'
 type ClientView = {
   project_id?: string
   stages?: Array<{ photos?: Array<{ path: string; url?: string | null }> }>
-  contractor_contact?: { name: string | null; email: string | null; phone: string | null }
+  contractor_contact?: { name: string | null }
 }
 
 async function signPhotos(admin: ReturnType<typeof clients>['admin'], data: ClientView | null) {
   for (const stage of data?.stages ?? []) {
-    const paths = (stage.photos ?? []).map((photo: { path: string }) => photo.path)
-    if (!paths.length) continue
+    const projectId = data?.project_id
+    const photos = (stage.photos ?? []).filter((photo) => {
+      if (!projectId || typeof photo.path !== 'string') return false
+      return photo.path.split('/')[0] === projectId && !photo.path.split('/').includes('..')
+    })
+    const paths = photos.map((photo) => photo.path)
+    if (!paths.length) { stage.photos = []; continue }
     const { data: signed } = await admin.storage.from('project-photos').createSignedUrls(paths, 300)
-    stage.photos = stage.photos.map((photo: { path: string }, index: number) => ({
+    stage.photos = photos.map((photo, index) => ({
       ...photo, url: signed?.[index]?.signedUrl ?? null,
     }))
   }
@@ -24,22 +29,17 @@ async function addContractorContact(admin: ReturnType<typeof clients>['admin'], 
   const projectId = data.project_id
   const { data: project, error: projectError } = await admin.from('projects').select('company_id').eq('id',projectId).maybeSingle()
   if (projectError || !project) throw new Error('contractor_contact_unavailable')
-  const { data: profile, error: profileError } = await admin.from('profiles').select('id,full_name')
+  const { data: profile, error: profileError } = await admin.from('profiles').select('full_name')
     .eq('company_id',project.company_id).eq('role','gc').order('id').limit(1).maybeSingle()
   if (profileError) throw new Error('contractor_contact_unavailable')
-  let account = null
-  if (profile?.id) {
-    const result = await admin.auth.admin.getUserById(profile.id)
-    if (result.error) throw new Error('contractor_contact_unavailable')
-    account = result.data.user
-  }
-  return { ...data, contractor_contact: contractorContact(profile,account) }
+  return { ...data, contractor_contact: contractorContact(profile) }
 }
 
-export default async function handler(req: ApiRequest, res: ApiResponse) {
+export function createClientViewHandler(getClients: typeof clients = clients) {
+return async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' })
   let admin
-  try { admin = clients().admin } catch { return res.status(500).json({ error: 'server_misconfigured' }) }
+  try { admin = getClients().admin } catch { return res.status(500).json({ error: 'server_misconfigured' }) }
   if (req.method === 'GET') {
     const token = bearer(req)
     if (!token || token.length < 32 || token.length > 128) return res.status(401).json({ error: 'invalid_client_link' })
@@ -60,3 +60,6 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   try { return res.status(200).json(await signPhotos(caller.admin, await addContractorContact(caller.admin,data))) }
   catch { return res.status(500).json({ error: 'contractor_contact_unavailable' }) }
 }
+}
+
+export default createClientViewHandler()
