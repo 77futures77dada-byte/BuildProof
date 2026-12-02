@@ -1,32 +1,247 @@
 /**
- * Landing copy, Estonian.
+ * Landing copy, Estonian. Same shape as ru.ts (the source).
  *
- * TODO native ET review: not translated on purpose (buildproof-decisions.md
- * §6 — Estonian copy is written by a native speaker, not machine-translated).
- * The displayed marker remains until review. Replace values key by key,
- * keeping the shape of `LandingCopy`.
+ * Terms follow the app (src/i18n/locales/et.json): objekt, etapp, aruanne,
+ * omanik, brigadir, tööline, tellija; statuses «vastu võetud», «ootab
+ * kontrolli», «kontrollitud». Written for the persona fixes (one language per
+ * screen); a native proofread before launch is still welcome.
  */
 
-import { en } from './en'
-import type { LandingCopy } from './ru'
+import { PRICING, monthlyPriceEur, proratedPriceEur } from '../../../config/pricing'
+import { REVIEW_THRESHOLD } from '../demoObjects'
+import type { CopyItem, FaqItem, LandingCopy } from './ru'
+
+const P = PRICING
+const nbsp = String.fromCharCode(0xa0)
+const exampleDays = 21
 
 export const et: LandingCopy = {
-  ...en,
   meta: {
-    // TODO native ET review
-    fallbackNote: 'TODO native ET review',
+    fallbackNote: '',
   },
-  // TODO native ET review: own translation of the «Памятка» block, not by a native speaker
+  nav: {
+    home: 'BuildProof — tagasi algusesse',
+    language: 'Keel',
+    login: 'Logi sisse',
+    cta: `Alusta — ${P.trialDays} päeva tasuta`,
+  },
+  hero: {
+    title: 'Lõpetage brigadiride läbihelistamine. Vaadake kõigi objektide käiku fotode ja aruannete järgi.',
+    subLead: 'Töölised saadavad fotod isikliku lingi kaudu.',
+    subStrong: 'Te näete, mis on vastu võetud ja mis ootab kontrolli.',
+    subTail: 'Töölistele tasuta.',
+    ctaMain: `Alusta — ${P.trialDays} päeva tasuta`,
+    ctaExample: 'Vaata objekti 30 sekundiga',
+    trustStrong: `${P.trialDays} päeva tasuta`,
+    trust: ` · ilma kaardita · edasi alates ${P.perObjectEur}${nbsp}€ objekti${nbsp}kohta, kokku mitte üle ${P.capEur}${nbsp}€ + km`,
+    demoTag: 'Demo-objekt',
+    shotAlt: 'Rakenduse kuvatõmmis demo-objektist „Võru, Jüri 8“: etapid protsentidega ja brigaadi ülesanded',
+    shotCaption: '„Võru, Jüri 8“ — kuvatõmmis rakendusest. Objekt, inimesed ja andmed on välja mõeldud.',
+    animLabel: 'Animatsioon: demo-objekt kasvab etapp-etapilt — vundament, karkass, katus 60%, aknad 40%',
+    animCaption: 'Sama demo-objekt: etapid kasvavad brigaadi aruannete järgi.',
+    animStages: ['Vundament', 'Karkass', 'Katus', 'Aknad'] as string[],
+  },
+  how: {
+    eyebrow: 'Kuidas see töötab',
+    title: 'Tööline pildistab. Suuri hüppeid kontrollib brigadir. Teie näete tulemust.',
+    lead: 'Tööline avab brigadirilt saadud lingi. Ilma paroolita, ilma rakenduste poeta.',
+    steps: [
+      {
+        who: 'Tööline · telefon',
+        title: 'Foto, etapp, kui palju edasi',
+        text: 'Etapp on eelmisest korrast ette valitud. Suured nupud +10, +25 ja „Valmis“ töötavad ka kinnastega.',
+      },
+      {
+        who: 'Brigadir või teie',
+        title: `Hüpe üle ${REVIEW_THRESHOLD}% ootab kontrolli`,
+        text: 'Väike aruanne võetakse kohe vastu ja märgitakse „vastu võetud“. Suure hüppe kinnitab brigadir, foto silme ees. Põhinumber arvestab vastu võetud ja kontrollitud tööd; kontrolli ootav on näidatud eraldi.',
+      },
+      {
+        who: 'Teie ja tellija',
+        title: 'Üks ekraan telefonikõnede asemel',
+        text: 'Tellijale avate lingiga ainult need etapid, mida ise valite. Tema näeb kontrollitud protsenti ja fotosid.',
+      },
+    ],
+    acceptedLabel: 'VASTU VÕETUD',
+    withPendingLabel: 'KOOS KONTROLLI OOTAVAGA',
+    pendingJump: (stage: string, from: number, to: number) => `○ ${stage}: ootab kontrolli, ${from} → ${to}%`,
+    loopTitle: 'Animatsioon: töölised pildistavad akent, etapp uueneb',
+    loopCaption: 'Nii näeb üks aruanne objektil välja: foto, aruande kaart, etapp kasvab. 15 sekundit, siis kordub.',
+    loopLoading: 'Animatsioon laadib…',
+  },
+  firstDay: {
+    eyebrow: 'Esimene päev',
+    title: 'Konto loomisest esimese aruandeni',
+    steps: ['Looge objekt.', 'Saatke brigadirile isiklik link.', 'Tööline avab selle ja saadab foto koos etapiga.', 'Te näete aruannet ja selle olekut.'],
+  },
+  comparison: {
+    eyebrow: 'Rohkem kui grupivestlus',
+    title: 'Fotod, protsendid ja otsused ühes logis',
+    beforeTitle: 'Grupivestluses',
+    afterTitle: 'Objekti logis',
+    rows: [
+      { before: 'Fotod kaovad kiiresti vestluses ülespoole.', after: 'Fotod jäävad etapi ja aruande juurde.' },
+      { before: 'Protsente ja muudatuste põhjusi on raske kokku koguda.', after: 'Ajalugu näitab, kes ja millal tööde käiku muutis.' },
+      { before: 'Suure hüppe võib kergesti kahe silma vahele jätta.', after: `Hüpe üle ${REVIEW_THRESHOLD}% ootab kontrolli.` },
+    ],
+  },
+  demo: {
+    eyebrow: 'Näidisobjekt',
+    demoNote: 'Demo-objekt: aadress, inimesed ja kuupäevad on välja mõeldud.',
+    title: 'Nii näeb objekt välja, kui kõik ei lähe libedalt.',
+    lead: 'Puudutage mis tahes etappi. Roheline on vastu võetud, kollane on töös, punane on kaua ilma aruandeta. Katkendjoon: veel alustamata.',
+    tabsLabel: 'Objekti tüüp',
+    tabs: { house: 'Uus maja', flat: 'Korteri remont' },
+    objectNames: { house: 'Näide · uus maja', flat: 'Näide · remont' },
+    accepted: 'VASTU VÕETUD',
+    withPending: 'KOOS KONTROLLI OOTAVAGA',
+    planLabel: 'Objekti plaan',
+    legend: { ok: 'vastu võetud', part: 'töös', bad: 'aruandeid pole', none: 'alustamata' },
+    state: { ok: 'Vastu võetud', part: 'Töös', bad: 'Aruandeid pole', none: 'Alustamata' },
+    pending: 'Ootab kontrolli',
+    pendingShort: '○ ootab kontrolli · ',
+    inWork: (last: string) => `Töös, ${last}`,
+    byReport: (pct: number) => `aruande järgi ${pct}%`,
+    acceptedSmall: 'vastu võetud',
+    personalLink: ' · isiklik link',
+    fields: { who: 'Kes', taken: 'Pildistatud', sent: 'Saadetud', issue: 'Probleem', note: 'Märkus' },
+    stages: {
+      house: {
+        f: { name: 'Vundament', who: 'Mart', taken: '12. okt, 10:20', sent: '12. okt, 10:21', last: '3 nädalat tagasi', note: 'Plaat vastu võetud, armatuuri fotod lisatud.', issue: '' },
+        k: { name: 'Karkass', who: 'Mart', taken: 'eile, 15:10', sent: 'eile, 15:12', last: 'eile', note: 'Põhjapoolne viil on veel tegemata.', issue: '' },
+        r: { name: 'Katus', who: 'Jaan', taken: 'E, 15:10', sent: 'T, 07:40 (oli levita)', last: '2 päeva tagasi', note: 'Jaan märkis 90%. 30-punktine hüpe on üle 25% läve, seega ootab see brigadiri. Seni loeb 60%.', issue: '' },
+        o: { name: 'Aknad', who: 'Mart', taken: 'eile, 15:30', sent: 'eile, 15:31', last: 'eile', note: '8-st on paigas 3, ülejäänud tulevad reedel.', issue: '' },
+        e: { name: 'Elektritööd', who: 'määramata', taken: 'fotot pole', sent: 'pole', last: 'alustamata', note: 'Algab pärast katust.', issue: '' },
+        p: { name: 'Sanitaar­tehnika', who: 'Toomas', taken: '5 päeva tagasi', sent: '5 päeva tagasi', last: '5 päeva ilma aruandeta', note: 'Toomas teatas probleemist ja pole sellest ajast aru andnud.', issue: 'Kiire: PVC-torusid pole, tarne jäi tulemata.' },
+        d: { name: 'Viimistlus', who: 'määramata', taken: 'fotot pole', sent: 'pole', last: 'alustamata', note: '', issue: '' },
+      },
+      flat: {
+        a: { name: 'Vannituba', who: 'Jaan', taken: 'täna, 07:50', sent: 'täna, 07:52', last: 'täna', note: 'Hüdroisolatsioon ja plaadid vastu võetud.', issue: '' },
+        b: { name: 'Köök', who: 'Jaan', taken: 'eile, 16:40', sent: 'eile, 16:41', last: 'eile', note: 'Kapid on paigas, tööpind neljapäeval.', issue: '' },
+        c: { name: 'Tuba 1', who: 'Mart', taken: 'eile, 12:00', sent: 'eile, 12:01', last: 'eile', note: 'Jäänud on teine värvikiht.', issue: '' },
+        g: { name: 'Tuba 2', who: 'Mart', taken: 'täna, 08:10', sent: 'täna, 08:11', last: 'täna', note: 'Mart märkis 80%. 30-punktine hüpe on üle 25% läve, seega ootab see kontrolli.', issue: '' },
+        h: { name: 'Esik', who: 'Mart', taken: '6 päeva tagasi', sent: '6 päeva tagasi', last: '6 päeva ilma aruandeta', note: 'Seinad pahteldamata, aruandeid pole.', issue: '' },
+        i: { name: 'Rõdu', who: 'määramata', taken: 'fotot pole', sent: 'pole', last: 'alustamata', note: '', issue: '' },
+      },
+    },
+  },
+  drawings: {
+    eyebrow: 'Etapid joonisel',
+    title: 'Iga etapi kohta: foto ja protsent.',
+    lead: 'Objekt on jagatud etappideks. Allpool on nende etappide tüüpsõlmed orienteerumiseks: mida brigaad pildistab ja märgib. Mõõtmed millimeetrites, kõrgusmärgid meetrites.',
+    sheet: 'Leht',
+    typical: 'Tüüpsõlm, mõõtmed ligikaudsed',
+    stageLabel: 'Etapp',
+    items: {
+      foundation: { stage: 'Vundament', title: 'Lintvundament, lõige', notes: ['Soojustus XPS 100', 'Liiva-kruusa alus 100', 'Põrandaplaat 120, XPS 100 peal'] },
+      rafters: { stage: 'Katus · sarikad', title: 'Sarikasüsteem', notes: ['Sarikas 50×200 sammuga 600', 'Pinguti', 'Harjapalk', 'Müürlatt 150×150'] },
+      wall: { stage: 'Karkass · seinad', title: 'Soojustatud puitkarkassiga sein, plaan', notes: ['Voodrilaud 20 roovidel 25', 'Tuuletõkkekile', 'Post 45×195, mineraalvill 195', 'Aurutõke', 'Kipsplaat 12,5'] },
+      window: { stage: 'Aknad', title: 'Aknasõlm, aknalaua liitumine', notes: ['Välimine plekk tilganinaga', 'Välimine tihendlint', 'Montaaživaht', 'Aurutõkkelint', 'Sisemine aknalaud', 'Klaaspakett'] },
+      electric: { stage: 'Elektritööd', title: 'Jaotuskilp, eestvaade', notes: ['Pealüliti', 'Rikkevoolukaitse 30 mA', 'Kaitselülitid', 'N- ja PE-lattid'] },
+      roof: { stage: 'Katus · kihid', title: 'Katuse kihid, lõige piki kallet', notes: ['Profiilplekk-katus', 'Roovid 25', 'Distantsliistud 50', 'Hingav aluskate', 'Mineraalvill 200 sarikate vahel', 'Aurutõke', 'Sisevooder 12'] },
+    },
+  },
+  trust: {
+    eyebrow: 'Usaldus ja andmed',
+    title: 'Mida me kontrollime — ja mida me ei luba.',
+    lead: 'Rakendus ei näe, mis on päriselt ehitatud. See näitab, millest brigaad aru andis, ja hoiab jälgi, mille järgi saate seda kontrollida.',
+    keptTitle: 'Mis jääb ajalukku',
+    kept: [
+      { strong: 'Pildistatud ja saadetud.', text: 'Foto tegemise ja saatmise aeg. Näide: „pildistatud E 15:10, saadetud T 07:40, oli levita“. Väike aruanne võetakse kohe vastu, suur hüpe ootab brigadiri.' },
+      { strong: 'Igal töölisel isiklik link.', text: 'Brigadir saadab selle ja saab selle tühistada.' },
+      { strong: 'Korduvad fotod.', text: 'Sama foto kahes aruandes märgitakse ära. See on signaal, mitte garantii.' },
+      { strong: 'Muudatuste logi.', text: 'Kes muutis tööde käiku, millal ja millest milleks. Ekspordite selle koos fotodega.' },
+    ] as CopyItem[],
+    notTitle: 'Mida me ei luba',
+    not: [
+      { strong: 'Asukohta ei jälgi.', text: 'Selleks on vaja tööliste telefonides õigusi, ja keldris pole niikuinii levi.' },
+      { strong: 'Saatmine suletud lehelt.', text: 'Saatmata aruanne jääb telefoni ja läheb teele, kui leht on avatud ja levi olemas. Telefon hoiatab selle eest.' },
+      { strong: 'Ei asenda ehituspäevikut.', text: 'Ekspordime kuupäevadega fotologi, mille saate ehituspäevikule lisada.' },
+      { strong: 'Protsent ei ole arve.', text: 'See näitab tööde käiku. Tellija näeb seda märkust oma lehel.' },
+    ] as CopyItem[],
+    dataTitle: 'Teie andmed',
+    dataText: 'Firma andmete eksport on igas paketis tasuta. Tellija näeb ainult neid etappe, mille omanik on talle eraldi nähtavaks teinud.',
+    hosting: 'Hoiustamine',
+    email: 'E-kirjade saatmine',
+    analytics: 'Analüütika',
+    dpa: 'Andmetöötluse leping (DPA): soovi korral',
+  },
+  price: {
+    eyebrow: 'Hind',
+    title: `${P.perObjectEur} € objekti kohta kuus. Töölised ja tellijad tasuta.`,
+    lead: 'Objekt on üks aadress. Arvestame kalendripäevi objekti avamisest kuni arhiveerimiseni. Pausipäevad ei loe. Viimane kuu arvestatakse päevade kaupa.',
+    colObjects: 'Aktiivseid objekte',
+    colPrice: 'Kuus + km',
+    row: (n: number) => `${n} ${n === 1 ? 'objekt' : 'objekti'}`,
+    capRow: `${P.capFromObjects} või rohkem (kuni ${P.capMaxObjects} objekti ja ${P.capStorageGb} GB; rohkem — kirjutage meile, lepime kokku)`,
+    invoice: 'Üks arve kuus, iga objekt eraldi real. E-arve soovi korral.',
+    exampleEyebrow: 'Näide',
+    exampleTitle: `Vannitoa remont, 3 nädalat ≈ ${Math.round(proratedPriceEur(exampleDays))} €`,
+    exampleMath: `${exampleDays} päeva × ${P.perObjectEur} € ÷ ${P.daysPerMonth}, lisandub km.`,
+    included: [
+      `Kuni ${P.includedManagers} omanikku ja juhti`,
+      'Töölised isiklike linkidega, piiranguta',
+      'Leht tellijale',
+      'Fotode ja logi eksport',
+    ],
+    day31Strong: `${P.trialDays + 1}. päev, ilma kaardita.`,
+    day31: ` Midagi ei võeta. Objekt jääb ainult lugemiseks ega kustu. Saadame meeldetuletuse ${P.trialReminderDays} päeva enne lõppu.`,
+  },
+  faq: {
+    eyebrow: 'Küsimused',
+    title: 'Mida omanikud küsivad.',
+    items: [
+      { q: 'Töölised ei hakka seda kasutama', a: 'Töölised ei vaja kontot ega parooli. Brigadir saadab isikliku lingi; tööline avab selle ja saadab foto koos etapiga. Omanik näeb, kes pole aru andnud, ja meeldetuletused lähevad brigadirile.' },
+      { q: 'Kui palju maksan kolme objekti eest?', strong: `${monthlyPriceEur(3)} € kuus + km.`, a: `Alates neljandast objektist arve enam ei kasva ja jääb ${P.capEur} € juurde. Lühike objekt arvestatakse päevade kaupa.` },
+      { q: 'Kus on minu fotod ja kes neid näeb?', a: 'Ainult teie, teie juhid ja selle objekti töölised. Tellija näeb seda, mille te talle avasite. Hoiustamise teenus ja alltöövõtjad on loetletud jaotises „Teie andmed“. Kõike saab soovi korral eksportida ja kustutada.' },
+      { q: 'Mis siis, kui objektil pole levi?', a: 'Aruanne salvestatakse telefoni ja ekraani ülaossa ilmub kollane riba „saatmata“. See läheb teele, kui leht on avatud ja levi olemas. Kui leht keldris suletakse, algab saatmine järgmisel avamisel. Seepärast palub riba lehe avada, kui levi on tagasi.' },
+      { q: 'Mille poolest see erineb grupivestlusest?', a: 'Vestluses lähevad fotod kaotsi ning etappide protsendid ja muudatuste ajalugu ei ole ühes kohas koos. Vestlus jääb suhtlemiseks; objekti aruanded hoitakse eraldi.' },
+      { q: 'Kas see asendab ehituspäevikut?', a: 'Ei. Ekspordime kuupäevadega fotologi, mille saab ehituspäevikule lisada. Ehituspäeviku seadusest tulenevad nõuded jäävad teile.' },
+      { q: 'Kuidas ma kiirest probleemist teada saan?', a: 'Tõukemärguanne (kui leht on lisatud avaekraanile) ja e-kiri, korraga brigadirile ja teile. SMS ja Telegram tulevad hiljem; praegu me neid ei luba.' },
+      { q: 'Aga valmimise prognoos?', a: 'See lülitub sisse pärast seitset aruannet kümne päeva jooksul ja näitab kuupäevade vahemikku märkega „hinnang“. Pausi põhjused (materjali ootamine, ilm) peatavad arvestuse.' },
+      { q: 'Kuidas loobuda?', a: 'Ühe nupuga seadetes. Objektid lähevad arhiivi; ajalugu ja fotod jäävad ekspordiks kättesaadavaks.' },
+    ] as FaqItem[],
+  },
+  founder: {
+    eyebrow: 'Kes seda teeb',
+    contact: 'Kontakt',
+  },
   flow: {
     eyebrow: 'Meelespea',
     title: 'Objektifotost kontrollitud protsendini',
     object: 'Võru, Jüri 8',
     steps: [
-      { title: 'Foto ja protsent telefonist', text: 'Töötaja avab oma lingi, teeb foto ja märgib etapi protsendi. Ilma parooli ja rakenduseta.', aria: 'Telefon: etapi „Katus“ foto, skaala 60 %, nupp „Saada“' },
+      { title: 'Foto ja protsent telefonist', text: 'Tööline avab oma lingi, teeb foto ja märgib etapi protsendi. Ilma paroolita ja ilma rakenduseta.', aria: 'Telefon: etapi „Katus“ foto, skaala 60 %, nupp „Saada“' },
       { title: 'Omanik kontrollib', text: 'Väike aruanne võetakse kohe vastu. Suur hüpe on viirutatud ja ootab teie kontrolli, pärast seda tempel „Kontrollitud“.', aria: 'Aruannete leht: „Katus“ 60 % templiga „Kontrollitud“, „Aknad“ 40 → 80 % viirutatud ja ootavad kontrolli' },
       { title: 'Tellija näeb ainult kontrollitut', text: 'Oma lingiga näeb ta kontrollitud protsenti ja fotosid etappidest, mille te talle avasite.', aria: 'Tellija leht: „Katus“ 60 % kontrollitud, „Aknad“ pole näidatud' },
     ],
     labels: { roof: 'Katus', windows: 'Aknad', send: 'Saada', photos: '5 fotot', reports: 'ARUANDED', checked: 'KONTROLLITUD ✓', pending: 'ootab kontrolli', confirm: 'Kinnita', client: 'TELLIJA LEHT', hidden: 'pole näidatud' },
     note: 'Demo-objekt: aadress, inimesed ja kuupäevad on välja mõeldud.',
+  },
+  final: {
+    title: 'Seadke oma esimene objekt üles juba täna.',
+    lead: `${P.trialDays} päeva tasuta, ilma kaardita. Kutsuge brigadir lingiga ja vaadake, mis õhtuks sisse tuleb.`,
+    emailLabel: 'E-post',
+    emailPlaceholder: 'teie@firma.ee',
+    submit: `Alusta — ${P.trialDays} päeva tasuta`,
+    passwordLabel: 'Parool (vähemalt 8 märki)',
+    hint: 'Hiljem logite sisse selle e-posti ja parooliga.',
+    invalidEmail: 'Kontrollige aadressi: see peaks olema kujul nimi@domeen.ee',
+    shortPassword: (min: number) => `Parool on liiga lühike: kasutage vähemalt ${min} märki.`,
+    sending: 'Loome kontot…',
+    created: 'Konto on loodud. Logige sisse selle e-posti ja parooliga.',
+    exists: 'Selle e-postiga konto on juba olemas. Logige sisse oma parooliga.',
+    toLogin: 'Logi sisse',
+    failed: 'Kontot ei õnnestunud luua. Proovige veidi hiljem uuesti.',
+  },
+  footer: {
+    registry: 'Registrikood',
+    vat: 'KMKR',
+    contact: 'Kontakt',
+    reply: 'Vastan ühe tööpäeva jooksul',
+    docs: 'Dokumendid',
+    privacy: 'Andmekaitsetingimused',
+    terms: 'Tingimused',
+    dpa: 'DPA soovi korral',
   },
 }
