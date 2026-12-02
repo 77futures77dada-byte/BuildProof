@@ -1,10 +1,15 @@
 /**
- * Link token for the public pages `/w` (worker) and `/c` (client).
+ * Link tokens for the public pages `/w` (worker) and `/c` (client).
  *
  * The token arrives only in the URL fragment `#t=<token>` (the fragment never
  * reaches the server or its logs). It is stored on this device so the page
  * opens again tomorrow or from a bookmark, and the fragment is wiped from the
  * address bar right away. The token is never logged or shown.
+ *
+ * A phone keeps several links (a worker on two objects, or for two firms).
+ * Each link has its own device-local id; drafts are owned by that id, so a
+ * draft made on object 1 is only ever sent with object 1's token (persona
+ * audit 5.3). The page shows the last opened link; the others can be switched to.
  */
 export type LinkKind = 'worker' | 'client'
 
@@ -14,9 +19,27 @@ export interface LinkSession {
   localId: string
 }
 
+/** One link remembered on this device. `token` is null after the link stopped working (forgotten). */
+export interface StoredLink {
+  localId: string
+  token: string | null
+  /** Object of the link, known after the first successful load. */
+  projectId: string | null
+  projectName: string | null
+  /** Last time this link was opened on this device (ms). */
+  usedAt: number
+}
+
+interface Stored {
+  current: string | null
+  links: StoredLink[]
+}
+
 const KEYS: Record<LinkKind, string> = { worker: 'bp-link-worker', client: 'bp-link-client' }
 /** API tokens are 32 random bytes, URL-safe base64 (43 chars); the API accepts 32–128. */
 const TOKEN_RE = /^[A-Za-z0-9_-]{32,128}$/
+/** Links kept per kind; the oldest dead ones go first. */
+const MAX_LINKS = 20
 
 /** Token from a location hash like `#t=abc`, or null. */
 export function tokenFromHash(hash: string): string | null {
@@ -45,17 +68,30 @@ function newLocalId(): string {
   return `${LINK_OWNER_PREFIX}${id}`
 }
 
-/** Stored value: the token (absent after forget) and the device-local owner id (kept). */
-function parse(raw: string | null): { token: string | null; localId: string | null } {
-  if (!raw) return { token: null, localId: null }
+const str = (v: unknown) => (typeof v === 'string' && v ? v : null)
+const tok = (v: unknown) => (typeof v === 'string' && TOKEN_RE.test(v) ? v : null)
+
+/** Stored value; also reads the old one-link format `{ token, localId }`. */
+function parse(raw: string | null): Stored {
+  const empty: Stored = { current: null, links: [] }
+  if (!raw) return empty
   try {
-    const v = JSON.parse(raw) as { token?: unknown; localId?: unknown }
-    return {
-      token: typeof v.token === 'string' && TOKEN_RE.test(v.token) ? v.token : null,
-      localId: typeof v.localId === 'string' && v.localId ? v.localId : null,
+    const v = JSON.parse(raw) as { token?: unknown; localId?: unknown; current?: unknown; links?: unknown }
+    if (Array.isArray(v.links)) {
+      const links = v.links.flatMap((l: Record<string, unknown>) => {
+        const localId = str(l?.localId)
+        return localId ? [{
+          localId, token: tok(l.token), projectId: str(l.projectId), projectName: str(l.projectName),
+          usedAt: typeof l.usedAt === 'number' ? l.usedAt : 0,
+        }] : []
+      })
+      return { current: str(v.current), links }
     }
+    const localId = str(v.localId)
+    if (!localId) return empty
+    return { current: localId, links: [{ localId, token: tok(v.token), projectId: null, projectName: null, usedAt: 0 }] }
   } catch {
-    return { token: null, localId: null }
+    return empty
   }
 }
 
@@ -65,24 +101,42 @@ export interface SessionStorageLike {
   removeItem(key: string): void
 }
 
+function read(kind: LinkKind, storage: SessionStorageLike | null): Stored {
+  try { return parse(storage?.getItem(KEYS[kind]) ?? null) } catch { return { current: null, links: [] } }
+}
+
+function write(kind: LinkKind, storage: SessionStorageLike | null, value: Stored): void {
+  const live = value.links.filter((l) => l.token)
+  const dead = value.links.filter((l) => !l.token).sort((a, b) => b.usedAt - a.usedAt)
+  const links = [...live, ...dead].slice(0, MAX_LINKS)
+  try { storage?.setItem(KEYS[kind], JSON.stringify({ current: value.current, links })) } catch { /* private mode: works for this visit */ }
+}
+
+const asSession = (l: StoredLink | undefined): LinkSession | null => (l?.token ? { token: l.token, localId: l.localId } : null)
+
 /**
- * Resolve the session for a link page. A token in the fragment wins (a new
- * link replaces the old token on this device); otherwise the stored one is
- * used. The local id survives a new link and a forget, so unsent drafts of the
- * previous link stay visible and are sent with the new one (critic r1 4.3; a
- * stage from another object comes back `stage_not_found` and waits for the
- * worker). Pure apart from `storage`.
+ * Resolve the session for a link page. A token in the fragment wins: a known
+ * token reopens its own link, a new one is added next to the others (it never
+ * replaces them). Without a fragment the last opened live link is used.
+ * Pure apart from `storage`.
  */
-export function resolveLinkSession(kind: LinkKind, hash: string, storage: SessionStorageLike | null): LinkSession | null {
+export function resolveLinkSession(kind: LinkKind, hash: string, storage: SessionStorageLike | null, now = Date.now()): LinkSession | null {
   const fromHash = tokenFromHash(hash)
-  let stored: ReturnType<typeof parse> = { token: null, localId: null }
-  try { stored = parse(storage?.getItem(KEYS[kind]) ?? null) } catch { /* keep empty */ }
-  const current = stored.token && stored.localId ? { token: stored.token, localId: stored.localId } : null
-  if (!fromHash) return current
-  if (current && current.token === fromHash) return current
-  const next = { token: fromHash, localId: stored.localId ?? newLocalId() }
-  try { storage?.setItem(KEYS[kind], JSON.stringify(next)) } catch { /* private mode: works for this visit */ }
-  return next
+  const stored = read(kind, storage)
+  if (!fromHash) {
+    const current = stored.links.find((l) => l.localId === stored.current && l.token)
+    const latest = [...stored.links].filter((l) => l.token).sort((a, b) => b.usedAt - a.usedAt)[0]
+    return asSession(current ?? latest)
+  }
+  let link = stored.links.find((l) => l.token === fromHash)
+  if (!link) {
+    link = { localId: newLocalId(), token: fromHash, projectId: null, projectName: null, usedAt: now }
+    stored.links.push(link)
+  }
+  link.usedAt = now
+  stored.current = link.localId
+  write(kind, storage, stored)
+  return asSession(link)
 }
 
 function browserStorage(): SessionStorageLike | null {
@@ -105,13 +159,56 @@ export function takeLinkSession(kind: LinkKind): LinkSession | null {
 }
 
 /**
- * Forget the token on this device (revoked / expired link: never keep a dead
- * credential). The local id stays so drafts on the phone are not orphaned.
+ * Forget the token of one link on this device (revoked / expired link: never
+ * keep a dead credential). The link's local id and object stay, so its drafts
+ * are not orphaned: a new link to the same object takes them over.
  */
-export function forgetLinkToken(kind: LinkKind, storage: SessionStorageLike | null = browserStorage()): void {
-  try {
-    const { localId } = parse(storage?.getItem(KEYS[kind]) ?? null)
-    if (localId) storage?.setItem(KEYS[kind], JSON.stringify({ localId }))
-    else storage?.removeItem(KEYS[kind])
-  } catch { /* ignore */ }
+export function forgetLinkToken(kind: LinkKind, localId: string, storage: SessionStorageLike | null = browserStorage()): void {
+  const stored = read(kind, storage)
+  const link = stored.links.find((l) => l.localId === localId)
+  if (!link) return
+  link.token = null
+  write(kind, storage, stored)
+}
+
+/** Remember which object a link opens (shown in the list of other objects on this phone). */
+export function rememberLinkProject(
+  kind: LinkKind, localId: string, projectId: string, projectName: string | null, storage: SessionStorageLike | null = browserStorage(),
+): void {
+  const stored = read(kind, storage)
+  const link = stored.links.find((l) => l.localId === localId)
+  if (!link || (link.projectId === projectId && link.projectName === projectName)) return
+  link.projectId = projectId
+  link.projectName = projectName
+  write(kind, storage, stored)
+}
+
+/** Every link remembered on this device, live ones first, most recent first. */
+export function storedLinks(kind: LinkKind, storage: SessionStorageLike | null = browserStorage()): StoredLink[] {
+  return read(kind, storage).links.sort((a, b) => Number(!!b.token) - Number(!!a.token) || b.usedAt - a.usedAt)
+}
+
+/** Open another remembered live link on this device. */
+export function switchLink(kind: LinkKind, localId: string, storage: SessionStorageLike | null = browserStorage(), now = Date.now()): LinkSession | null {
+  const stored = read(kind, storage)
+  const link = stored.links.find((l) => l.localId === localId && l.token)
+  if (!link) return null
+  link.usedAt = now
+  stored.current = link.localId
+  write(kind, storage, stored)
+  return asSession(link)
+}
+
+/**
+ * Who owns a draft of object `projectId` on this phone. A draft stays with its
+ * own link while that link is live and opens the same object; otherwise (dead
+ * link, unknown owner, or a pre-v2 link that mixed objects) the live link of the
+ * draft's object adopts it. Returns the owner the draft should have.
+ */
+export function draftOwnerFor(draftOwner: string, draftProjectId: string, links: StoredLink[], current: { localId: string; projectId: string }): string {
+  if (draftProjectId !== current.projectId) return draftOwner
+  if (draftOwner === current.localId) return draftOwner
+  const own = links.find((l) => l.localId === draftOwner)
+  if (own?.token && own.projectId === draftProjectId) return draftOwner
+  return current.localId
 }

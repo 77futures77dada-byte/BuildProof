@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
-import { draftStore, flushQueue, nextRetryDelay, requestPersistentStorage, sendDraft, sendable, singleFlight } from '../../lib/drafts'
+import { draftStore, flushQueue, nextRetryDelay, pausedHold, PAUSED_RETRY_MS, requestPersistentStorage, sendDraft, sendable, singleFlight } from '../../lib/drafts'
 import type { Draft, DraftTransport, SendOutcome } from '../../lib/drafts'
+import { draftOwnerFor, storedLinks } from '../../lib/linkSession'
 import { workerLinkTransport } from '../../lib/linkTransport'
+import { compressPhotos } from './photos'
 
 /**
  * Draft queue of the worker-link page. Same IndexedDB store and queue rules as
@@ -51,11 +53,11 @@ const record = (out: SendOutcome[]) => {
   emit({ outcomes })
 }
 
-function flush(t: DraftTransport, owner: string): Promise<unknown> {
+function flush(t: DraftTransport, owner: string, projectId: string, force = false): Promise<unknown> {
   if (running) return running
-  const ids = sendable(snap.drafts, owner).map((d) => d.draftId)
+  const ids = sendable(snap.drafts, owner, { projectId, force }).map((d) => d.draftId)
   mark(ids, true)
-  running = flushQueue(draftStore(), t, owner)
+  running = flushQueue(draftStore(), t, owner, Date.now, { projectId, force })
     .then(async (out) => { record(out); await reload() })
     .finally(() => { running = null; mark(ids, false) })
   return running
@@ -77,20 +79,49 @@ const sendOne = singleFlight(async (arg: { draftId: string; d: Draft; t: DraftTr
   }
 })
 
-/** Drafts of this link on this phone, plus send/retry controls. */
-export function useLinkDrafts(token: string, owner: string) {
+/**
+ * Drafts of this object left by a dead link (revoked / expired), by an unknown
+ * owner, or by a pre-v2 link that mixed objects are taken over by this link, so
+ * they go out with the token of their own object (persona audit 5.3).
+ */
+async function adoptDrafts(owner: string, projectId: string): Promise<void> {
+  const links = storedLinks('worker')
+  const moves = snap.drafts.filter((d) => d.userId.startsWith('link:') && d.userId !== owner
+    && draftOwnerFor(d.userId, d.projectId, links, { localId: owner, projectId }) === owner)
+  if (!moves.length) return
+  for (const d of moves) await draftStore().put({ ...d, userId: owner })
+  await reload()
+}
+
+/** Originals kept when the phone could not compress (photosRaw): compressed again right before sending. */
+const compressRaw = (photos: Blob[]) => compressPhotos(photos)
+
+/**
+ * Drafts of this link on this phone, plus send/retry controls. `projectId` is
+ * the link's object (null until the stages load): only drafts of that object are
+ * sent with this token; drafts of another object wait for their own link.
+ */
+export function useLinkDrafts(token: string, owner: string, projectId: string | null) {
   const s = useSyncExternalStore(subscribe, () => snap, () => snap)
-  const transport = useMemo(() => workerLinkTransport(token), [token])
+  const transport = useMemo(() => workerLinkTransport(token, undefined, compressRaw), [token])
   useEffect(() => { if (!snap.loaded) void reload() }, [])
   useEffect(() => { requestPersistentStorage() }, [])
+  useEffect(() => { if (projectId && s.loaded) void adoptDrafts(owner, projectId) }, [owner, projectId, s.loaded])
 
-  const mine = useMemo(() => s.drafts.filter((d) => d.userId === owner && d.state !== 'sent'), [s.drafts, owner])
-  const pending = sendable(mine, owner).length
+  const own = useMemo(() => s.drafts.filter((d) => d.userId === owner && d.state !== 'sent'), [s.drafts, owner])
+  /** This object's drafts (sent with this token). */
+  const mine = useMemo(() => own.filter((d) => projectId !== null && d.projectId === projectId), [own, projectId])
+  /** Old drafts of this phone for another object: never sent with this token. */
+  const otherObject = useMemo(() => own.filter((d) => projectId !== null && d.projectId !== projectId), [own, projectId])
+  // Clock for the paused hold; moved on when a hold runs out (no Date.now() during render).
+  const [now, setNow] = useState(() => Date.now())
+  const pending = sendable(mine, owner, { projectId, now }).length
+  const held = mine.filter((d) => pausedHold(d, now)).length
 
   const sendNow = useCallback((d: Draft) => sendOne({ draftId: d.draftId, d, t: transport }), [transport])
   const kick = useCallback(() => {
-    if (sendable(snap.drafts, owner).length) void flush(transport, owner)
-  }, [transport, owner])
+    if (projectId && sendable(snap.drafts, owner, { projectId }).length) void flush(transport, owner, projectId)
+  }, [transport, owner, projectId])
 
   // Retry while the page is open: on `online`, focus, and 15 s / 30 s / 1 min / 2 min; stop after 30 min.
   const [stopped, setStopped] = useState(false)
@@ -120,7 +151,19 @@ export function useLinkDrafts(token: string, owner: string) {
     }
   }, [pending, kick, cycle])
 
-  const retryNow = useCallback(() => { setStopped(false); setCycle((c) => c + 1); kick() }, [kick])
+  // A paused object's drafts wait PAUSED_RETRY_MS between tries; then they count as pending again.
+  useEffect(() => {
+    if (!held) return
+    const id = setTimeout(() => { setNow(Date.now()); setCycle((c) => c + 1) }, PAUSED_RETRY_MS)
+    return () => clearTimeout(id)
+  }, [held, cycle])
 
-  return { drafts: mine, inFlight: s.inFlight, outcomes: s.outcomes, loaded: s.loaded, sendNow, retryNow, stopped: stopped && pending > 0 }
+  /** «Отправить снова»: try now, paused drafts included. */
+  const retryNow = useCallback(() => {
+    setStopped(false)
+    setCycle((c) => c + 1)
+    if (projectId) void flush(transport, owner, projectId, true)
+  }, [transport, owner, projectId])
+
+  return { drafts: mine, otherObject, inFlight: s.inFlight, outcomes: s.outcomes, loaded: s.loaded, sendNow, retryNow, stopped: stopped && pending > 0 }
 }
