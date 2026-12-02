@@ -1,7 +1,11 @@
-// Landing screenshots of the demo object «Выру, Юри 8» (public/landing/*.webp).
+// Landing screenshots of the demo object «Võru, Jüri 8» / «Выру, Юри 8»
+// (public/landing/*.webp).
 //
 // The real app on fixture data (scripts/lib/fixtures-demo-voru.mjs): owner
-// overview on a desktop, the worker's «Сегодня» on a phone, light and dark.
+// overview on a desktop, the worker's «Сегодня» on a phone — in each landing
+// language (ET, EN, RU: UI and data in that language) and light and dark:
+// public/landing/<view>-<lang>-<theme>.webp, 3 × 2 × 2 files.
+// The landing picks the file by its language (src/features/landing/shots.ts).
 // Saved as compressed WebP (encoded by Chrome itself, no extra tools).
 //
 //   VITE_SUPABASE_URL=https://fixture.supabase.co VITE_SUPABASE_ANON_KEY=fixture \
@@ -15,13 +19,14 @@
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { findChrome } from '../../../scripts/lib/fixtures.mjs'
-import { installDemoFixtures } from '../../../scripts/lib/fixtures-demo-voru.mjs'
+import { DEMO_LANGS, installDemoFixtures } from '../../../scripts/lib/fixtures-demo-voru.mjs'
 
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE ? pathToFileURL(process.env.PLAYWRIGHT_CORE).href : 'playwright-core')
 const base = process.argv[2] ?? 'http://localhost:4331'
 const outDir = fileURLToPath(new URL('../../../public/landing/', import.meta.url))
 const browser = await chromium.launch({ executablePath: (await findChrome()) ?? undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const errors = []
+const BROWSER_LOCALE = { et: 'et-EE', en: 'en-GB', ru: 'ru-RU' }
 
 const SHOTS = [
   // name, path, user, viewport, device scale
@@ -46,27 +51,33 @@ async function toWebp(png, quality) {
   return Buffer.from(data.split(',')[1], 'base64')
 }
 
-for (const [name, path, as, viewport, scale] of SHOTS) {
+for (const lang of DEMO_LANGS) for (const [name, path, as, viewport, scale] of SHOTS) {
   for (const scheme of ['light', 'dark']) {
-    const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: scheme, reducedMotion: 'reduce', locale: 'ru-RU' })
-    await installDemoFixtures(ctx, { as })
+    const shot = `${name}-${lang}-${scheme}`
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: scheme, reducedMotion: 'reduce', locale: BROWSER_LOCALE[lang] })
+    await installDemoFixtures(ctx, { as, lang })
     // the app picks its own default theme per role; pin it to the scheme of this shot
     await ctx.addInitScript((pref) => { try { localStorage.setItem('bp-theme', pref) } catch {} }, scheme)
     const page = await ctx.newPage()
-    page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`))
+    page.on('pageerror', (e) => errors.push(`${shot}: ${e.message}`))
     await page.goto(`${base}${path}`)
     await page.waitForLoadState('networkidle')
     await page.evaluate(() => document.fonts.ready)
     await page.reload() // fonts use font-display: optional — the second paint has them
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(1500) // 3D chunk + first frame
+    // one language per screenshot: the page is in `lang`, and ET / EN show no Cyrillic at all
+    const { htmlLang, text } = await page.evaluate(() => ({ htmlLang: document.documentElement.lang, text: document.body.innerText }))
+    if (!htmlLang.startsWith(lang)) errors.push(`${shot}: page language is «${htmlLang}»`)
+    const cyr = lang === 'ru' ? null : text.match(/\S*\p{Script=Cyrillic}\S*/u)
+    if (cyr) errors.push(`${shot}: Cyrillic on the screen: «${cyr[0]}»`)
     const webp = await toWebp(await page.screenshot(), 0.8)
-    const file = `${outDir}${name}-${scheme}.webp`
-    writeFileSync(file, webp)
-    console.log(`${name}-${scheme}.webp ${Math.round(webp.length / 1024)} KB`)
+    writeFileSync(`${outDir}${shot}.webp`, webp)
+    console.log(`${shot}.webp ${Math.round(webp.length / 1024)} KB`)
     await ctx.close()
   }
 }
 
 console.log(`page errors: ${errors.length ? errors.join(' | ') : 'none'}`)
 await browser.close()
+if (errors.length) process.exit(1)

@@ -48,7 +48,7 @@ export function LandingPage() {
       </header>
 
       <main id="top">
-        <Hero copy={copy} />
+        <Hero copy={copy} locale={locale} />
         <Suspense fallback={<div className="below-fold-pending" />}>
           <BelowFold copy={copy} locale={locale} />
         </Suspense>

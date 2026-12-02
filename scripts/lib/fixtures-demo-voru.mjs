@@ -1,37 +1,110 @@
-// Demo object «Выру, Юри 8» for the landing screenshots (docs/screens/landing/capture.mjs).
+// Demo object «Võru, Jüri 8» / «Выру, Юри 8» for the landing screenshots
+// (docs/screens/landing/capture.mjs), one data set per landing language.
 //
 // Kept apart from scripts/lib/fixtures.mjs on purpose: the check fixtures stay
 // exactly as they are. This file takes them, renames project p1 to the demo
-// object and swaps the photo for a plainly labelled demo tile. Everything here
-// is demo data shown with the caption «Демо-объект» — no real client, person or
-// site. Nothing in this file ships in the app.
+// object, swaps the photo for a plainly labelled demo tile and rewrites every
+// piece of user data (people, firms, objects, issues, tasks, captions) into the
+// language of the screenshot, so a screenshot never mixes two languages. Stage
+// names stay the Russian template names stored in the DB: the app itself shows
+// them through stageLabel() in the page language.
+// Everything here is demo data shown with the caption «Демо-объект» — no real
+// client, person or site. Nothing in this file ships in the app.
 import { STORAGE_KEY, SUPA, TABLES, query, session, users } from './fixtures.mjs'
 
-export const DEMO_NAME = 'Выру, Юри 8'
-const rename = (row) => (row.id === 'p1' ? { ...row, name: DEMO_NAME, address: DEMO_NAME } : row)
+export const DEMO_LANGS = ['et', 'en', 'ru']
 
-/** A neutral tile in place of a site photo, labelled as a demo (no stock or generated imagery). */
-export const DEMO_PHOTO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
-<rect width="400" height="300" fill="#dfe6ee"/>
-<g fill="none" stroke="#6b829c" stroke-width="2"><path d="M60 230H340M90 230V150L200 80L310 150V230M90 150H310M200 80V230M145 150L200 230M255 150L200 230"/></g>
-<text x="200" y="272" text-anchor="middle" font-family="monospace" font-size="18" fill="#4a5f78">демо-фото</text></svg>`
+/** The demo object's name as the landing caption writes it in each language. */
+export const DEMO_NAMES = { et: 'Võru, Jüri 8', en: 'Võru, Jüri 8', ru: 'Выру, Юри 8' }
 
-export const DEMO_TABLES = {
-  ...TABLES,
-  projects: TABLES.projects.map(rename),
-  project_access: TABLES.project_access.map((row) => ({ ...row, project: rename(row.project) })),
-  stage_reports: TABLES.stage_reports.map((row) => (row.project_id === 'p1' ? { ...row, projects: { name: DEMO_NAME } } : row)),
+/**
+ * User data of the check fixtures in Estonian and English (keyed by the
+ * Russian fixture value). Estonian people, firms and places keep their
+ * Estonian spelling in both Latin-script languages.
+ */
+const DATA = {
+  // people
+  'Андрес Тамм': { et: 'Andres Tamm', en: 'Andres Tamm' },
+  'Март Сепп': { et: 'Mart Sepp', en: 'Mart Sepp' },
+  'Яан Ламп': { et: 'Jaan Lamp', en: 'Jaan Lamp' },
+  'Тоомас Вийк': { et: 'Toomas Viik', en: 'Toomas Viik' },
+  'Пирет Каск': { et: 'Piret Kask', en: 'Piret Kask' },
+  // firms
+  'Тамм Эхитус OÜ': { et: 'Tamm Ehitus OÜ', en: 'Tamm Ehitus OÜ' },
+  'Каск OÜ': { et: 'Kask OÜ', en: 'Kask OÜ' },
+  'Поставщик': { et: 'Tarnija', en: 'Supplier' },
+  // other objects (the project list, the switcher)
+  'Квартира, Каламая': { et: 'Korter, Kalamaja', en: 'Flat, Kalamaja' },
+  'Таллин, Вана-Каламая 8-4': { et: 'Tallinn, Vana-Kalamaja 8-4', en: 'Tallinn, Vana-Kalamaja 8-4' },
+  'Склад, Раэ': { et: 'Ladu, Rae', en: 'Warehouse, Rae' },
+  'Юри, Аавику 3': { et: 'Jüri, Aaviku 3', en: 'Jüri, Aaviku 3' },
+  'Сауна, Харку': { et: 'Saun, Harku', en: 'Sauna, Harku' },
+  'Харку, Метса 5': { et: 'Harku, Metsa 5', en: 'Harku, Metsa 5' },
+  'Дом, Сауэ': { et: 'Maja, Saue', en: 'House, Saue' },
+  'Сауэ, Каре 14': { et: 'Saue, Kare 14', en: 'Saue, Kare 14' },
+  // issues
+  'Нет ПВХ-труб, доставка не пришла': { et: 'PVC-torud puudu, tarne ei jõudnud kohale', en: 'No PVC pipes, the delivery did not arrive' },
+  'Протекает временная кровля': { et: 'Ajutine katus laseb läbi', en: 'The temporary roof leaks' },
+  'Не хватает арматуры Ø12': { et: 'Armatuuri Ø12 on puudu', en: 'Short of Ø12 rebar' },
+  'Мусор у ворот': { et: 'Prügi värava juures', en: 'Rubbish at the gate' },
+  // tasks
+  'Закончить обрешётку': { et: 'Roovitus lõpetada', en: 'Finish the battens' },
+  'Поставить окна на втором этаже': { et: 'Teise korruse aknad paigaldada', en: 'Fit the upstairs windows' },
+  'Разводка кабеля, кухня': { et: 'Kaablite vedu, köök', en: 'Cable runs, kitchen' },
+  // photo captions
+  'Стропила, северная сторона': { et: 'Sarikad, põhjakülg', en: 'Rafters, north side' },
+  'Окна, 3 из 8': { et: 'Aknad, 3 / 8', en: 'Windows, 3 of 8' },
+  'Каркас принят': { et: 'Karkass vastu võetud', en: 'Frame accepted' },
 }
 
-/** Same contract as installFixtures() in fixtures.mjs, answering from DEMO_TABLES. */
-export async function installDemoFixtures(ctx, { as = 'gc' } = {}) {
-  const me = users[as] ?? null
-  await ctx.addInitScript(([key, value]) => {
+/** Stage template names are DB data the app translates itself — never rewritten here. */
+const KEEP_KEYS = new Set(['stage_templates'])
+
+function localize(value, lang, key = '') {
+  if (lang === 'ru' || KEEP_KEYS.has(key)) return value
+  if (typeof value === 'string') return DATA[value]?.[lang] ?? value
+  if (Array.isArray(value)) return value.map((v) => localize(v, lang, key))
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, localize(v, lang, k)]))
+  return value
+}
+
+/** The check fixtures in `lang`, with project p1 renamed to the demo object. */
+export function demoTables(lang = 'ru') {
+  const name = DEMO_NAMES[lang] ?? DEMO_NAMES.ru
+  const rename = (row) => (row.id === 'p1' ? { ...row, name, address: name } : row)
+  const t = localize(TABLES, lang)
+  return {
+    ...t,
+    profiles: t.profiles.map((p) => ({ ...p, locale: lang })),
+    projects: t.projects.map(rename),
+    project_access: t.project_access.map((row) => ({ ...row, project: rename(row.project) })),
+    stage_reports: t.stage_reports.map((row) => (row.project_id === 'p1' ? { ...row, projects: { name } } : row)),
+  }
+}
+
+const PHOTO_LABEL = { et: 'demofoto', en: 'demo photo', ru: 'демо-фото' }
+
+/** A neutral tile in place of a site photo, labelled as a demo (no stock or generated imagery). */
+export function demoPhotoSvg(lang = 'ru') {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+<rect width="400" height="300" fill="#dfe6ee"/>
+<g fill="none" stroke="#6b829c" stroke-width="2"><path d="M60 230H340M90 230V150L200 80L310 150V230M90 150H310M200 80V230M145 150L200 230M255 150L200 230"/></g>
+<text x="200" y="272" text-anchor="middle" font-family="monospace" font-size="18" fill="#4a5f78">${PHOTO_LABEL[lang] ?? PHOTO_LABEL.ru}</text></svg>`
+}
+
+/** Same contract as installFixtures() in fixtures.mjs, answering from demoTables(lang) in `lang`. */
+export async function installDemoFixtures(ctx, { as = 'gc', lang = 'ru' } = {}) {
+  const tables = demoTables(lang)
+  const base = users[as] ?? null
+  const me = base ? tables.profiles.find((p) => p.id === base.id) ?? base : null
+  const photo = demoPhotoSvg(lang)
+  await ctx.addInitScript(([key, value, l]) => {
     try {
-      localStorage.setItem('buildproof.locale', 'ru')
+      // the stored device choice wins over the profile locale (src/lib/locale.ts)
+      localStorage.setItem('buildproof.locale', l)
       if (value) localStorage.setItem(key, value)
     } catch {}
-  }, [STORAGE_KEY, me ? JSON.stringify(session(me)) : null])
+  }, [STORAGE_KEY, me ? JSON.stringify(session(me)) : null, lang])
   await ctx.route(`${SUPA}/**`, async (route) => {
     const req = route.request()
     const url = new URL(req.url())
@@ -42,12 +115,12 @@ export async function installDemoFixtures(ctx, { as = 'gc' } = {}) {
       const { paths = [] } = req.postDataJSON() ?? {}
       return json(paths.map((p) => ({ path: p, signedURL: `/object/sign/project-photos/${p}?token=fixture`, error: null })))
     }
-    if (url.pathname.startsWith('/storage/v1/object/')) return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: DEMO_PHOTO_SVG })
+    if (url.pathname.startsWith('/storage/v1/object/')) return route.fulfill({ status: 200, contentType: 'image/svg+xml', body: photo })
     if (url.pathname.startsWith('/rest/v1/rpc/')) return json(null)
     if (url.pathname.startsWith('/rest/v1/')) {
       if (req.method() !== 'GET' && req.method() !== 'HEAD') return json([])
       const table = url.pathname.split('/')[3]
-      const rows = query(table, url.searchParams, me, DEMO_TABLES)
+      const rows = query(table, url.searchParams, me, tables)
       const single = (req.headers()['accept'] ?? '').includes('vnd.pgrst.object')
       if (single) return rows.length ? json(rows[0]) : json({ code: 'PGRST116', message: 'no rows' }, 406)
       return json(rows)
