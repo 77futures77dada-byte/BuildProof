@@ -1,0 +1,13 @@
+drop function if exists public.refresh_reminder_email_queue();
+drop function if exists public.reminder_badge_counts();
+drop function if exists public.set_stale_report_threshold(uuid,integer);
+drop function if exists public.stale_report_queue();
+drop function if exists public.pending_report_queue();
+drop table if exists public.reminder_email_outbox;
+drop index if exists public.stage_reports_reminder_stage_idx;
+drop index if exists public.stage_reports_reminder_pending_idx;
+alter table public.project_stages drop column if exists pause_reason;
+alter table public.project_stages drop column if exists paused_until;
+alter table public.project_stages drop column if exists created_at;
+alter table public.projects drop column if exists stale_report_threshold_days;
+notify pgrst,'reload schema';

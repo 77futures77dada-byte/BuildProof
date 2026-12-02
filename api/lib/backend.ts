@@ -40,7 +40,8 @@ export async function owner(req: ApiRequest) {
 export function publicError(error: { message?: string } | null | undefined) {
   const message = error?.message ?? ''
   const known = ['invalid_worker_link','invalid_client_link','stage_not_found','invalid_percent','invalid_photo_count',
-    'device_time_required','client_request_id_required','invalid_photo_path','worker_link_rate_limit','decrease_requires_account_report',
+    'device_time_required','client_request_id_required','invalid_photo_path','worker_link_rate_limit','worker_link_upload_in_progress',
+    'worker_link_upload_not_reserved','company_read_only','storage_limit_exceeded','company_storage_limit_exceeded','company_project_limit_exceeded','active_project_limit','decrease_requires_account_report',
     'worker_link_limit','client_link_limit','invalid_expiry','invalid_display_name','invalid_project',
     'project_paused','project_not_found','export_rate_limit','invalid_upload_size']
   return known.find((code) => message.includes(code)) ?? 'request_failed'
