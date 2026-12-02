@@ -1,15 +1,8 @@
 type ContactProfile = { full_name?: string | null } | null | undefined
-type ContactAccount = { email?: string | null; phone?: string | null } | null | undefined
 
 const present = (value: string | null | undefined) => value?.trim() || null
 
-export function contractorContact(profile: ContactProfile, account: ContactAccount) {
-  return {
-    name: present(profile?.full_name),
-    email: present(account?.email),
-    phone: present(account?.phone),
-  }
-}
+export function contractorContact(profile: ContactProfile) { return { name: present(profile?.full_name) } }
 
 export function withProjectName<T extends Record<string, unknown>>(data: T, projectName: string) {
   return { ...data, project_name: projectName }

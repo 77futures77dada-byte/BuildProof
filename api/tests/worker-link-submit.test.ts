@@ -7,14 +7,19 @@ const requestId = '20000000-0000-4000-8000-000000000001'
 const stageId = '30000000-0000-4000-8000-000000000001'
 const photo = { content_type: 'image/jpeg', base64: Buffer.from([0xff, 0xd8, 0xff]).toString('base64') }
 
-function harness(reserveResult: { data?: unknown; error?: { message: string } | null } = { data: { reserved: true }, error: null }) {
+function harness(
+  reserveResult: { data?: unknown; error?: { message: string; code?: string } | null } = { data: { reserved: true }, error: null },
+  submitResult: { data?: unknown; error?: { message: string; code?: string } | null } = {
+    data: { report_id: '60000000-0000-4000-8000-000000000001', status: 'accepted' }, error: null,
+  },
+) {
   const calls: string[] = []
   const admin = {
     async rpc(name: string) {
       calls.push(name)
       if (name === 'authorize_worker_link') return { data: [{ link_id: '40000000-0000-4000-8000-000000000001', project_id: '50000000-0000-4000-8000-000000000001' }], error: null }
       if (name === 'reserve_worker_link_report_upload') return reserveResult
-      if (name === 'submit_worker_link_report') return { data: { report_id: '60000000-0000-4000-8000-000000000001', status: 'accepted' }, error: null }
+      if (name === 'submit_worker_link_report') return submitResult
       return { data: true, error: null }
     },
     storage: { from: () => ({
@@ -58,4 +63,49 @@ test('returns a completed idempotent request without uploading duplicate files',
   assert.equal(h.response.code, 200)
   assert.equal(h.calls.includes('storage.upload'), false)
   assert.equal(h.calls.includes('submit_worker_link_report'), false)
+  assert.equal(h.calls.includes('storage.remove'), false)
+})
+
+test('keeps uploaded photos and reservation when RPC outcome is ambiguous', async () => {
+  const h = harness(undefined, { data: null, error: { message: 'fetch failed' } })
+  await h.handler(h.req, h.response)
+  assert.equal(h.response.code, 503)
+  assert.deepEqual(h.response.body, { error: 'submission_outcome_unknown', client_request_id: requestId })
+  assert.equal(h.calls.includes('storage.remove'), false)
+  assert.equal(h.calls.includes('cancel_worker_link_report_upload'), false)
+})
+
+test('treats a statement timeout response as an ambiguous RPC outcome', async () => {
+  const h = harness(undefined, { data: null, error: { code: '57014', message: 'statement timeout' } })
+  await h.handler(h.req, h.response)
+  assert.equal(h.response.code, 503)
+  assert.equal(h.calls.includes('storage.remove'), false)
+  assert.equal(h.calls.includes('cancel_worker_link_report_upload'), false)
+})
+
+test('cleans uploaded files only after a definite database rejection', async () => {
+  const h = harness(undefined, { data: null, error: { code: 'P0001', message: 'project_paused' } })
+  await h.handler(h.req, h.response)
+  assert.equal(h.response.code, 400)
+  assert.equal(h.calls.includes('storage.remove'), true)
+  assert.equal(h.calls.includes('cancel_worker_link_report_upload'), true)
+})
+
+test('rejects a request exceeding Content-Length before touching photos or backend', async () => {
+  const h = harness()
+  h.req.headers['content-length'] = String(5 * 1024 * 1024)
+  await h.handler(h.req, h.response)
+  assert.equal(h.response.code, 413)
+  assert.deepEqual(h.response.body, { error: 'request_body_too_large' })
+  assert.equal(h.calls.length, 0)
+})
+
+test('rejects an oversized parsed body even when Content-Length is understated', async () => {
+  const h = harness()
+  h.req.headers['content-length'] = '64'
+  h.req.body = { payload: 'x'.repeat(5 * 1024 * 1024) }
+  await h.handler(h.req, h.response)
+  assert.equal(h.response.code, 413)
+  assert.deepEqual(h.response.body, { error: 'request_body_too_large' })
+  assert.equal(h.calls.length, 0)
 })

@@ -23,9 +23,7 @@ test('visibility settings include hidden defaults and keep photo consent separat
   })
 })
 
-test('contractor contact returns only existing profile/account fields and null when absent', () => {
-  assert.deepEqual(contractorContact({ full_name: '  Owner  ' },{ email: 'owner@example.test', phone: '' }), {
-    name: 'Owner', email: 'owner@example.test', phone: null,
-  })
-  assert.deepEqual(contractorContact(null,null), { name: null, email: null, phone: null })
+test('contractor contact contains only an existing name', () => {
+  assert.deepEqual(contractorContact({ full_name: '  Owner  ' }), { name: 'Owner' })
+  assert.deepEqual(contractorContact(null), { name: null })
 })

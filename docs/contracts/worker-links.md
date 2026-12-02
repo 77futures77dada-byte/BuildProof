@@ -9,7 +9,7 @@ Status: backend contract implemented in migrations 006 and 007. Worker links are
 - Link reads and submissions go through `/api/` and service-role-only RPCs. They do not use JWT email, `profiles`, user sessions, or direct table access.
 - A link can read its object's stage list and its own recent reports, and submit reports only to stages in that object. It cannot read other links, projects, firms, reports, confirm reports, view people, or access billing.
 - Maximum active links: 100 per project. Lifetime: at most 90 days. Revocation is immediate.
-- Submission limits: 10 reports per link per hour, 1–5 photos, 2 MiB per image, 3 MiB total; JPEG, PNG, or WebP only. Images are stored in the private `project-photos` bucket. The API computes a SHA-256 image-byte hash as a duplicate signal; it is not a perceptual hash.
+- Submission limits: 10 reports per link per hour, 1–5 photos, 2 MiB per image, 3 MiB total; JPEG, PNG, or WebP only. Images are stored in the private `project-photos` bucket. The API computes `content_hash` as SHA-256 over image bytes. This detects exact-byte duplicates only; there is no perceptual hash.
 
 ## API
 
@@ -29,7 +29,7 @@ Errors: `unauthorized`, `forbidden`, `invalid_action`, `invalid_project_id`, `in
 
 ### `GET /api/worker-link-stages`
 
-`Authorization: Bearer <worker-link-token>`. Returns `{project_id, project_name, worker_name, stages:[{id,name,progress_percent}]}`. `project_name` is the actual project name from the database. Errors: `invalid_worker_link`, `project_data_unavailable`, `server_misconfigured`.
+`Authorization: Bearer <worker-link-token>`. Returns `{project_id, project_name, project_status, expires_at, worker_name, stages:[{id,name,progress_percent}]}`. Project and link fields are read from the database. Errors: `invalid_worker_link`, `project_data_unavailable`, `project_completed`, `server_misconfigured`.
 
 ### `POST /api/worker-link-submit`
 
@@ -39,13 +39,13 @@ Errors: `unauthorized`, `forbidden`, `invalid_action`, `invalid_project_id`, `in
 {"stage_id":"uuid","claimed_percent":0,"taken_at":"ISO-8601 or null","device_time":"ISO-8601","client_request_id":"uuid","decrease_reason":"rework|count_error|demolition or null","photos":[{"content_type":"image/jpeg","base64":"..."}]}
 ```
 
-`taken_at` is EXIF `DateTimeOriginal` read before compression; `device_time` is the device clock; `uploaded_at` is set by the server at receipt. They are stored separately. A decrease requires `decrease_reason`. A change whose absolute difference from the current stage value is at most the project's `review_threshold` is `accepted` and advances the stage. A larger increase or decrease is `pending` and does not advance it until review. A repeated `client_request_id` returns the existing report without duplicating it.
+`taken_at` is EXIF `DateTimeOriginal` read before compression; `device_time` is the device clock; `uploaded_at` is set by the server at receipt. They are stored separately. A decrease requires `decrease_reason`. A change whose absolute difference from the latest confirmed stage percent is at most the project's `review_threshold` is `accepted` and advances the stage. A larger increase or decrease is `pending` and does not advance it until review. A repeated `client_request_id` returns the existing report without duplicating it. Requests for completed projects fail with `project_completed`. On ambiguous network/timeout outcomes, the API keeps uploaded files and the reservation so the same ID can safely be retried.
 
-Response includes `report_id`, `status`, `duplicate_of`, and `duplicate_request`. Errors: `invalid_worker_link`, `invalid_report`, `invalid_percent`, `invalid_time`, `invalid_decrease_reason`, `decrease_reason_required`, `invalid_photo_count`, `invalid_photo`, `photo_size_or_type_invalid`, `total_photo_size_exceeded`, `photo_upload_failed`, `worker_link_rate_limit`, `stage_not_found`, `invalid_photo_path`, `request_failed`.
+Response includes `report_id`, `status`, `duplicate_of`, and `duplicate_request`. Errors: `invalid_worker_link`, `invalid_report`, `invalid_percent`, `invalid_time`, `invalid_decrease_reason`, `decrease_reason_required`, `invalid_photo_count`, `invalid_photo`, `photo_size_or_type_invalid`, `total_photo_size_exceeded`, `photo_upload_failed`, `worker_link_rate_limit`, `stage_not_found`, `invalid_photo_path`, `project_completed`, `submission_outcome_unknown`, `request_failed`. Bodies larger than 4.5 MiB receive HTTP 413 before photo entries are parsed.
 
 ### `GET /api/worker-link-reports?limit=20`
 
-Same bearer token. Limit is 1–50, default 20. Returns only reports with this link's `worker_link_id`, including status, claimed percentage, the three timestamps, and photo paths with five-minute signed URLs. Errors: `invalid_worker_link`, `invalid_limit`.
+Same bearer token. Limit is 1–50, default 20. Returns only reports with this link's `worker_link_id`, including status, claimed percentage, `review_note`, the three timestamps, and photo paths with five-minute signed URLs. Errors: `invalid_worker_link`, `invalid_limit`.
 
 ## Database RPCs
 
