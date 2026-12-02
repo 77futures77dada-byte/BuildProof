@@ -4,6 +4,7 @@ import { formatDate } from '../../lib/format'
 import type { ClientViewData } from '../../lib/linkTransport'
 import { EmptyState, PhotoViewer, ProgressBar } from '../ui'
 import { disclaimerKeyFor } from './disclaimer'
+import { clientSummary } from '../../lib/linkTransport'
 import { stageLabel } from '../../i18n/stageLabel'
 
 interface ClientProjectViewProps {
@@ -24,10 +25,23 @@ export function ClientProjectView({ data, showTitle = false }: ClientProjectView
   const disclaimerKey = disclaimerKeyFor(data.disclaimer, (k) => i18n.exists(k))
   const stage = open ? data.stages[open.stage] : null
   const photo = stage && open ? stage.photos[open.photo] : null
+  const summary = clientSummary(data.stages)
 
   return (
     <div data-client-view className="flex flex-col gap-4 text-fg">
       {showTitle ? <h2 className="m-0 text-h2 font-medium [overflow-wrap:anywhere]">{data.project_name}</h2> : null}
+      {summary ? (
+        <section data-client-summary aria-label={t('clientView.summary.label')} className="flex flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 text-field font-medium">{t('clientView.summary.percent')}</span>
+            <span className="num shrink-0 text-h3">{summary.percent}%</span>
+          </div>
+          <ProgressBar value={summary.percent} threshold={false} thickness="thick" label={t('clientView.summary.percent')} />
+          {summary.lastConfirmedAt ? (
+            <p className="m-0 text-body">{t('clientView.summary.last', { date: formatDate(summary.lastConfirmedAt) })}</p>
+          ) : null}
+        </section>
+      ) : null}
       <p data-client-disclaimer className="m-0 rounded-card border border-line bg-surface p-3 text-body font-medium">{t(disclaimerKey)}</p>
 
       {data.stages.length === 0 ? (
