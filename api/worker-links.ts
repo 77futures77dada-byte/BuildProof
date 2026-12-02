@@ -1,5 +1,5 @@
-import { owner, tokenHash, UUID, linkToken, type ApiRequest, type ApiResponse } from './lib/backend.ts'
-import { withReportCounts } from './lib/link-page-data.ts'
+import { owner, tokenHash, UUID, linkToken, type ApiRequest, type ApiResponse } from './_lib/backend.ts'
+import { withReportCounts } from './_lib/link-page-data.ts'
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' })

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { publicError } from '../lib/backend.ts'
+import { publicError } from '../_lib/backend.ts'
 
 test('publicError passes known codes through and hides everything else', () => {
   for (const code of ['project_paused', 'project_not_found', 'export_rate_limit', 'invalid_upload_size', 'stage_not_found']) {
