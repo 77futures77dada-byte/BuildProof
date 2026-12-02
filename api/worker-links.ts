@@ -1,10 +1,11 @@
-import { owner, tokenHash, UUID, linkToken, type ApiRequest, type ApiResponse } from './_lib/backend.ts'
+import { owner, publicError, tokenHash, UUID, linkToken, type ApiRequest, type ApiResponse } from './_lib/backend.ts'
 import { withReportCounts } from './_lib/link-page-data.ts'
 
-export default async function handler(req: ApiRequest, res: ApiResponse) {
+export function createWorkerLinksHandler(getOwner: typeof owner = owner) {
+return async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' })
   let caller
-  try { caller = await owner(req) } catch { return res.status(500).json({ error: 'server_misconfigured' }) }
+  try { caller = await getOwner(req) } catch { return res.status(500).json({ error: 'server_misconfigured' }) }
   if ('error' in caller) return res.status(caller.error === 'unauthorized' ? 401 : 403).json({ error: caller.error })
   const body = req.body && typeof req.body === 'object' ? req.body as Record<string, unknown> : {}
   if (body.action === 'list') {
@@ -43,6 +44,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     p_project_id: project.id, p_created_by: caller.user.id, p_display_name: body.display_name.trim(),
     p_token_hash: tokenHash(secret), p_expires_at: new Date(expiry).toISOString(),
   })
-  if (error) return res.status(400).json({ error: error.message.includes('worker_link_limit') ? 'worker_link_limit' : 'link_create_failed' })
+  if (error) {
+    const code = publicError(error)
+    const status = code === 'company_read_only' ? 403 : ['worker_link_limit','project_completed','project_paused'].includes(code) ? 409 : 400
+    return res.status(status).json({ error: code === 'request_failed' ? 'link_create_failed' : code })
+  }
   return res.status(201).json({ link_id: linkId, token: secret, display_name: body.display_name.trim(), expires_at: new Date(expiry).toISOString() })
 }
+}
+
+export default createWorkerLinksHandler()

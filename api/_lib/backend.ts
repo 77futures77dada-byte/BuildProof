@@ -44,6 +44,6 @@ export function publicError(error: { message?: string } | null | undefined) {
     'duplicate_photo_path','worker_link_rate_limit','worker_link_upload_in_progress',
     'worker_link_upload_not_reserved','company_read_only','storage_limit_exceeded','company_storage_limit_exceeded','company_project_limit_exceeded','active_project_limit','decrease_requires_account_report',
     'worker_link_limit','client_link_limit','invalid_expiry','invalid_display_name','invalid_project',
-    'project_paused','project_completed','project_not_found','export_rate_limit','invalid_upload_size']
+    'project_paused','project_completed','client_request_id_conflict','project_not_found','export_rate_limit','invalid_upload_size']
   return known.find((code) => message.includes(code)) ?? 'request_failed'
 }

@@ -29,7 +29,7 @@ Errors: `unauthorized`, `forbidden`, `invalid_action`, `invalid_project_id`, `in
 
 ### `GET /api/worker-link-stages`
 
-`Authorization: Bearer <worker-link-token>`. Returns `{project_id, project_name, project_status, expires_at, worker_name, stages:[{id,name,progress_percent}]}`. Project and link fields are read from the database. Errors: `invalid_worker_link`, `project_data_unavailable`, `project_completed`, `server_misconfigured`.
+`Authorization: Bearer <worker-link-token>`. Returns `{project_id, project_name, project_status, company_read_only, expires_at, worker_name, stages:[{id,name,progress_percent}]}`. `company_read_only` is a boolean so the worker can avoid taking a report that cannot be sent. Project and link fields are read from the database. Errors: `invalid_worker_link`, `project_data_unavailable`, `project_completed`, `server_misconfigured`.
 
 ### `POST /api/worker-link-submit`
 
@@ -39,7 +39,7 @@ Errors: `unauthorized`, `forbidden`, `invalid_action`, `invalid_project_id`, `in
 {"stage_id":"uuid","claimed_percent":0,"taken_at":"ISO-8601 or null","device_time":"ISO-8601","client_request_id":"uuid","decrease_reason":"rework|count_error|demolition or null","photos":[{"content_type":"image/jpeg","base64":"..."}]}
 ```
 
-`taken_at` is EXIF `DateTimeOriginal` read before compression; `device_time` is the device clock; `uploaded_at` is set by the server at receipt. They are stored separately. A decrease requires `decrease_reason`. A change whose absolute difference from the latest confirmed stage percent is at most the project's `review_threshold` is `accepted` and advances the stage. A larger increase or decrease is `pending` and does not advance it until review. A repeated `client_request_id` returns the existing report without duplicating it. Requests for completed projects fail with `project_completed`. On ambiguous network/timeout outcomes, the API keeps uploaded files and the reservation so the same ID can safely be retried.
+`taken_at` is EXIF `DateTimeOriginal` read before compression; `device_time` is the device clock; `uploaded_at` is set by the server at receipt. They are stored separately. A decrease requires `decrease_reason`. A change whose absolute difference from the latest confirmed stage percent is at most the project's `review_threshold` is `accepted` and advances the stage. A larger increase or decrease is `pending` and does not advance it until review. A repeated `client_request_id` returns the existing report without duplicating it, including from a replacement link for the same project. IDs remain globally unique; reusing one for another project returns `client_request_id_conflict` without revealing the other project's report. Generate one ID per logical report and retain it across retries/link replacement. Requests for completed projects fail with `project_completed`. On ambiguous network/timeout outcomes, the API keeps uploaded files and the reservation so the same ID can safely be retried.
 
 Response includes `report_id`, `status`, `duplicate_of`, and `duplicate_request`. Errors: `invalid_worker_link`, `invalid_report`, `invalid_percent`, `invalid_time`, `invalid_decrease_reason`, `decrease_reason_required`, `invalid_photo_count`, `invalid_photo`, `photo_size_or_type_invalid`, `total_photo_size_exceeded`, `photo_upload_failed`, `worker_link_rate_limit`, `stage_not_found`, `invalid_photo_path`, `project_completed`, `submission_outcome_unknown`, `request_failed`. Bodies larger than 4.5 MiB receive HTTP 413 before photo entries are parsed.
 

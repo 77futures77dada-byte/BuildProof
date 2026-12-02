@@ -3,6 +3,8 @@ import { contractorContact } from './_lib/link-page-data.ts'
 
 type ClientView = {
   project_id?: string
+  overall_confirmed_percent?: number | null
+  last_confirmed_at?: string | null
   stages?: Array<{ photos?: Array<{ path: string; url?: string | null }> }>
   contractor_contact?: { name: string | null }
 }

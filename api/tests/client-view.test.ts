@@ -8,6 +8,8 @@ test('client view signs only same-project paths and returns only contractor name
     async rpc() {
       return { data: {
         project_id: 'project-a',
+        overall_confirmed_percent: 88,
+        last_confirmed_at: '2026-12-01T10:00:00.000Z',
         stages: [{ photos: [
           { path: 'project-a/report/photo.jpg' },
           { path: 'project-b/foreign.jpg' },
@@ -51,6 +53,8 @@ test('client view signs only same-project paths and returns only contractor name
   assert.deepEqual(signedInputs, [['project-a/report/photo.jpg']])
   assert.deepEqual(response.body, {
     project_id: 'project-a',
+    overall_confirmed_percent: 88,
+    last_confirmed_at: '2026-12-01T10:00:00.000Z',
     stages: [{ photos: [{ path: 'project-a/report/photo.jpg', url: 'signed-url' }] }],
     contractor_contact: { name: 'Contractor' },
   })
