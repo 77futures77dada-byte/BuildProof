@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { draftStore, flushQueue, nextRetryDelay, pausedHold, PAUSED_RETRY_MS, requestPersistentStorage, sendDraft, sendable, singleFlight } from '../../lib/drafts'
+import { draftStore, flushQueue, isUnsent, nextRetryDelay, pausedHold, PAUSED_RETRY_MS, requestPersistentStorage, sendDraft, sendable, singleFlight } from '../../lib/drafts'
 import type { Draft, DraftTransport, SendOutcome } from '../../lib/drafts'
-import { draftOwnerFor, storedLinks } from '../../lib/linkSession'
-import { workerLinkTransport } from '../../lib/linkTransport'
+import { draftOwnerFor, forgetLinkToken, isDeadLinkCode, linksToProbe, storedLinks } from '../../lib/linkSession'
+import { fetchWorkerStages, LinkApiError, workerLinkTransport } from '../../lib/linkTransport'
 import { compressPhotos } from './photos'
 
 /**
@@ -84,13 +84,40 @@ const sendOne = singleFlight(async (arg: { draftId: string; d: Draft; t: DraftTr
  * owner, or by a pre-v2 link that mixed objects are taken over by this link, so
  * they go out with the token of their own object (persona audit 5.3).
  */
-async function adoptDrafts(owner: string, projectId: string, workerName: string | null): Promise<void> {
+async function adoptDrafts(owner: string, projectId: string, workerName: string | null): Promise<number> {
+  await forgetDeadLinks(owner, projectId)
   const links = storedLinks('worker')
   const moves = snap.drafts.filter((d) => d.userId.startsWith('link:') && d.userId !== owner
     && draftOwnerFor(d.userId, d.projectId, links, { localId: owner, projectId, workerName }) === owner)
-  if (!moves.length) return
+  if (!moves.length) return 0
   for (const d of moves) await draftStore().put(reOwned(d, owner))
   await reload()
+  return moves.length
+}
+
+/** Links already asked on this page visit (one GET per old link, not one per render). */
+const probed = new Set<string>()
+
+/**
+ * An old link of this object that still holds a token on this phone (the worker
+ * never opened it after the owner revoked it, or it expired) keeps its photos
+ * forever. Ask it once: if the API says it no longer works, forget its token, so
+ * `draftOwnerFor` hands its drafts to the new link. A network error proves
+ * nothing: the old link keeps its drafts. Sending again with the new link is
+ * safe: the photos travel in the request, the server stores them under the new
+ * link's folder and dedupes by `client_request_id` (= draftId, migration 015).
+ */
+async function forgetDeadLinks(owner: string, projectId: string): Promise<void> {
+  const owners = snap.drafts.filter((d) => d.projectId === projectId && (isUnsent(d) || d.state === 'editing')).map((d) => d.userId)
+  for (const l of linksToProbe(storedLinks('worker'), owners, { localId: owner, projectId })) {
+    if (!l.token || probed.has(l.localId)) continue
+    probed.add(l.localId)
+    try {
+      await fetchWorkerStages(l.token)
+    } catch (err) {
+      if (err instanceof LinkApiError && isDeadLinkCode(err.code)) forgetLinkToken('worker', l.localId)
+    }
+  }
 }
 
 /**
@@ -116,21 +143,35 @@ export function useLinkDrafts(
    * The server said the object is paused / completed (worker-link-stages, migration 014):
    * nothing is sent, no photo is uploaded; drafts wait on the phone (persona audit 5.5).
    */
-  blocked: 'paused' | 'completed' | null = null,
+  blocked: 'paused' | 'completed' | 'dead' | null = null,
 ) {
   const s = useSyncExternalStore(subscribe, () => snap, () => snap)
   const transport = useMemo(() => workerLinkTransport(token, undefined, compressRaw), [token])
   useEffect(() => { if (!snap.loaded) void reload() }, [])
   useEffect(() => { requestPersistentStorage() }, [])
-  // Adopt only once the server confirmed the object and the worker (not from the phone's memory).
-  useEffect(() => { if (projectId && objectKnown && s.loaded) void adoptDrafts(owner, projectId, workerName) }, [owner, projectId, workerName, objectKnown, s.loaded])
+  // Adopt only once the server confirmed the object and the worker (not from the phone's memory);
+  // what moved goes out right away, not at the first 15 s retry.
+  useEffect(() => {
+    if (!projectId || !objectKnown || !s.loaded) return
+    void adoptDrafts(owner, projectId, workerName).then((moved) => {
+      if (moved && !blocked && sendable(snap.drafts, owner, { projectId }).length) void flush(transport, owner, projectId)
+    })
+  }, [owner, projectId, workerName, objectKnown, s.loaded, blocked, transport])
 
   const own = useMemo(() => s.drafts.filter((d) => d.userId === owner && d.state !== 'sent'), [s.drafts, owner])
   /** This object's drafts (sent with this token). */
   // Object not known yet (old storage, offline): show every draft of this link, send none (critic r1).
   const mine = useMemo(() => (projectId === null ? own : own.filter((d) => d.projectId === projectId)), [own, projectId])
-  /** Old drafts of this phone for another object: never sent with this token. */
-  const otherObject = useMemo(() => (projectId === null ? [] : own.filter((d) => d.projectId !== projectId)), [own, projectId])
+  /**
+   * Photos of this phone for another object: never sent with this token. Own ones, and those of
+   * a dead link (no token left) — otherwise they would wait unseen until that object's link opens.
+   */
+  const otherObject = useMemo(() => {
+    if (projectId === null) return []
+    const links = storedLinks('worker')
+    return s.drafts.filter((d) => d.state !== 'sent' && d.projectId !== projectId && d.userId.startsWith('link:')
+      && (d.userId === owner || !links.some((l) => l.localId === d.userId && l.token)))
+  }, [s.drafts, owner, projectId])
   // Clock for the paused hold; moved on when a hold runs out (no Date.now() during render).
   const [now, setNow] = useState(() => Date.now())
   const pending = blocked ? 0 : sendable(mine, owner, { projectId, now }).length
@@ -154,7 +195,8 @@ export function useLinkDrafts(
   const sendNow = useCallback(async (d: Draft): Promise<SendOutcome> => {
     if (blocked) {
       // known pause / completion: keep the draft, do not upload its photos now
-      const error = blocked === 'paused' ? 'project_paused' as const : 'project_completed' as const
+      // dead link: nothing goes out with it; the photos wait for a new link of this object
+      const error = blocked === 'paused' ? 'project_paused' as const : blocked === 'dead' ? 'auth' as const : 'project_completed' as const
       await saveLinkDraft({ ...d, lastError: error })
       return { draftId: d.draftId, result: 'failed', error }
     }
@@ -172,7 +214,7 @@ export function useLinkDrafts(
     const before = wasBlocked.current
     wasBlocked.current = blocked
     if (blocked || !projectId || !objectKnown) return
-    if (before) void flush(transport, owner, projectId, true)
+    if (before && before !== 'dead') void flush(transport, owner, projectId, true)
     else kick()
   }, [blocked, projectId, objectKnown, kick, transport, owner])
 
