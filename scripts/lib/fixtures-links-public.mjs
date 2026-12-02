@@ -13,7 +13,7 @@ const now = Date.parse('2026-11-27T10:00:00Z')
 const iso = (ms) => new Date(ms).toISOString()
 const PHOTO = (name) => `/fixture-photos/${name}.png`
 
-const STAGES = {
+export const STAGES = {
   project_id: 'p1',
   project_name: 'Частный дом, Виймси',
   worker_name: 'Март Сепп',
@@ -30,14 +30,14 @@ const report = (id, stage, pct, status, ago, photos = 1) => ({
   created_at: iso(now - ago), taken_at: iso(now - ago - 5 * 60e3), device_time: iso(now - ago), uploaded_at: iso(now - ago),
   photos: Array.from({ length: photos }, (_, i) => ({ path: `p1/worker-links/wl1/${id}-${i}.jpg`, url: PHOTO(`${id}-${i}`) })),
 })
-const REPORTS = [
+export const REPORTS = [
   report('r1', 1, 60, 'accepted', 2 * H, 3),
   report('r2', 2, 40, 'pending', 26 * H),
   report('r3', 0, 100, 'confirmed', 9 * D),
   report('r4', 1, 30, 'rejected', 12 * D),
 ]
 
-const CLIENT = {
+export const CLIENT = {
   project_id: 'p1', project_name: 'Частный дом, Виймси', disclaimer: 'client.disclaimer.percentNotPayment',
   stages: [
     { stage_id: 'c1', name: 'Фундамент', confirmed_percent: 100, updated_at: iso(now - 9 * D), photos: [{ path: 'p1/a.jpg', url: PHOTO('c-a') }, { path: 'p1/b.jpg', url: PHOTO('c-b') }] },

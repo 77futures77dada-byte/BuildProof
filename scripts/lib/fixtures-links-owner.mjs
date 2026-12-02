@@ -11,15 +11,15 @@ const link = (id, project_id, display_name, { created = 10, expires = 20, revoke
   revoked_at: revoked === null ? null : iso(now - revoked * D), last_used_at: used === null ? null : iso(now - used * D),
 })
 
-const WORKER_LINKS = [
+export const WORKER_LINKS = [
   link('wl1', 'p1', 'Андрес Тамм', { used: 0.1 }),
   link('wl2', 'p1', 'Марко Сепп — очень длинное имя бригадира для проверки переноса строки', { expires: 2 }),
   link('wl3', 'p1', 'Юри', { created: 40, expires: -5, used: 12 }),
   link('wl4', 'p1', 'Пеэтер', { revoked: 3, used: 6 }),
 ]
-const CLIENT_LINKS = [link('cl1', 'p1', 'Семья Кукк', { used: 1 })]
+export const CLIENT_LINKS = [link('cl1', 'p1', 'Семья Кукк', { used: 1 })]
 
-const PREVIEW = {
+export const PREVIEW = {
   project_id: 'p1', project_name: 'Дом Кукк, Виймси', disclaimer: 'client.disclaimer.percentNotPayment',
   stages: [
     { stage_id: 'p1-s1', name: 'Фундамент', confirmed_percent: 100, updated_at: iso(now - 9 * D), photos: [{ path: 'p1/f1.jpg', url: '/storage/v1/object/sign/project-photos/p1/f1.jpg?token=fixture' }] },
