@@ -52,7 +52,7 @@ export function PercentStepper({ base, value, onChange, labels, decreaseSlot, di
           {labels.minus10}
         </button>
         {decreaseSlot}
-        <Button variant="ghost" disabled={disabled} onClick={() => onChange(base)} className="self-start px-3">
+        <Button variant="ghost" touch disabled={disabled} onClick={() => onChange(base)} className="self-start px-3">
           {labels.backToGrowth}
         </Button>
       </div>
@@ -66,7 +66,8 @@ export function PercentStepper({ base, value, onChange, labels, decreaseSlot, di
         <Button variant="secondary" size="main" disabled={disabled || value >= 100} onClick={() => step(25)} className={big}>{labels.plus25}</Button>
         <Button variant="secondary" size="main" disabled={disabled || value >= 100} onClick={() => onChange(100)} className={big}>{labels.done100}</Button>
       </div>
-      <Button variant="secondary" disabled={disabled || value <= 0} onClick={() => step(-10)} className="self-start" data-minus>
+      {/* phone control: 48 px whatever the pointer (persona audit 5.4) */}
+      <Button variant="secondary" touch disabled={disabled || value <= 0} onClick={() => step(-10)} className="self-start min-w-24" data-minus>
         {labels.minus10}
       </Button>
     </div>

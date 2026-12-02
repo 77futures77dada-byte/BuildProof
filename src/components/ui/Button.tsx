@@ -15,7 +15,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Bu
  * (03 §9). Touch target ≥ 48 px, primary 56 px.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size, block, loading = false, disabled, className, type = 'button', children, ...rest },
+  { variant = 'primary', size, block, touch, loading = false, disabled, className, type = 'button', children, ...rest },
   ref,
 ) {
   return (
@@ -26,7 +26,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       data-main={variant === 'primary' ? '' : undefined}
-      className={buttonClass({ variant, size, block }, className)}
+      className={buttonClass({ variant, size, block, touch }, className)}
       {...rest}
     >
       {loading ? (

@@ -7,7 +7,9 @@ import type { DecreaseReason, WorkerLinkStage } from '../../lib/linkTransport'
 import { Button, NetBar, PercentStepper, Sheet, StatusIcon, cx, useOnline } from '../ui'
 import { StagePicker } from '../report/StagePicker'
 import { readTakenAt } from './exif'
-import { compressPhotos, MAX_PHOTOS, PhotosTooLargeError } from './photos'
+import { MAX_PHOTOS, PhotosTooLargeError, preparePhotos } from './photos'
+import { ImageFileError } from '../../lib/image'
+import { stageLabel } from '../../i18n/stageLabel'
 import { saveLinkDraft } from './useLinkDrafts'
 import { useObjectUrls } from './useObjectUrls'
 
@@ -103,23 +105,29 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
     setProgress(null)
     try {
       let photos: Blob[]
+      let photosRaw = false
       try {
-        photos = await compressPhotos(files, undefined, (n, total) => setProgress({ n, total }))
+        // Compression needs no network (static module). If the phone cannot compress, the originals
+        // are kept in the draft and compressed again before sending (persona audit 5.1).
+        ;({ blobs: photos, raw: photosRaw } = await preparePhotos(files, undefined, (n, total) => setProgress({ n, total })))
       } catch (err) {
-        setError(t(err instanceof PhotosTooLargeError ? 'workerLink.tooLarge' : 'workerLink.compressFailed'))
+        // Only a real file problem asks for a retake; «too large» asks to remove one.
+        setError(t(err instanceof PhotosTooLargeError ? 'workerLink.tooLarge' : err instanceof ImageFileError ? 'workerLink.compressFailed' : 'linkPage.error.generic'))
         return
       }
       const now = Date.now()
       const d: Draft = {
         draftId, userId: owner, projectId, stageId: stage.id, stageName: stage.name,
         seenPercent: base, newPercent: value, reason: decrease ? reason : null,
-        photo: null, photos, takenAt: await earliestTakenAt(files), deviceTime: new Date(now).toISOString(),
+        photo: null, photos, photosRaw, takenAt: await earliestTakenAt(files), deviceTime: new Date(now).toISOString(),
         storagePath: '', state: 'queued', createdAt: now, attempts: 0, lastAttemptAt: null, lastError: null, stalePercent: null,
       }
       await saveLinkDraft(d)
       setPhase('sending')
       const o = await sendNow(d)
-      if (o.result === 'failed' && o.error !== 'network' && o.error !== 'timeout' && o.error !== 'rate_limit' && o.error !== 'auth') {
+      // The draft is saved; these wait on the phone (list above) instead of keeping the sheet open.
+      const waits = ['network', 'timeout', 'rate_limit', 'auth', 'project_paused', 'read_only', 'in_progress']
+      if (o.result === 'failed' && !waits.includes(o.error)) {
         // The server made no report for these errors, so the same draft id (= client_request_id)
         // is reused when the worker fixes it here; closing leaves it in the list with its error.
         const key = linkDraftErrorKey(o.error)
@@ -177,7 +185,7 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
     </div>
   ) : null
 
-  const pickerStages = stages.map((s, i) => ({ id: s.id, name: s.name, sortOrder: i, progressPercent: s.progress_percent }))
+  const pickerStages = stages.map((s, i) => ({ id: s.id, name: stageLabel(s.name), sortOrder: i, progressPercent: s.progress_percent }))
 
   return (
     <Sheet
@@ -209,13 +217,13 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
                 {urls.map((u, i) => (
                   // «×» sits under its own thumbnail (48 px, never over a neighbour; critic r1 2.2)
                   <li key={`${i}-${u}`} className="flex w-[72px] flex-col items-center gap-1">
-                    <img src={u} alt={t('workerLink.photoAlt', { stage: stage?.name ?? '' })} className="size-[72px] rounded-control border border-line object-cover" />
+                    <img src={u} alt={t('workerLink.photoAlt', { stage: stage ? stageLabel(stage.name) : '' })} className="size-[72px] rounded-control border border-line object-cover" />
                     <button
                       type="button"
                       disabled={sending}
                       onClick={() => setFiles(files.filter((_, j) => j !== i))}
                       aria-label={t('workerLink.removePhoto', { n: i + 1 })}
-                      className="inline-flex size-12 items-center justify-center rounded-control border border-line-strong bg-page text-h3 font-medium text-fg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60 pointer-fine:size-10"
+                      className="inline-flex size-12 items-center justify-center rounded-control border border-line-strong bg-page text-h3 font-medium text-fg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
                     >
                       <span aria-hidden="true">×</span>
                     </button>
@@ -224,10 +232,10 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
               </ul>
             ) : null}
             <div className="flex flex-wrap gap-3">
-              <Button variant={files.length ? 'secondary' : 'primary'} disabled={sending || files.length >= MAX_PHOTOS} onClick={() => camera.current?.click()}>
+              <Button variant={files.length ? 'secondary' : 'primary'} touch disabled={sending || files.length >= MAX_PHOTOS} onClick={() => camera.current?.click()}>
                 {t('workerLink.takePhoto')}
               </Button>
-              <Button variant="secondary" disabled={sending || files.length >= MAX_PHOTOS} onClick={() => gallery.current?.click()}>
+              <Button variant="secondary" touch disabled={sending || files.length >= MAX_PHOTOS} onClick={() => gallery.current?.click()}>
                 {t('workerLink.fromGallery')}
               </Button>
             </div>
@@ -237,16 +245,16 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
 
           <div className="flex items-center justify-between gap-3">
             <p className="m-0 line-clamp-2 min-w-0 text-field font-medium text-fg [overflow-wrap:anywhere]">
-              {stage ? t('report.stage', { stage: stage.name }) : t('workerLink.pickStage')}
+              {stage ? t('report.stage', { stage: stageLabel(stage.name) }) : t('workerLink.pickStage')}
             </p>
-            <Button variant="secondary" disabled={sending} onClick={() => setView('picker')} className="shrink-0">{t('report.changeStage')}</Button>
+            <Button variant="secondary" touch disabled={sending} onClick={() => setView('picker')} className="shrink-0">{t('report.changeStage')}</Button>
           </div>
 
           {stage ? (
             <>
               <p className="m-0 text-h3 font-medium text-fg" aria-live="polite">{t('report.wasWill', { from: base, to: value })}</p>
               {value !== base ? (
-                <Button variant="ghost" disabled={sending} onClick={() => { setValue(base); setReason(null) }} className="self-start px-3">{t('report.noChange')}</Button>
+                <Button variant="ghost" touch disabled={sending} onClick={() => { setValue(base); setReason(null) }} className="self-start px-3">{t('report.noChange')}</Button>
               ) : null}
               <PercentStepper
                 base={base}

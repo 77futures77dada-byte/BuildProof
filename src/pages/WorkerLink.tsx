@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SendOutcome } from '../lib/drafts'
-import { forgetLinkToken, takeLinkSession } from '../lib/linkSession'
+import { forgetLinkToken, rememberLinkProject, storedLinks, switchLink, takeLinkSession } from '../lib/linkSession'
+import type { LinkSession } from '../lib/linkSession'
+import { stageLabel } from '../i18n/stageLabel'
 import { fetchWorkerReports, fetchWorkerStages, LinkApiError, linkLoadErrorKey } from '../lib/linkTransport'
 import type { WorkerLinkReport, WorkerLinkStages } from '../lib/linkTransport'
 import { applyRoleTheme } from '../lib/theme'
@@ -23,36 +25,75 @@ const codeOf = (err: unknown) => (err instanceof LinkApiError ? err.code : 'netw
  * reports still on the phone, own recent reports.
  */
 export default function WorkerLinkPage() {
-  const [session] = useState(() => takeLinkSession('worker'))
+  const [session, setSession] = useState<LinkSession | null>(() => takeLinkSession('worker'))
   useEffect(() => { applyRoleTheme('worker') }, [])
+  // Another link pasted into this tab changes only the fragment (no page load): pick it up.
+  useEffect(() => {
+    const onHash = () => { if (/(^#|&)t=/.test(window.location.hash)) { const next = takeLinkSession('worker'); if (next) setSession(next) } }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
   useLinkPageMeta()
   if (!session) {
     return <WorkerShell><LinkProblem kind="missing" /></WorkerShell>
   }
-  return <WorkerLinkBody token={session.token} owner={session.localId} />
+  // key: another link on this phone = a fresh page (its own token, object, drafts)
+  return <WorkerLinkBody key={session.localId} token={session.token} owner={session.localId} onSwitch={setSession} />
 }
 
-function WorkerShell({ name, children }: { name?: string; children: React.ReactNode }) {
+function WorkerShell({ title, subtitle, children }: { title?: string; subtitle?: string; children: React.ReactNode }) {
   const { t } = useTranslation()
-  return <LinkPageShell title={name ?? t('workerLink.title')}>{children}</LinkPageShell>
+  return <LinkPageShell title={title ?? t('workerLink.title')} subtitle={subtitle}>{children}</LinkPageShell>
 }
 
-function WorkerLinkBody({ token, owner }: { token: string; owner: string }) {
+/** Other live links remembered on this phone (a worker on several objects or for several firms). */
+function OtherObjects({ owner, onSwitch }: { owner: string; onSwitch: (s: LinkSession) => void }) {
+  const { t } = useTranslation()
+  const others = storedLinks('worker').filter((l) => l.token && l.localId !== owner)
+  if (!others.length) return null
+  return (
+    <section data-link-others aria-labelledby="link-others-title" className="flex flex-col gap-3 border-t border-line pt-4">
+      <h2 id="link-others-title" className="m-0 text-h3 font-medium text-fg">{t('workerLink.otherObjects')}</h2>
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {others.map((l) => (
+          <li key={l.localId}>
+            <Button
+              variant="secondary"
+              touch
+              block
+              className="justify-start text-left [overflow-wrap:anywhere]"
+              onClick={() => { const next = switchLink('worker', l.localId); if (next) onSwitch(next) }}
+            >
+              {l.projectName ?? t('workerLink.objectUnnamed')}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: string; onSwitch: (s: LinkSession) => void }) {
   const { t } = useTranslation()
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [reports, setReports] = useState<WorkerLinkReport[] | null>(null)
   const [reportsError, setReportsError] = useState<string | null>(null)
   const [sheet, setSheet] = useState<{ stageId: string | null } | null>(null)
   const [notice, setNotice] = useState<SendOutcome | null>(null)
-  const q = useLinkDrafts(token, owner)
+  // The object is known from the stages, or (link dead / offline) from what this phone remembered.
+  const [stored] = useState(() => storedLinks('worker').find((l) => l.localId === owner) ?? null)
+  const projectId = load.state === 'ready' ? load.data.project_id : stored?.projectId ?? null
+  const q = useLinkDrafts(token, owner, projectId)
 
   const loadStages = useCallback(async () => {
     try {
-      setLoad({ state: 'ready', data: await fetchWorkerStages(token) })
+      const data = await fetchWorkerStages(token)
+      rememberLinkProject('worker', owner, data.project_id, data.project_name ?? null)
+      setLoad({ state: 'ready', data })
     } catch (err) {
       setLoad((prev) => (prev.state === 'ready' && codeOf(err) !== 'invalid_worker_link' ? prev : { state: 'error', code: codeOf(err) }))
     }
-  }, [token])
+  }, [token, owner])
   const loadReports = useCallback(async () => {
     try {
       setReports(await fetchWorkerReports(token, 20))
@@ -86,14 +127,19 @@ function WorkerLinkBody({ token, owner }: { token: string; owner: string }) {
   const data = load.state === 'ready' ? load.data : null
   const invalid = (load.state === 'error' && load.code === 'invalid_worker_link')
     || q.drafts.some((d) => d.lastError === 'auth')
-  const stageName = (id: string) => data?.stages.find((s) => s.id === id)?.name
-    ?? q.drafts.find((d) => d.stageId === id)?.stageName ?? t('workerLink.stageUnknown')
-  // A revoked / expired link: drop the dead token from this phone (drafts stay under the local id).
-  useEffect(() => { if (invalid) forgetLinkToken('worker') }, [invalid])
+  const stageName = (id: string) => {
+    const raw = data?.stages.find((s) => s.id === id)?.name ?? q.drafts.find((d) => d.stageId === id)?.stageName
+    return raw ? stageLabel(raw) : t('workerLink.stageUnknown')
+  }
+  // A revoked / expired link: drop the dead token from this phone (drafts stay under the local id;
+  // a new link to the same object takes them over).
+  useEffect(() => { if (invalid) forgetLinkToken('worker', owner) }, [invalid, owner])
+  // A stored name lets the header say which object this is even before the stages load.
+  const projectName = data?.project_name ?? stored?.projectName ?? undefined
 
   return (
-    // The API does not return the object name yet: the worker's own name is the title.
-    <WorkerShell name={data?.worker_name}>
+    // Title: the object (persona audit 5.2; one worker may report on several objects); subtitle: the worker.
+    <WorkerShell title={projectName ?? data?.worker_name} subtitle={projectName ? data?.worker_name : undefined}>
       <NetBar />
       {invalid ? <LinkProblem kind="invalid" /> : null}
 
@@ -108,9 +154,15 @@ function WorkerLinkBody({ token, owner }: { token: string; owner: string }) {
       ) : null}
 
       <LinkDraftList drafts={q.drafts} inFlight={q.inFlight} stopped={q.stopped} onRetry={q.retryNow} sendNow={q.sendNow} />
+      {q.otherObject.length ? (
+        // Old reports of this phone made for another object: they wait for that object's link, never go with this one.
+        <p data-link-other-drafts role="status" className="m-0 flex items-start gap-2 rounded-card border border-line bg-surface p-4 text-field font-medium text-fg">
+          <StatusIcon kind="queued" className="mt-0.5" />{t('workerLink.otherObjectDrafts', { count: q.otherObject.length })}
+        </p>
+      ) : null}
 
       {data && !invalid ? (
-        <Button variant="primary" block onClick={() => setSheet({ stageId: null })} disabled={!data.stages.length}>
+        <Button variant="primary" touch block onClick={() => setSheet({ stageId: null })} disabled={!data.stages.length}>
           {t('workerLink.newReport')}
         </Button>
       ) : null}
@@ -121,7 +173,7 @@ function WorkerLinkBody({ token, owner }: { token: string; owner: string }) {
         {load.state === 'error' && !invalid ? (
           <div className="flex flex-col items-start gap-3">
             <p role="alert" className="m-0 text-field font-medium text-fg">{t(linkLoadErrorKey(load.code))}</p>
-            <Button variant="secondary" onClick={() => { setLoad({ state: 'loading' }); void loadStages() }}>{t('common.retry')}</Button>
+            <Button variant="secondary" touch onClick={() => { setLoad({ state: 'loading' }); void loadStages() }}>{t('common.retry')}</Button>
           </div>
         ) : null}
         {data && data.stages.length === 0 ? (
@@ -132,7 +184,7 @@ function WorkerLinkBody({ token, owner }: { token: string; owner: string }) {
             {data.stages.map((s) => (
               <StageRow
                 key={s.id}
-                name={s.name}
+                name={stageLabel(s.name)}
                 percent={s.progress_percent}
                 variant="stages"
                 onPress={invalid ? undefined : () => setSheet({ stageId: s.id })}
@@ -143,6 +195,8 @@ function WorkerLinkBody({ token, owner }: { token: string; owner: string }) {
       </section>
 
       {invalid ? null : <LinkRecentReports reports={reports} stageName={stageName} error={reportsError} />}
+
+      <OtherObjects owner={owner} onSwitch={onSwitch} />
 
       {data ? (
         <LinkReportSheet

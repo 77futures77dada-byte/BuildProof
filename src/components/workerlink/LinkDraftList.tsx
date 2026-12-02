@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { isUnsent, needsWorker, resolveStale } from '../../lib/drafts'
 import type { Draft, SendOutcome } from '../../lib/drafts'
 import { linkDraftErrorKey } from '../../lib/linkTransport'
+import { stageLabel } from '../../i18n/stageLabel'
 import { Button, StatusIcon } from '../ui'
 import { removeLinkDraft, saveLinkDraft } from './useLinkDrafts'
 import { useObjectUrls } from './useObjectUrls'
@@ -40,7 +41,8 @@ export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow }: L
       <h2 id="link-drafts-title" className="m-0 flex items-center gap-2 text-h3 font-medium">
         <StatusIcon kind="queued" />{t('workerLink.queueTitle', { count: unsent.length })}
       </h2>
-      <p className="m-0 text-body">{stopped ? t('workerLink.stopped') : t('workerLink.queuedHint')}</p>
+      {/* «пробуем отправить снова» only when something is retried (not for read-only / retake / stale) */}
+      {anyRetryable || stopped ? <p className="m-0 text-body">{stopped ? t('workerLink.stopped') : t('workerLink.queuedHint')}</p> : null}
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {unsent.map((d) => {
           const sending = inFlight.includes(d.draftId)
@@ -48,9 +50,9 @@ export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow }: L
           return (
             <li key={d.draftId} data-draft-state={sending ? 'sending' : d.state} className="flex flex-col gap-2 border-t border-warn-border pt-3 first:border-t-0 first:pt-0">
               <div className="flex items-center gap-3">
-                <Thumb blob={d.photos?.[0]} alt={t('workerLink.photoAlt', { stage: d.stageName })} />
+                <Thumb blob={d.photos?.[0]} alt={t('workerLink.photoAlt', { stage: stageLabel(d.stageName) })} />
                 <div className="flex min-w-0 flex-col gap-1">
-                  <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">{d.stageName} · {d.newPercent}%</p>
+                  <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">{stageLabel(d.stageName)} · {d.newPercent}%</p>
                   <p aria-live="polite" className="m-0 flex items-center gap-2 text-body font-medium">
                     <StatusIcon kind={sending ? 'sending' : d.state === 'stale' ? 'stale' : d.state === 'unknown' ? 'unknown' : 'queued'} />
                     {sending ? t('workerLink.state.sending')
@@ -62,7 +64,7 @@ export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow }: L
               </div>
               <div className="flex flex-wrap gap-3">
                 {d.state === 'stale' && !sending ? (
-                  <Button variant="secondary" onClick={() => {
+                  <Button touch variant="secondary" onClick={() => {
                     // Worker's own choice: send the photo with the stage's current % (never changed automatically).
                     const next = resolveStale(d, d.stalePercent ?? d.seenPercent, null)
                     void saveLinkDraft(next).then(() => sendNow(next))
@@ -74,19 +76,19 @@ export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow }: L
                   <div className="flex w-full flex-col gap-3 rounded-card border border-stale bg-page p-3">
                     <p className="m-0 text-field font-medium">{t('send.deleteConfirm')}</p>
                     <div className="flex flex-wrap gap-3">
-                      <Button variant="danger" onClick={() => { setConfirm(null); void removeLinkDraft(d.draftId) }}>{t('common.delete')}</Button>
-                      <Button variant="secondary" onClick={() => setConfirm(null)}>{t('common.cancel')}</Button>
+                      <Button touch variant="danger" onClick={() => { setConfirm(null); void removeLinkDraft(d.draftId) }}>{t('common.delete')}</Button>
+                      <Button touch variant="secondary" onClick={() => setConfirm(null)}>{t('common.cancel')}</Button>
                     </div>
                   </div>
                 ) : (
-                  <Button variant="danger" disabled={sending} onClick={() => setConfirm(d.draftId)}>{t('common.delete')}</Button>
+                  <Button touch variant="danger" disabled={sending} onClick={() => setConfirm(d.draftId)}>{t('common.delete')}</Button>
                 )}
               </div>
             </li>
           )
         })}
       </ul>
-      {anyRetryable ? <Button variant="primary" block onClick={onRetry}>{t('send.resend')}</Button> : null}
+      {anyRetryable ? <Button touch variant="primary" block onClick={onRetry}>{t('send.resend')}</Button> : null}
     </section>
   )
 }
