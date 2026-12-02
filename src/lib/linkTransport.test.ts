@@ -22,6 +22,8 @@ describe('error codes → draft errors and texts', () => {
   it('maps contract codes', () => {
     expect(classifyLinkError(new LinkApiError('invalid_worker_link', 401))).toBe('auth')
     expect(classifyLinkError(new LinkApiError('worker_link_rate_limit', 429))).toBe('rate_limit')
+    expect(classifyLinkError(new LinkApiError('project_paused', 409))).toBe('project_paused')
+    expect(linkDraftErrorKey('project_paused')).toBe('linkPage.error.projectPaused')
     expect(classifyLinkError(new LinkApiError('total_photo_size_exceeded', 413))).toBe('photo_invalid')
     expect(classifyLinkError(new LinkApiError('decrease_reason_required', 400))).toBe('comment_required')
     expect(classifyLinkError(new LinkApiError('photo_upload_failed', 500))).toBe('network')

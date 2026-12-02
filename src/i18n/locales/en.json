@@ -480,7 +480,8 @@
     "reasonNetwork": "did not go through, will try again",
     "reasonTimeout": "no reply yet, check later",
     "reasonAuth": "sign in again",
-    "reasonComment": "a reason for the decrease is needed"
+    "reasonComment": "a reason for the decrease is needed",
+    "reasonPaused": "The project is paused. Reports are accepted again once it is resumed."
   },
   "gate": {
     "inviteLater": "We connect new people by hand. Write to us.",
@@ -720,7 +721,10 @@
       "invalid_visibility": "Could not save. Refresh the page.",
       "stage_not_found": "Stage not found. Refresh the page.",
       "network": "No connection. Try again.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "project_paused": "The project is paused. Reports are accepted again once it is resumed.",
+      "export_rate_limit": "Too many exports in a row. Try again in a few minutes.",
+      "invalid_upload_size": "The file is too large or empty. Choose another one."
     },
     "offline": "A connection is needed to create or revoke links and change what the client sees."
   },
@@ -783,7 +787,8 @@
       "network": "No connection. The report is saved on this phone.",
       "loadNetwork": "Did not load. Check your connection.",
       "timeout": "No answer. The report is saved on this phone; we will check again.",
-      "generic": "Something went wrong. Try again."
+      "generic": "Something went wrong. Try again.",
+      "projectPaused": "The project is paused. Reports are accepted again once it is resumed."
     }
   },
   "clientView": {
