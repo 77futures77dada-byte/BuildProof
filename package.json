@@ -20,6 +20,7 @@
     "check:contrast": "node scripts/check-contrast.mjs",
     "check:overflow": "node scripts/check-overflow.mjs",
     "check:link-sheets": "node scripts/check-link-sheets.mjs",
+    "check:worker-relink": "node scripts/check-worker-relink.mjs",
     "checks": "node scripts/run-checks.mjs"
   },
   "dependencies": {
