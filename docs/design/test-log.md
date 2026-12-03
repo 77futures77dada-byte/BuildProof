@@ -46,3 +46,9 @@ export function publicError(error: { message?: string } | null | undefined) {
     'project_paused','project_not_found','export_rate_limit','invalid_upload_size']
   return known.find((code) => message.includes(code)) ?? 'request_failed'
 }
+
+## 2026-12-03 — Claude: PR claude/review-attention-summary
+
+Full table: `docs/design/test-log-claude.md`, section «PR review-attention-summary». `node scripts/run-checks.mjs`, all PASS:
+lint 0 warnings / 0 errors · build (fixture) · test 182/182 · check-tokens total=0 · check-contrast pairs=118 failures=0 · check-ru-latin offending=0 · check-overflow routes=40 failures=0 · check-lang-mix findings=0 · check-link-sheets failures=0 · check-worker-relink failures=0.
+Yellow-button audit (local script, 14 screens × 390 / 1440): main 2 screens with 2 yellow buttons (links) → this branch 0.
