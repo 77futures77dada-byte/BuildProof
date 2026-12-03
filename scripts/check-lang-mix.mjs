@@ -6,14 +6,14 @@
 //            save, cancel, report, stage… — none of them is an Estonian word).
 //   EN:      also no Estonian left over (õ ä ö ü š ž, or words like etapp,
 //            aruanne, salvesta, kinnita).
-//   All:     user data stays as entered — listed fixture values must appear
-//            verbatim on their screens (a translated object name fails).
+//   All:     the matching demo account supplies locale-specific user data; it
+//            must appear verbatim and must not mix in another locale's copy.
 //   RU:      no Latin words outside brands, units and tokens of
 //            scripts/check-ru-latin.allow.json.
 //
 // What is NOT interface text and is skipped:
-//   - user data: every string value of the fixtures (projects, addresses,
-//     people, issues, tasks, captions, link names, firms, e-mails…), collected
+//   - user data: every string value of the locale-specific fixtures (projects,
+//     addresses, people, issues, tasks, captions, links, firms…), collected
 //     from scripts/lib/fixtures*.mjs — an allowlist by value, not by regex.
 //     Stage names from the template (ru.json `stageTemplates`) are NOT data:
 //     they must go through stageLabel() and are checked;
@@ -35,7 +35,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
-import { extraUsers, findChrome, installFixtures, TABLES } from './lib/fixtures.mjs'
+import { DEMO_COPY, extraUsers, findChrome, installFixtures, TABLES } from './lib/fixtures.mjs'
 import { installLinksOwnerMocks, WORKER_LINKS, CLIENT_LINKS, PREVIEW } from './lib/fixtures-links-owner.mjs'
 import { installLinksPublicMocks, WORKER_TOKEN, CLIENT_TOKEN, STAGES, REPORTS, CLIENT } from './lib/fixtures-links-public.mjs'
 
@@ -64,12 +64,20 @@ const ROUTES = [
   ['worker today', `${P}/today`, 'w1', 390],
   ['foreman overview', P, 'foreman', 390],
   ['client account', P, 'client', 390],
-  ['worker link', `/w#t=${WORKER_TOKEN}`, null, 390, ['[data-link-stages] li button, [data-link-stages] li [role=button], [data-link-stages] li'], ['Частный дом, Виймси']],
-  ['client link', `/c#t=${CLIENT_TOKEN}`, null, 390, [], ['Частный дом, Виймси']],
+  // These public-link mocks are an independent fixture set, not one of the
+  // three seeded demo accounts. Their user data is alphabet-checked below.
+  ['worker link', `/w#t=${WORKER_TOKEN}`, null, 390, ['[data-link-stages] li button, [data-link-stages] li [role=button], [data-link-stages] li']],
+  ['client link', `/c#t=${CLIENT_TOKEN}`, null, 390],
   // a token the fixture API does not know: «link no longer works» with its reason and hint
   ['worker link dead', '/w#t=fixtureDeadWorkerToken_0123456789abcdefghij', null, 390],
 ].filter(([name, path]) => !ONLY || name.includes(ONLY) || path.includes(ONLY))
 const LANGS = ['et', 'en', 'ru']
+const EXPECTED_DEMO_DATA = {
+  'Частный дом, Виймси': Object.fromEntries(LANGS.map((lang) => [lang, DEMO_COPY[lang].projects[0][0]])),
+  'Нет ПВХ-труб, доставка не пришла': Object.fromEntries(LANGS.map((lang) => [lang, DEMO_COPY[lang].issues[0][0]])),
+  'Закончить обрешётку': Object.fromEntries(LANGS.map((lang) => [lang, DEMO_COPY[lang].tasks[0]])),
+  'Март Сепп': Object.fromEntries(LANGS.map((lang) => [lang, DEMO_COPY[lang].people.w1])),
+}
 
 // ---------- allowlists ----------
 const ru = JSON.parse(readFileSync(join(root, 'src/i18n/locales/ru.json'), 'utf8'))
@@ -87,7 +95,7 @@ function collect(value, out, key = '') {
   }
   return out
 }
-const DATA = [...collect([TABLES, extraUsers, WORKER_LINKS, CLIENT_LINKS, PREVIEW, STAGES, REPORTS, CLIENT], new Set())]
+const DATA = [...collect([TABLES, DEMO_COPY, extraUsers, WORKER_LINKS, CLIENT_LINKS, PREVIEW, STAGES, REPORTS, CLIENT], new Set())]
   // sessions sign in as `<user id>@example.ee`
   .concat(Object.values({ ...TABLES.profiles.reduce((m, p) => ({ ...m, [p.id]: `${p.id}@example.ee` }), {}), x: 'u-client@example.ee', y: 'u-foreman@example.ee' }))
   .sort((a, b) => b.length - a.length)
@@ -178,7 +186,7 @@ for (const lang of LANGS) {
   for (const [name, path, as, width, steps = [], mustShow = []] of ROUTES) {
     const touch = width < 1024
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch, locale: lang === 'en' ? 'en-GB' : lang === 'et' ? 'et-EE' : 'ru-RU' })
-    await installFixtures(ctx, { as, extended: true })
+    await installFixtures(ctx, { as, extended: true, locale: lang })
     await installLinksOwnerMocks(ctx)
     await installLinksPublicMocks(ctx)
     // the stored device choice wins over the profile locale (src/lib/locale.ts)
@@ -199,7 +207,10 @@ for (const lang of LANGS) {
       loads += 1
       // user data is shown as entered, in every language
       const all = first.join('\n')
-      for (const v of mustShow) if (!all.includes(v)) findings.push(`${where} | ${lang} | user data changed or missing: «${v}»`)
+      for (const v of mustShow) {
+        const expected = EXPECTED_DEMO_DATA[v]?.[lang] ?? v
+        if (!all.includes(expected)) findings.push(`${where} | ${lang} | locale-matched user data missing: «${expected}»`)
+      }
       for (const sel of steps) {
         const target = page.locator(sel).first()
         if (!(await target.count())) { findings.push(`${where} | ${lang} | step not found: ${sel}`); continue }

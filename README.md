@@ -67,16 +67,15 @@ Add these in **Project Settings → Environment Variables**, separately for Prod
 
 Redeploy after changing environment values. Keep Preview secrets scoped to trusted preview deployments.
 
-## Demo project and read-only client
+## Language-specific demo accounts
 
-Create two Auth users manually in the Supabase dashboard before running `supabase/seed/demo.sql`:
+Run exactly one SQL seed in the Supabase SQL Editor to prepare a language-matched company and three sample projects:
 
-1. `demo-client@<your-domain>` is the landing's read-only login. Give the actual email and password to the product owner through the normal secret channel; never store them in SQL, Git, Vercel source, or this README.
-2. `demo-worker@<your-domain>` is the seeded report author used for sample history.
+- Russian: `demo-ru@demo.buildproof.test` — `supabase/seed/demo_ru.sql`
+- Estonian: `demo-et@demo.buildproof.test` — `supabase/seed/demo_et.sql`
+- English: `demo-en@demo.buildproof.test` — `supabase/seed/demo_en.sql`
 
-Edit the two email values at the top of the SQL file before running it. It creates a separate Demo company and a single sample project; the client receives access only to that project. The landing's sign-in links to `/login`; enter the demo client's email and password there. The current landing does not prefill or auto-submit demo credentials. Do not reuse a real user's credentials.
-
-The seed references six generated sample JPEGs under `demo/`. In Supabase Storage, open the private `project-photos` bucket, create a `demo` folder, and upload `demo/sample-01.jpg` through `demo/sample-06.jpg` into it. The objects are readable only when a matching photo row grants access to the demo project. These are decorative generated placeholders, not construction evidence.
+The SQL file creates the Auth owner and generates a new password and two link tokens at runtime. Save them from the SQL Editor result grid through the team's secret channel. They are never stored in Git or printed with `RAISE NOTICE`. Rerunning a seed resets that account password, rotates its link tokens, and recreates only its three reserved demo projects. See [the demo seed guide](docs/demo-accounts.md) for reset and screenshot instructions.
 
 ## Backup and restore
 
