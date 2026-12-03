@@ -66,6 +66,8 @@ const ROUTES = [
   ['client account', P, 'client', 390],
   ['worker link', `/w#t=${WORKER_TOKEN}`, null, 390, ['[data-link-stages] li button, [data-link-stages] li [role=button], [data-link-stages] li'], ['Частный дом, Виймси']],
   ['client link', `/c#t=${CLIENT_TOKEN}`, null, 390, [], ['Частный дом, Виймси']],
+  // a token the fixture API does not know: «link no longer works» with its reason and hint
+  ['worker link dead', '/w#t=fixtureDeadWorkerToken_0123456789abcdefghij', null, 390],
 ].filter(([name, path]) => !ONLY || name.includes(ONLY) || path.includes(ONLY))
 const LANGS = ['et', 'en', 'ru']
 

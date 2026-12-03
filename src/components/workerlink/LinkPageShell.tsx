@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { DeadLinkReason } from '../../lib/linkSession'
 import { useTranslation } from 'react-i18next'
 import { LanguageSwitcher } from '../LanguageSwitcher'
 import { EmptyState, StatusIcon } from '../ui'
@@ -26,9 +27,26 @@ export function LinkPageShell({ title, subtitle, children }: { title: ReactNode;
  * `audience="client"`: the client is the owner of the house, so the texts say
  * «подрядчик» where the worker's say «владелец объекта» (persona audit 4.2).
  */
-export function LinkProblem({ kind, audience = 'worker' }: { kind: 'missing' | 'invalid'; audience?: 'worker' | 'client' }) {
+export function LinkProblem({ kind, audience = 'worker', reason, hasPhotos = false }: {
+  kind: 'missing' | 'invalid'
+  audience?: 'worker' | 'client'
+  /** Worker page: why the link stopped working; shown with one large «ask for a new link» hint. */
+  reason?: DeadLinkReason
+  /** Worker page: photos wait on this phone, so the hint says they will go out with the new link. */
+  hasPhotos?: boolean
+}) {
   const { t } = useTranslation()
   const ns = audience === 'client' ? 'clientView' : 'linkPage'
+  if (kind === 'invalid' && audience === 'worker' && reason) {
+    return (
+      <div role="alert" data-link-invalid={reason} className="flex flex-col gap-3 rounded-card border border-warn-border bg-warn-bg p-4 text-fg">
+        <p className="m-0 flex items-start gap-2 text-field font-medium">
+          <StatusIcon kind="error" className="mt-0.5" />{t(`linkPage.dead.${reason}`)}
+        </p>
+        <p data-link-invalid-hint className="m-0 text-h3 font-medium">{t(hasPhotos ? 'linkPage.dead.hintPhotos' : 'linkPage.dead.hint')}</p>
+      </div>
+    )
+  }
   return kind === 'missing' ? (
     <EmptyState icon="error" title={t('linkPage.noLink.title')} text={t(`${ns}.noLink.text`)} who={t(`${ns}.noLink.who`)} />
   ) : (

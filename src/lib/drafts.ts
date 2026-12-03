@@ -42,6 +42,8 @@ export type DraftError =
   | 'project_completed'
   /** The photo did not reach storage before the report (photo_object_not_found): upload again. */
   | 'photo_missing'
+  /** Worker link: this report id already belongs to another object (client_request_id_conflict); never sent with this link. */
+  | 'other_project'
   | 'other'
 
 export interface Draft {
@@ -298,7 +300,7 @@ export async function sendDraft(store: DraftStore, t: DraftTransport, d: Draft, 
  */
 export const PERMANENT_ERRORS: ReadonlySet<DraftError> = new Set<DraftError>([
   'forbidden', 'photo_required', 'nothing_to_report', 'invalid_photo_path', 'comment_required', 'invalid_percent',
-  'photo_invalid', 'stage_not_found', 'read_only', 'project_completed',
+  'photo_invalid', 'stage_not_found', 'read_only', 'project_completed', 'other_project',
 ])
 export function needsWorker(d: Draft): boolean {
   return d.state === 'stale' || (d.lastError !== null && PERMANENT_ERRORS.has(d.lastError))
