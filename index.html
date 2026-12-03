@@ -11,8 +11,8 @@
     <!-- link pages: take the token out of the address bar before anything paints (src/lib/linkSession.ts reads window.__bpLinkHash) -->
     <script>try{var l=location;if(/^\/(w|c)\/?$/.test(l.pathname)&&/(^#|&)t=/.test(l.hash)){window.__bpLinkHash=l.hash;history.replaceState(history.state,"",l.pathname+l.search)}}catch(e){}</script>
     <script>try{var p=localStorage.getItem("bp-theme"),r=localStorage.getItem("bp-theme-role");p=p==="light"||p==="dark"||p==="system"?p:(r==="worker"||r==="foreman"?"light":"dark");if(p!=="system"){document.documentElement.dataset.theme=p;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=p==="dark"?"#08213B":"#FFFFFF"})}}catch(e){document.documentElement.dataset.theme="dark"}</script>
-    <link rel="preload" href="/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fira-sans/fira-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fira-sans/fira-sans-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="description" content="BuildProof — прозрачность строительных объектов: этапы, фото, задачи, замечания." />
 
