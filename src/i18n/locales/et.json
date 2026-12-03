@@ -185,7 +185,7 @@
     "emptyWorker": "Teid pole veel ühelegi objektile lisatud. Öelge firma omanikule.",
     "workerLastReport": "Teie viimane aruanne: {{date}}",
     "workerNoReport": "Te pole veel aruandeid saatnud",
-    "emptyClient": "Firma omanik pole teile veel objekti avanud."
+    "emptyClient": "Firma omanik pole teile veel objekti avanud. Paluge töövõtjal teile ligipääs anda — objekt ilmub siia."
   },
   "projectCard": {
     "noAddress": "Aadress puudub",
@@ -322,7 +322,7 @@
     "uploadFailed": "Fotot ei õnnestunud saata. Kontrollige ühendust ja proovige uuesti.",
     "saveFailed": "Fotot ei õnnestunud salvestada. Proovige uuesti.",
     "takePhoto": "Pildista",
-    "emptyClient": "Fotosid veel pole.",
+    "emptyClient": "Fotosid veel pole. Need ilmuvad, kui brigaad saadab fotoga aruande.",
     "prev": "Eelmine",
     "next": "Järgmine",
     "sentAt": "saadetud {{date}}"
@@ -565,6 +565,7 @@
   },
   "review": {
     "title": "Suured hüpped",
+    "allProjects": "Kõik objektid",
     "checkN": "Kontrolli {{count}}",
     "empty": "Kontrollida pole midagi. Suured hüpped ilmuvad siia, kui töölised need märgivad.",
     "wasClaimed": "oli {{from}}%, märgitud {{to}}%",

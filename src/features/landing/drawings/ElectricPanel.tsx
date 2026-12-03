@@ -13,7 +13,8 @@ export function ElectricPanel({ label }: { label: string }) {
   const row1 = [device(102, 58, 3, 'qs'), device(127, 58, 4, 'rcd'), ...Array.from({ length: 6 }, (_, i) => device(160 + i * M, 58, 1, `a${i}`))]
   const row2 = Array.from({ length: 12 }, (_, i) => device(115 + i * M, 128, 1, `b${i}`))
   return (
-    <Sheet label={label} viewBox="0 0 320 250">
+    // the width dimension «360» sits above the board's top edge (y 20): 10 units of room above y 0 keep it whole
+    <Sheet label={label} viewBox="0 -10 320 260">
       {() => (
         <>
           <rect className="ln" x="85" y="20" width="150" height="200" />
