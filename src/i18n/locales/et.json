@@ -97,6 +97,7 @@
     "tasks": "Ülesanded",
     "issues": "Probleemid",
     "settings": "Seaded",
+    "menu": "Menüü",
     "people": "Inimesed",
     "links": "Lingid"
   },
@@ -245,6 +246,8 @@
     },
     "notStartedReadOnly": "Aruandeid veel pole. Töö käik ilmub siia.",
     "markStage": "Märgi etapp",
+    "closeUrgent": "Sulge kiire probleem",
+    "reviewReports": "Kontrolli aruandeid ({{total}})",
     "openLastReport": "Ava viimane aruanne",
     "openPeople": "Kes pole ammu aru andnud",
     "staleForeman": "Ammu pole aruannet: {{names}}. Tuletage neile meelde või märkige etapp ise.",

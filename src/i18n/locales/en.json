@@ -97,6 +97,7 @@
     "tasks": "Tasks",
     "issues": "Issues",
     "settings": "Settings",
+    "menu": "Menu",
     "people": "People",
     "links": "Links"
   },
@@ -245,6 +246,8 @@
     },
     "notStartedReadOnly": "No reports yet. Progress will appear here.",
     "markStage": "Mark a stage",
+    "closeUrgent": "Close the urgent issue",
+    "reviewReports": "Review reports ({{total}})",
     "openLastReport": "Open the latest report",
     "openPeople": "Who has not reported lately",
     "staleForeman": "No report for a while from: {{names}}. Remind them or mark the stage yourself.",

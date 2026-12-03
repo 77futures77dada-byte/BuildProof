@@ -42,6 +42,10 @@ export function ArrowRightIcon(p: IconProps) {
   return <Icon {...p}><path d="M3.75 12h16M14.25 6.5 19.75 12l-5.5 5.5" /></Icon>
 }
 
+export function ChevronLeftIcon(p: IconProps) {
+  return <Icon {...p}><path d="M15 5.5 8.5 12l6.5 6.5" /></Icon>
+}
+
 export function ChevronRightIcon(p: IconProps) {
   return <Icon {...p}><path d="M9 5.5 15.5 12 9 18.5" /></Icon>
 }
