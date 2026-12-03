@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SendOutcome } from '../lib/drafts'
-import { forgetLinkToken, rememberLinkProject, storedLinks, switchLink, takeLinkSession } from '../lib/linkSession'
+import { deadLinkReason, forgetLinkToken, isDeadLinkCode, rememberLinkExpiry, rememberLinkProject, storedLinks, switchLink, takeLinkSession } from '../lib/linkSession'
 import type { LinkSession } from '../lib/linkSession'
 import { stageLabel } from '../i18n/stageLabel'
 import { PAUSED_RETRY_MS } from '../lib/drafts'
@@ -10,7 +10,7 @@ import { fetchWorkerReports, fetchWorkerStages, LinkApiError, linkLoadErrorKey }
 import type { WorkerLinkReport, WorkerLinkStages } from '../lib/linkTransport'
 import { applyRoleTheme } from '../lib/theme'
 import { Button, NetBar, SkeletonRows, StageRow, StatusIcon, EmptyState } from '../components/ui'
-import { LinkDraftList } from '../components/workerlink/LinkDraftList'
+import { LinkDraftList, OtherObjectDrafts } from '../components/workerlink/LinkDraftList'
 import { LinkPageShell, LinkProblem } from '../components/workerlink/LinkPageShell'
 import { LinkRecentReports } from '../components/workerlink/LinkRecentReports'
 import { LinkReportSheet } from '../components/workerlink/LinkReportSheet'
@@ -105,10 +105,14 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   const [confirmForeign, setConfirmForeign] = useState<string | null>(null)
   // The object is known from the stages, or (link dead / offline) from what this phone remembered.
   const [stored] = useState(() => storedLinks('worker').find((l) => l.localId === owner) ?? null)
+  // What this phone knows about the link (object, end date) — tells «expired» / «revoked» / «not found» apart.
+  const [known, setKnown] = useState(() => ({ projectId: stored?.projectId ?? null, expiresAt: stored?.expiresAt ?? null }))
   const projectId = load.state === 'ready' ? load.data.project_id : stored?.projectId ?? null
   // Object state from the server (migration 014): paused / completed → no upload, drafts wait on the phone.
   const status = load.state === 'ready' ? load.data.project_status : null
-  const blocked = status === 'paused' || status === 'completed' ? status : null
+  // The link check says the link no longer works: nothing is sent with it.
+  const loadDead = load.state === 'error' && isDeadLinkCode(load.code)
+  const blocked = loadDead ? 'dead' : status === 'paused' || status === 'completed' ? status : null
   const q = useLinkDrafts(token, owner, projectId, load.state === 'ready' ? load.data.worker_name : null, load.state === 'ready', blocked)
 
   const stagesInFlight = useRef(false)
@@ -121,9 +125,11 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
     try {
       const data = await fetchWorkerStages(token)
       rememberLinkProject('worker', owner, data.project_id, data.project_name ?? null, data.worker_name ?? null)
+      rememberLinkExpiry('worker', owner, data.expires_at ?? null)
+      setKnown({ projectId: data.project_id, expiresAt: data.expires_at ?? null })
       setLoad({ state: 'ready', data })
     } catch (err) {
-      setLoad((prev) => (prev.state === 'ready' && codeOf(err) !== 'invalid_worker_link' ? prev : { state: 'error', code: codeOf(err) }))
+      setLoad((prev) => (prev.state === 'ready' && !isDeadLinkCode(codeOf(err)) ? prev : { state: 'error', code: codeOf(err) }))
     } finally {
       stagesInFlight.current = false
       if (stagesAgain.current) { stagesAgain.current = false; void loadStagesRef.current() }
@@ -186,8 +192,16 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   }, [notice])
 
   const data = load.state === 'ready' ? load.data : null
-  const invalid = (load.state === 'error' && load.code === 'invalid_worker_link')
-    || q.drafts.some((d) => d.lastError === 'auth')
+  const authAnswer = q.drafts.some((d) => d.lastError === 'auth')
+  const invalid = loadDead || authAnswer
+  // A send was refused as «link no longer works» while the page showed the link as fine: ask the link check,
+  // so the page stops sending with it and can say why.
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- refetch on a server answer
+    if (authAnswer && load.state === 'ready') void loadStages()
+  }, [authAnswer, load.state, loadStages])
+  const [reasonNow] = useState(() => Date.now())
+  const deadReason = deadLinkReason(load.state === 'error' ? load.code : null, known, reasonNow)
   const stageName = (id: string) => {
     const raw = data?.stages.find((s) => s.id === id)?.name ?? q.drafts.find((d) => d.stageId === id)?.stageName
     return raw ? stageLabel(raw) : t('workerLink.stageUnknown')
@@ -202,7 +216,7 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
     // Title: the object (persona audit 5.2; one worker may report on several objects); subtitle: the worker.
     <WorkerShell title={projectName ?? data?.worker_name} subtitle={projectName ? data?.worker_name : undefined}>
       <NetBar />
-      {invalid ? <LinkProblem kind="invalid" /> : null}
+      {invalid ? <LinkProblem kind="invalid" reason={deadReason} hasPhotos={q.drafts.length > 0} /> : null}
 
       {notice ? (
         <p role="status" data-link-notice={notice.result} className="m-0 flex items-start gap-2 rounded-card border border-line bg-surface p-4 text-field font-medium text-fg">
@@ -214,7 +228,7 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
         </p>
       ) : null}
 
-      <LinkDraftList drafts={q.drafts} inFlight={q.inFlight} stopped={q.stopped} onRetry={q.retryNow} sendNow={q.sendNow} canSend={q.canSend} />
+      <LinkDraftList drafts={q.drafts} inFlight={q.inFlight} stopped={q.stopped} onRetry={q.retryNow} sendNow={q.sendNow} canSend={q.canSend} linkDead={invalid} />
       {q.foreign.length ? (
         <section data-link-foreign aria-labelledby="link-foreign-title" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 text-fg">
           <h2 id="link-foreign-title" className="m-0 text-h3 font-medium">{t('workerLink.foreignTitle', { count: q.foreign.length })}</h2>
@@ -249,12 +263,8 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
         </p>
       ) : null}
       {data?.expires_at && !invalid ? <LinkExpiry at={data.expires_at} /> : null}
-      {q.otherObject.length ? (
-        // Old reports of this phone made for another object: they wait for that object's link, never go with this one.
-        <p data-link-other-drafts role="status" className="m-0 flex items-start gap-2 rounded-card border border-line bg-surface p-4 text-field font-medium text-fg">
-          <StatusIcon kind="queued" className="mt-0.5" />{t('workerLink.otherObjectDrafts', { count: q.otherObject.length })}
-        </p>
-      ) : null}
+      {/* Old reports of this phone made for another object: they wait for that object's link, never go with this one. */}
+      <OtherObjectDrafts drafts={q.otherObject} />
 
       {data && !invalid ? (
         <Button variant="primary" touch block onClick={() => setSheet({ stageId: null })} disabled={!data.stages.length || blocked === 'completed'}>
