@@ -76,7 +76,7 @@ describe('resolveLinkSession', () => {
 })
 
 describe('draftOwnerFor', () => {
-  const live = (localId: string, projectId: string | null, workerName: string | null = 'Март') => ({ localId, token: TOKEN, projectId, projectName: null, workerName, usedAt: 0 })
+  const live = (localId: string, projectId: string | null, workerName: string | null = 'Март') => ({ localId, token: TOKEN, projectId, projectName: null, workerName, expiresAt: null, usedAt: 0 })
   const dead = (localId: string, projectId: string | null, workerName: string | null = 'Март') => ({ ...live(localId, projectId, workerName), token: null })
   const cur = { localId: 'link:b', projectId: 'p2', workerName: 'Март' }
   it('never moves a draft of another object to this link', () => {

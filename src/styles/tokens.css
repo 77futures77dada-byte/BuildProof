@@ -272,19 +272,21 @@
   --radius-control: 3px;
   --radius-card: 4px;
   --radius-sheet: 4px;
-  /* role scale (02-type §6.1); nothing below 17 px */
-  --text-meta: 16px;   --text-meta--line-height: 1.35; /* desktop (lg:) secondary captions only — check-tokens */
-  --text-body: 17px;   --text-body--line-height: 1.4;
-  --text-field: 18px;  --text-field--line-height: 1.4;
-  --text-btn: 20px;    --text-btn--line-height: 1.2;
+  /* role scale (02-type §6.1); nothing below 17 px.
+     Line height (owner 2026-12-02, «тесно»): running text 1.45–1.5, headings 1.2–1.25;
+     check-overflow fails multi-line text below 1.3. Sizes are not reduced. */
+  --text-meta: 16px;   --text-meta--line-height: 1.45; /* desktop (lg:) secondary captions only — check-tokens */
+  --text-body: 17px;   --text-body--line-height: 1.5;
+  --text-field: 18px;  --text-field--line-height: 1.5;
+  --text-btn: 20px;    --text-btn--line-height: 1.25;
   --text-h3: 20px;     --text-h3--line-height: 1.25;
-  --text-h2: 24px;     --text-h2--line-height: 1.2;
-  --text-h1: 28px;     --text-h1--line-height: 1.15;
-  --text-figure: 40px; --text-figure--line-height: 1.1;
+  --text-h2: 24px;     --text-h2--line-height: 1.25;
+  --text-h1: 28px;     --text-h1--line-height: 1.2;
+  --text-figure: 40px; --text-figure--line-height: 1.1; /* one line of figures only */
   /* stock steps below 17 px are lifted (the classes are banned by check-tokens anyway) */
-  --text-xs: 17px;   --text-xs--line-height: 1.35;
-  --text-sm: 17px;   --text-sm--line-height: 1.4;
-  --text-base: 17px; --text-base--line-height: 1.45;
+  --text-xs: 17px;   --text-xs--line-height: 1.45;
+  --text-sm: 17px;   --text-sm--line-height: 1.5;
+  --text-base: 17px; --text-base--line-height: 1.5;
 }
 
 /* ---------- base ---------- */
@@ -302,8 +304,13 @@
     font-size: 17px;
     font-variant-numeric: tabular-nums; /* Inter tnum: figures line up (owner 2026-11-28) */
     font-weight: 400; /* owner zone; the worker zone keeps 500 below (owner feedback 2026-11-28: «слишком жирно») */
-    line-height: 1.4;
+    line-height: 1.5;
   }
+  /* running text stays readable on wide screens: at most ~65 characters per line. Paragraphs drawn
+     as boxes (banners, bordered or filled) and icon rows keep the width of their column. */
+  p:where(:not(.flex, .grid, [class*="border"], [class*="bg-"])) { max-width: 65ch; }
+  /* capital labels need air between letters */
+  .uppercase { letter-spacing: 0.04em; }
   input, button, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
   /* max weight 500 on the whole site (owner 2026-11-28): hierarchy by size and colour, not weight */
   b, strong, th { font-weight: 500; }
@@ -314,7 +321,7 @@
   #bp-root { min-height: 100svh; background: var(--bg); color: var(--fg); }
 
   /* worker and foreman routes (02-type §7.3) */
-  [data-zone="field"] { font-size: 18px; font-weight: 500; line-height: 1.4; }
+  [data-zone="field"] { font-size: 18px; font-weight: 500; line-height: 1.5; }
   [data-zone="field"] :is(input, select, textarea) { font-size: max(18px, 1em); }
 }
 

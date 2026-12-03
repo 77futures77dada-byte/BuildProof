@@ -58,7 +58,7 @@ export function IssueCard({ issue, canManage, onUpdateStatus }: IssueCardProps) 
         </button>
       ) : null}
 
-      {issue.description ? <p className="m-0 whitespace-pre-line text-body text-fg">{issue.description}</p> : null}
+      {issue.description ? <p className="m-0 whitespace-pre-line text-body text-fg [overflow-wrap:anywhere]">{issue.description}</p> : null}
 
       <p className="m-0 text-body text-fg">
         {t('issues.responsibleDue', { who: issue.responsibleParty ?? t('common.notSet'), date: formatDate(issue.dueDate) })}

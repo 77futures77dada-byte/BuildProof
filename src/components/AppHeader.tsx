@@ -3,13 +3,14 @@ import { Link, NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { LanguageSwitcher } from './LanguageSwitcher'
-import { ThemeSwitcher } from './ThemeSwitcher'
+import { SettingsMenu } from './SettingsMenu'
 import { Button, buttonClass } from './ui'
 import { useSignOutGuard } from './report/SignOutDraftsConfirm'
 
 /**
  * Top bar (03 §2.1 `shell-app`, §2.2 `shell-project`): logo = «К объектам»
  * (≥ 48 px), «Тариф» only for gc, language, «Выйти». Name and role from 1024 px.
+ * The theme is chosen under «Настройки» (SettingsMenu), not in the row itself.
  */
 export function AppHeader({ logoTo = '/dashboard', children }: { logoTo?: string; children?: ReactNode }) {
   const { profile, user, signOut } = useAuth()
@@ -19,7 +20,7 @@ export function AppHeader({ logoTo = '/dashboard', children }: { logoTo?: string
   // title, tabs) is ~250 px and would cover half of a 553 px screen
   return (
     <header className="top-0 z-[var(--z-header)] border-b border-line bg-page lg:sticky">
-      <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-2 gap-y-1 px-4 py-1">
+      <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 lg:py-1">
         <div className="flex min-w-0 items-center gap-4">
           <Link
             to={logoTo}
@@ -34,7 +35,7 @@ export function AppHeader({ logoTo = '/dashboard', children }: { logoTo?: string
             </span>
           ) : null}
         </div>
-        {/* phone: row 1 = logo · Тариф · Выйти, row 2 = theme + language; desktop: one row.
+        {/* phone: row 1 = logo · Тариф · Выйти, row 2 = Настройки + language; desktop: one row.
             No CSS order: DOM order = visual order = Tab order at every width. */}
         <div className="ml-auto flex items-center gap-2">
           {profile?.role === 'gc' ? (
@@ -48,7 +49,7 @@ export function AppHeader({ logoTo = '/dashboard', children }: { logoTo?: string
           </Button>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto">
-          <ThemeSwitcher />
+          <SettingsMenu />
           <LanguageSwitcher />
         </div>
       </div>

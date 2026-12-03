@@ -11,7 +11,7 @@ import { withTimeout } from '../lib/withTimeout'
 import { UNDO_WINDOW_MS, isReportReviewOn, queuePercents } from '../lib/reportReview'
 import { listLinks } from '../lib/linksApi'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
-import { ThemeSwitcher } from '../components/ThemeSwitcher'
+import { SettingsMenu } from '../components/SettingsMenu'
 import { Spinner } from '../components/Spinner'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { ReadOnlyBanner } from '../components/AccountBanners'
@@ -265,7 +265,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
         <div className="mx-auto flex max-w-[720px] flex-wrap items-center justify-between gap-3 px-4 py-1">
           <Link to="/dashboard" className={buttonClass({ variant: 'ghost' }, 'px-3')}>{t('notFound.toProjects')}</Link>
           <div className="flex flex-wrap items-center gap-2">
-            <ThemeSwitcher />
+            <SettingsMenu />
             <LanguageSwitcher />
           </div>
         </div>
@@ -297,7 +297,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
             <Link to="/dashboard" className={buttonClass({ variant: 'secondary' })}>{t('notFound.toProjects')}</Link>
           </div>
         ) : (
-          <ul className="m-0 flex flex-col gap-3 p-0">
+          <ul className="m-0 flex flex-col gap-4 p-0">
             {visible.map((item) => {
               const state = states[item.id] ?? { kind: 'ready' }
               const own = isOwn(item)
@@ -331,7 +331,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
                             />
                           ) : null}
                         </button>
-                        <div className="flex min-w-0 flex-col gap-1">
+                        <div className="flex min-w-0 flex-col gap-2">
                           {/* stages repeat on every object: each row says which object (persona audit 1.3) */}
                           {item.projectName ? <p data-review-project className="m-0 text-body text-muted-strong [overflow-wrap:anywhere]">{item.projectName}</p> : null}
                           <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">

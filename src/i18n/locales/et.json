@@ -834,7 +834,8 @@
     "completedBanner": "Objekt on lõpetatud, aruandeid vastu ei võeta.",
     "expiresOn": "Link kehtib kuni {{date}}.",
     "expirySoon": "Link lakkab töötamast {{date}}. Küsi objekti omanikult aegsasti uus.",
-    "returnedBecause": "Põhjus: {{note}}"
+    "returnedBecause": "Põhjus: {{note}}",
+    "otherObjectPhoto": "See foto on teiselt objektilt"
   },
   "linkPage": {
     "noLink": {
@@ -857,7 +858,15 @@
       "readOnly": "Prooviaeg on läbi, firma on ainult lugemisrežiimis. Aruanne on telefonis. Kui juurdepääsu pikendatakse, vajuta „Saada uuesti“.",
       "inProgress": "Eelmine saatmine on veel pooleli, palun oota.",
       "projectCompleted": "Objekt on lõpetatud, aruandeid vastu ei võeta. Aruanne on telefonis.",
-      "photoMissing": "Foto ei jõudnud serverisse. Saadame uuesti."
+      "photoMissing": "Foto ei jõudnud serverisse. Saadame uuesti.",
+      "otherProject": "See foto on teiselt objektilt. Selle lingiga see teele ei lähe."
+    },
+    "dead": {
+      "expired": "Lingi kehtivus on lõppenud.",
+      "revoked": "Omanik lülitas selle lingi välja.",
+      "not_found": "Sellist linki ei ole. Kontrolli, et kopeerisid selle tervikuna.",
+      "hint": "Küsi omanikult uus link.",
+      "hintPhotos": "Küsi omanikult uus link. Fotod on salvestatud ja lähevad teele, kui avad uue lingi."
     }
   },
   "clientView": {

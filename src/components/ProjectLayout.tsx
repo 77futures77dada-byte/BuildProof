@@ -58,11 +58,16 @@ function sheetIndex(items: TabItem[], pathname: string): number {
 }
 
 /** One cell of the title block: caption (desktop only, read by screen readers everywhere) + value. */
-function StampCell({ area, label, className, children }: { area: string; label: string; className?: string; children: ReactNode }) {
+/**
+ * One cell of the stamp. `wrap` (the address, the one flexible column): when the cell is too narrow
+ * for label and value side by side (1024 px, long ET labels), the value moves under its label instead
+ * of breaking inside words.
+ */
+function StampCell({ area, label, className, wrap = false, children }: { area: string; label: string; className?: string; wrap?: boolean; children: ReactNode }) {
   return (
-    <div className={`flex min-w-0 items-baseline gap-2 bg-page px-2 py-1 lg:px-3 ${className ?? ''}`} style={{ gridArea: area }}>
+    <div className={`flex min-w-0 items-baseline gap-x-2 bg-page px-2 py-1 lg:px-3 ${wrap ? 'flex-wrap' : ''} ${className ?? ''}`} style={{ gridArea: area }}>
       <dt className="sr-only lg:not-sr-only lg:shrink-0 lg:text-meta lg:text-muted-strong">{label}</dt>
-      <dd className="m-0 min-w-0 flex-1">{children}</dd>
+      <dd className={`m-0 flex-1 ${wrap ? 'min-w-0 lg:min-w-[10rem]' : 'min-w-0'}`}>{children}</dd>
     </div>
   )
 }
@@ -127,12 +132,12 @@ export function ProjectLayout() {
               >
                 <StampCell area="o" label={t('project.stamp.object')}>
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:flex-nowrap">
-                    <h1 title={project.name} className="m-0 min-w-0 text-h1 font-medium lg:truncate lg:text-h3 [overflow-wrap:anywhere]">{project.name}</h1>
+                    <h1 title={project.name} className="m-0 min-w-0 text-h1 font-medium lg:text-h3 [overflow-wrap:anywhere]">{project.name}</h1>
                     {project.status !== 'active' ? <ProjectStatusBadge status={project.status} /> : null}
                   </span>
                 </StampCell>
-                <StampCell area="a" label={t('project.stamp.address')}>
-                  <span title={project.address ?? undefined} className="block text-body text-muted-strong lg:truncate lg:text-meta [overflow-wrap:anywhere]">{project.address || '—'}</span>
+                <StampCell area="a" label={t('project.stamp.address')} wrap>
+                  <span title={project.address ?? undefined} className="block text-body text-muted-strong lg:text-meta [overflow-wrap:anywhere]">{project.address || '—'}</span>
                 </StampCell>
                 {/* «Дата» = the last report; no report yet → no date (persona audit 1.6) */}
                 {lastReportAt ? (
@@ -144,7 +149,7 @@ export function ProjectLayout() {
                 )}
                 {ownerName ? (
                   <StampCell area="r" label={t('project.stamp.owner')} className="max-lg:hidden">
-                    <span className="block whitespace-nowrap text-body lg:text-meta">{ownerName}</span>
+                    <span className="block text-body lg:text-meta [overflow-wrap:anywhere]">{ownerName}</span>
                   </StampCell>
                 ) : (
                   <div aria-hidden="true" className="hidden bg-page lg:block" style={{ gridArea: 'r' }} />
@@ -169,14 +174,20 @@ export function ProjectLayout() {
             <Skeleton variant="header" />
           ) : null}
         </div>
-        <div className="mx-auto flex max-w-[1120px] items-center gap-3 px-2 lg:pr-4">
-          <Tabs items={items} label={project?.name ?? t('nav.overview')} variant={isWorker ? 'worker' : 'owner'} className="min-w-0 flex-1 border-b-0" />
-          {canReview && project ? (
-            <Link to={`/review?project=${project.id}`} data-review-entry className={buttonClass({ variant: 'secondary' }, 'shrink-0 max-lg:hidden')}>
-              {t('review.openQueue')}
-            </Link>
+        {/* 1024–1279 px: tabs and the two buttons do not fit one row — the tabs keep the whole row
+            (never cut), the buttons go under them; one row from 1280 px */}
+        <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-3 px-2 lg:pr-4">
+          <Tabs items={items} label={project?.name ?? t('nav.overview')} variant={isWorker ? 'worker' : 'owner'} className="min-w-0 flex-1 basis-full border-b-0 xl:basis-0" />
+          {(canReview || canChangeStatus) && project ? (
+            <div className="flex shrink-0 gap-3 max-lg:hidden max-xl:ml-auto max-xl:pb-2">
+              {canReview ? (
+                <Link to={`/review?project=${project.id}`} data-review-entry className={buttonClass({ variant: 'secondary' }, 'shrink-0')}>
+                  {t('review.openQueue')}
+                </Link>
+              ) : null}
+              {canChangeStatus ? statusButton('shrink-0') : null}
+            </div>
           ) : null}
-          {canChangeStatus ? statusButton('shrink-0 max-lg:hidden') : null}
         </div>
       </AppHeader>
       <main className="mx-auto flex max-w-[1120px] flex-col gap-4 px-4 py-6 lg:py-4">

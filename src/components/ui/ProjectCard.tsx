@@ -41,13 +41,13 @@ export function ProjectCard({ to, name, subtitle, percent, percentLabel, chips, 
     <Link
       to={to}
       className={cx(
-        'group flex min-h-12 flex-col gap-3 rounded-card border border-line bg-surface p-4 text-fg no-underline',
+        'group flex min-h-12 flex-col gap-4 rounded-card border border-line bg-surface p-4 lg:p-5 text-fg no-underline',
         'hover:border-line-strong hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus active:border-fg',
         layout === 'row' && 'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)] lg:items-center',
         className,
       )}
     >
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-2">
         <h3 className="m-0 text-h3 font-medium [overflow-wrap:anywhere]">{name}</h3>
         {subtitle ? <p className="m-0 text-body [overflow-wrap:anywhere]">{subtitle}</p> : null}
       </div>
