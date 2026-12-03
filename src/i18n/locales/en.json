@@ -833,7 +833,8 @@
     "completedBanner": "The site is completed, reports are not accepted.",
     "expiresOn": "The link works until {{date}}.",
     "expirySoon": "The link stops working {{date}}. Ask the site owner for a new one in time.",
-    "returnedBecause": "Reason: {{note}}"
+    "returnedBecause": "Reason: {{note}}",
+    "otherObjectPhoto": "This photo is from another site"
   },
   "linkPage": {
     "noLink": {
@@ -856,7 +857,15 @@
       "readOnly": "The trial is over, the firm is read-only. The report is saved on the phone. Once access is extended, press “Send again”.",
       "inProgress": "The previous upload is still running, please wait.",
       "projectCompleted": "The site is completed, reports are not accepted. The report is saved on the phone.",
-      "photoMissing": "The photo did not reach the server. We will send it again."
+      "photoMissing": "The photo did not reach the server. We will send it again.",
+      "otherProject": "This photo is from another site. It cannot go out with this link."
+    },
+    "dead": {
+      "expired": "This link has expired.",
+      "revoked": "The owner turned this link off.",
+      "not_found": "This link does not exist. Check that you copied all of it.",
+      "hint": "Ask the owner for a new link.",
+      "hintPhotos": "Ask the owner for a new link. Your photos are saved and will go out when you open the new one."
     }
   },
   "clientView": {

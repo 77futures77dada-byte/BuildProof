@@ -28,6 +28,8 @@ export interface StoredLink {
   projectName: string | null
   /** Worker name of the link (server `worker_name`), to never hand one person's drafts to another's link. */
   workerName: string | null
+  /** When the link stops working (server `expires_at`, ISO), known after a successful load. Tells «expired» from «revoked». */
+  expiresAt: string | null
   /** Last time this link was opened on this device (ms). */
   usedAt: number
 }
@@ -84,14 +86,14 @@ function parse(raw: string | null): Stored {
         const localId = str(l?.localId)
         return localId ? [{
           localId, token: tok(l.token), projectId: str(l.projectId), projectName: str(l.projectName), workerName: str(l.workerName),
-          usedAt: typeof l.usedAt === 'number' ? l.usedAt : 0,
+          expiresAt: str(l.expiresAt), usedAt: typeof l.usedAt === 'number' ? l.usedAt : 0,
         }] : []
       })
       return { current: str(v.current), links }
     }
     const localId = str(v.localId)
     if (!localId) return empty
-    return { current: localId, links: [{ localId, token: tok(v.token), projectId: null, projectName: null, workerName: null, usedAt: 0 }] }
+    return { current: localId, links: [{ localId, token: tok(v.token), projectId: null, projectName: null, workerName: null, expiresAt: null, usedAt: 0 }] }
   } catch {
     return empty
   }
@@ -133,7 +135,7 @@ export function resolveLinkSession(kind: LinkKind, hash: string, storage: Sessio
   }
   let link = stored.links.find((l) => l.token === fromHash)
   if (!link) {
-    link = { localId: newLocalId(), token: fromHash, projectId: null, projectName: null, workerName: null, usedAt: now }
+    link = { localId: newLocalId(), token: fromHash, projectId: null, projectName: null, workerName: null, expiresAt: null, usedAt: now }
     stored.links.push(link)
   }
   link.usedAt = now
@@ -186,6 +188,55 @@ export function rememberLinkProject(
   link.projectName = projectName
   link.workerName = workerName
   write(kind, storage, stored)
+}
+
+/** Remember when a link stops working (server `expires_at`), so a dead link can later say «expired» rather than «revoked». */
+export function rememberLinkExpiry(kind: LinkKind, localId: string, expiresAt: string | null, storage: SessionStorageLike | null = browserStorage()): void {
+  const stored = read(kind, storage)
+  const link = stored.links.find((l) => l.localId === localId)
+  if (!link || link.expiresAt === expiresAt) return
+  link.expiresAt = expiresAt
+  write(kind, storage, stored)
+}
+
+/** Why a link stopped working, as far as this phone can tell. */
+export type DeadLinkReason = 'expired' | 'revoked' | 'not_found'
+
+/** Explicit API codes, if the API ever tells the cases apart (today it answers `invalid_worker_link` for all three). */
+const DEAD_CODES: Record<string, DeadLinkReason> = {
+  worker_link_expired: 'expired', link_expired: 'expired',
+  worker_link_revoked: 'revoked', link_revoked: 'revoked',
+  worker_link_not_found: 'not_found', link_not_found: 'not_found',
+}
+
+/** API codes that mean «this link no longer works». */
+export function isDeadLinkCode(code: string | null | undefined): boolean {
+  return code === 'invalid_worker_link' || (!!code && code in DEAD_CODES)
+}
+
+/**
+ * The reason for a dead link. An explicit API code wins. Otherwise, from what
+ * this phone remembered: a link that never opened is «not found»; one past its
+ * remembered `expires_at` is «expired»; one that worked and is not past its end
+ * was revoked by the owner.
+ */
+export function deadLinkReason(code: string | null, link: Pick<StoredLink, 'projectId' | 'expiresAt'> | null, now = Date.now()): DeadLinkReason {
+  if (code && code in DEAD_CODES) return DEAD_CODES[code]
+  if (!link?.projectId) return 'not_found'
+  const end = link.expiresAt ? Date.parse(link.expiresAt) : NaN
+  if (Number.isFinite(end) && end <= now) return 'expired'
+  return 'revoked'
+}
+
+/**
+ * Other links on this phone that still hold a token for object `projectId` and
+ * own unsent drafts of it. When a new link of that object opens, each of them is
+ * asked once whether it still works: a dead one is forgotten, so its photos move
+ * to the new link instead of waiting for a link that will never work again.
+ */
+export function linksToProbe(links: StoredLink[], draftOwners: string[], current: { localId: string; projectId: string }): StoredLink[] {
+  const owners = new Set(draftOwners)
+  return links.filter((l) => l.token && l.localId !== current.localId && l.projectId === current.projectId && owners.has(l.localId))
 }
 
 /** Every link remembered on this device, live ones first, most recent first. */

@@ -201,6 +201,11 @@ const DRAFT_CODES: Record<string, DraftError> = {
   worker_link_upload_in_progress: 'in_progress',
   project_completed: 'project_completed',
   photo_object_not_found: 'photo_missing',
+  client_request_id_conflict: 'other_project',
+  // explicit «link no longer works» codes (src/lib/linkSession.ts isDeadLinkCode), if the API ever sends them
+  worker_link_expired: 'auth',
+  worker_link_revoked: 'auth',
+  worker_link_not_found: 'auth',
 }
 
 /** Any thrown value → DraftError (network / timeout / contract code). */
@@ -229,6 +234,7 @@ export function linkDraftErrorKey(e: DraftError | null): string | null {
     case 'in_progress': return 'linkPage.error.inProgress'
     case 'project_completed': return 'linkPage.error.projectCompleted'
     case 'photo_missing': return 'linkPage.error.photoMissing'
+    case 'other_project': return 'linkPage.error.otherProject'
     case 'comment_required': return 'linkPage.error.reasonRequired'
     case 'invalid_percent': return 'linkPage.error.percent'
     default: return 'linkPage.error.generic'
