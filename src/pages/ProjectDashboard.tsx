@@ -278,7 +278,7 @@ export function ProjectDashboardView({
     <section data-block="state" className={desktop ? 'flex min-w-0 flex-col gap-5 rounded-card border border-line bg-surface p-6 xl:p-7' : 'flex flex-col gap-3 rounded-card border border-line bg-surface p-4'}>
       {/* «44 % valmis»: the figure at figure size, the word one step down (hierarchy by size, not weight) */}
       <p className="m-0 text-h2 font-medium [&_.num]:text-figure"><MonoNums text={t('overview.readyPercent', { percent: overallPercent })} /></p>
-      <ProgressBar value={overallPercent} thickness="thick" label={t('overview.readiness')} />
+      <ProgressBar value={overallPercent} label={t('overview.readiness')} />
       {isManager ? (
         <FreshnessChip icon={fresh.icon} className="self-start">{fresh.label}</FreshnessChip>
       ) : lastAt ? (
