@@ -34,3 +34,6 @@ dist-ssr
 agent/
 marketing/
 skills-lock.json
+
+# design review 2026-12: local screenshots / critic notes (~57 MB), the report itself is docs/design/review-2026-12.md
+docs/design/review-2026-12/
