@@ -46,3 +46,9 @@ export function publicError(error: { message?: string } | null | undefined) {
     'project_paused','project_not_found','export_rate_limit','invalid_upload_size']
   return known.find((code) => message.includes(code)) ?? 'request_failed'
 }
+
+## 2026-12-03 — Claude: PR claude/review-project-header-mobile
+
+Full table: `docs/design/test-log-claude.md`, section «PR review-project-header-mobile». `node scripts/run-checks.mjs`, all PASS:
+lint 0 warnings / 0 errors · build (fixture) · test 172/172 (2 tests of removed 3D level-mark helpers deleted with them) · check-tokens total=0 · check-contrast pairs=118 failures=0 · check-ru-latin offending=0 · check-overflow routes=40 failures=0, overview-layout failures=0 · check-lang-mix findings=0 · check-link-sheets failures=0 · check-worker-relink failures=0.
+Project header at 390 × 844 (local script, 30 loads): main 393 px, 18 open tabs out of view → this branch 159 px worst, 0 out of view.
