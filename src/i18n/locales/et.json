@@ -339,6 +339,21 @@
     "remove": "Eemalda",
     "choose": "Vali foto"
   },
+  "attention": {
+    "title": "Vajab tähelepanu",
+    "allClear": "Kõik on korras: kiireid probleeme ja hilinenud töid pole.",
+    "urgent_one": "{{count}} kiire probleem",
+    "urgent_other": "{{count}} kiiret probleemi",
+    "open_one": "{{count}} avatud probleem",
+    "open_other": "{{count}} avatud probleemi",
+    "overdueIssues_one": "{{count}} probleem tähtajast üle",
+    "overdueIssues_other": "{{count}} probleemi tähtajast üle",
+    "overdueTasks_one": "{{count}} ülesanne tähtajast üle",
+    "overdueTasks_other": "{{count}} ülesannet tähtajast üle",
+    "deadline": "Objekti tähtaeg oli {{date}}",
+    "focusUrgent": "Näidatud on ainult kiired probleemid.",
+    "showAll": "Näita kõiki ({{total}})"
+  },
   "issues": {
     "title": "Probleemid",
     "create": "Teata probleemist",
