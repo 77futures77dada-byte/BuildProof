@@ -1,5 +1,5 @@
 // Layout check by DOM (no screenshots): every app route, as each role, at
-// 360 / 390 / 768 / 1024 / 1440 px wide (900 high), light and dark.
+// 360 / 390 / 768 / 1024 / 1280 / 1366 / 1440 / 1600 px wide (900 high), light and dark.
 //
 // Serves the existing dist/ (it does not build). dist/ must be built against the
 // fixture Supabase, which scripts/run-checks.mjs does:
@@ -15,8 +15,10 @@
 //
 //   node scripts/check-overflow.mjs [--strict-a11y] [--only <substring>] [--verbose]
 // Env: CHROME_PATH (else the first local Chrome/Edge), CHECK_CONCURRENCY (default 4).
-// FAIL also on visible text heavier than 500 (any route, landing included) and when the
-// overview at 1440x900 / 1366x768 needs scrolling to show panel, model, stages and the card row.
+// FAIL also on visible text heavier than 500 (any route, landing included) and when the desktop
+// overview (1024–1600 px) breaks its layout (owner 2026-12-03, variant E): two columns (left: state,
+// 3D model, issues, feed; right: stages, people), ≥ 32 px between blocks, 24–28 px inside the cards,
+// no box that scrolls inside, issue log and feed at most 5 rows with «Näita kõiki (N)».
 // Below 1024 px the browser runs as touch (pointer: coarse, 48 px targets); from 1024 px as mouse
 // (36 px targets, 16 px secondary text).
 // FAIL also on cut text (ellipsis, line clamp or nowrap + overflow hidden that hides part of a
@@ -40,7 +42,7 @@ const STRICT_A11Y = argv.includes('--strict-a11y')
 const VERBOSE = argv.includes('--verbose')
 const ONLY = argv.includes('--only') ? argv[argv.indexOf('--only') + 1] : null
 const CONCURRENCY = Number(process.env.CHECK_CONCURRENCY ?? 4)
-const WIDTHS = [360, 390, 768, 1024, 1440] // 1024: narrowest desktop (overview variant B, three columns)
+const WIDTHS = [360, 390, 768, 1024, 1280, 1366, 1440, 1600] // 1024: narrowest desktop (overview: two columns)
 const HEIGHT = 900
 const SCHEMES = ['light', 'dark']
 
@@ -512,46 +514,90 @@ if (!ONLY || 'sticky-top'.includes(ONLY)) {
   console.log(`sticky-top: checks=${stickyChecks} failures=${stickyFailures.length}${stickyFailures.length ? `\n  ${stickyFailures.join('\n  ')}` : ''}`)
 }
 
-// Overview, variant B: at 1440x900 and 1366x768 (mouse) everything fits without scrolling — panel with
-// its main button, 3D model, stage list, and the row of issues / people / feed (owner 2026-11-28).
-const FIT_VIEWPORTS = [[1440, 900], [1366, 768]]
-const FIT_BLOCKS = [
-  ['main button', '[data-main]'],
-  ['3D model', '.house3d-canvas, [role="status"]'],
-  ['stage list', 'main section ul li:last-child'],
-  ['issues / people / feed', '[data-fit="cards"]'],
-]
-const fitFailures = []
-let fitBlocks = ''
-if (!ONLY || 'overview-fit'.includes(ONLY) || 'project overview'.includes(ONLY)) {
-  const counts = []
-  for (const [width, height] of FIT_VIEWPORTS) {
+// Overview on a desktop (owner 2026-12-03, variant E): two columns 3 : 2 — left: state card, 3D model,
+// issue log, feed; right: stages, people — at every desktop width; ≥ 32 px between blocks and between
+// the columns; 24–28 px inside the cards; nothing scrolls inside (no box with overflow auto / scroll whose
+// content is larger than the box); issue log and feed show at most 5 rows, and «Näita kõiki (N)» opens
+// the rest in place. Fixture p1 has 8 feed entries, so the button is exercised.
+const LAYOUT_VIEWPORTS = [[1024, 768], [1280, 800], [1366, 768], [1440, 900], [1600, 900]]
+const LAYOUT_COLUMNS = { main: ['state', 'model', 'issues', 'feed'], side: ['stages', 'people'] }
+const layoutFailures = []
+let layoutChecks = 0
+function overviewLayout(columns) {
+  const out = []
+  const box = (el) => el.getBoundingClientRect()
+  for (const el of document.querySelectorAll('main *')) {
+    const cs = getComputedStyle(el)
+    const y = /(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 1
+    const x = /(auto|scroll)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1
+    if (x || y) out.push(`scrolls inside: ${el.tagName.toLowerCase()}.${String(el.className).split(/\s+/).slice(0, 3).join('.')} (${x ? 'x' : ''}${y ? 'y' : ''})`)
+  }
+  const rows = {
+    issues: document.querySelectorAll('[data-block="issues"] tbody tr').length,
+    feed: document.querySelectorAll('[data-block="feed"] ol > li').length,
+  }
+  for (const [name, n] of Object.entries(rows)) if (n > 5) out.push(`${name}: ${n} rows before «Näita kõiki» (want ≤ 5)`)
+  const cols = Object.keys(columns).map((name) => [name, document.querySelector(`[data-overview-col="${name}"]`)])
+  for (const [name, col] of cols) if (!col) out.push(`column «${name}» missing`)
+  if (cols.some(([, col]) => !col)) return { out, rows }
+  const [[, main], [, side]] = cols
+  const gapCols = box(side).left - box(main).right
+  if (box(main).top !== box(side).top || gapCols < 31.5) out.push(`columns not side by side with ≥ 32 px between (gap ${Math.round(gapCols)} px)`)
+  const ratio = box(main).width / box(side).width
+  if (ratio < 1.3 || ratio > 1.7) out.push(`column widths ${Math.round(box(main).width)} : ${Math.round(box(side).width)} (want 3 : 2)`)
+  for (const [name, col] of cols) {
+    const blocks = [...col.children].filter((el) => el.matches('[data-block]'))
+    const got = blocks.map((el) => el.dataset.block)
+    const want = columns[name].filter((b) => got.includes(b) || ['state', 'model', 'issues', 'stages'].includes(b))
+    if (got.join(',') !== want.join(',')) out.push(`column «${name}»: ${got.join(', ')} (want ${want.join(', ')})`)
+    for (let i = 1; i < blocks.length; i++) {
+      const gap = box(blocks[i]).top - box(blocks[i - 1]).bottom
+      if (gap < 31.5) out.push(`${blocks[i - 1].dataset.block} → ${blocks[i].dataset.block}: ${Math.round(gap)} px apart (want ≥ 32)`)
+    }
+    for (const el of blocks) {
+      if (el.dataset.block === 'model') continue // the drawing runs edge to edge
+      const cs = getComputedStyle(el)
+      for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+        const p = parseFloat(cs[`padding${side}`])
+        if (p < 24 || p > 28) out.push(`${el.dataset.block}: padding-${side.toLowerCase()} ${p} px (want 24–28)`)
+      }
+    }
+  }
+  return { out, rows }
+}
+if (!ONLY || 'overview-layout'.includes(ONLY) || 'project overview'.includes(ONLY)) {
+  for (const [width, height] of LAYOUT_VIEWPORTS) {
     const ctx = await browser.newContext({ viewport: { width, height }, locale: 'ru-RU' })
     await installFixtures(ctx, { as: 'gc', extended: true })
     const page = await ctx.newPage()
+    layoutChecks++
     try {
       await page.goto(`${base}${P}`, { waitUntil: 'networkidle' })
+      await page.evaluate(() => document.fonts.ready)
+      await page.reload({ waitUntil: 'networkidle' })
       await page.waitForTimeout(600)
-      const res = await page.evaluate((blocks) => blocks.map(([label, sel]) => {
-        const el = document.querySelector(sel)
-        if (!el) return { label, ok: false, why: 'not found' }
-        const r = el.getBoundingClientRect()
-        return { label, ok: r.top >= 0 && r.bottom <= window.innerHeight + 0.5 && r.height > 0, why: `bottom ${Math.round(r.bottom)} / ${window.innerHeight}` }
-      }), FIT_BLOCKS)
-      const cards = await page.evaluate(() => [...document.querySelectorAll('[data-fit="cards"] > section')].map((c) => Math.round(c.getBoundingClientRect().bottom)))
-      const ok = res.filter((x) => x.ok).length
-      counts.push(`${width}x${height}:${ok + (res.at(-1).ok ? cards.length - 1 : 0)}/${FIT_BLOCKS.length - 1 + Math.max(cards.length, 1)}`)
-      for (const x of res.filter((y) => !y.ok)) fitFailures.push(`FIT overview @${width}x${height}: ${x.label} ${x.why}`)
+      const { out } = await page.evaluate(overviewLayout, LAYOUT_COLUMNS)
+      for (const x of out) layoutFailures.push(`LAYOUT overview @${width}x${height}: ${x}`)
+      // «Näita kõiki (N)» under the feed opens every entry in place, and the page still has no inner scroll
+      const more = page.locator('[data-block="feed"] button[aria-expanded="false"]')
+      if (await more.count()) {
+        const label = (await more.first().textContent()) ?? ''
+        const n = Number(label.match(/\d+/)?.[0] ?? NaN)
+        await more.first().click()
+        await page.waitForTimeout(150)
+        const after = await page.evaluate(overviewLayout, LAYOUT_COLUMNS)
+        if (after.rows.feed !== n) layoutFailures.push(`LAYOUT overview @${width}x${height}: «${label.trim()}» opened ${after.rows.feed} feed rows`)
+        for (const x of after.out.filter((y) => y.startsWith('scrolls inside'))) layoutFailures.push(`LAYOUT overview @${width}x${height} (feed open): ${x}`)
+      } else {
+        layoutFailures.push(`LAYOUT overview @${width}x${height}: no «Näita kõiki» under the feed (fixture p1 has 8 entries)`)
+      }
     } catch (e) {
-      fitFailures.push(`FIT overview @${width}x${height}: ${String(e.message ?? e).split('\n')[0]}`)
+      layoutFailures.push(`LAYOUT overview @${width}x${height}: ${String(e.message ?? e).split('\n')[0]}`)
     }
     await ctx.close()
   }
-  fitBlocks = counts.join(',')
-  console.log(`overview-fit: ${fitBlocks} failures=${fitFailures.length}${fitFailures.length ? `\n  ${fitFailures.join('\n  ')}` : ''}`)
+  console.log(`overview-layout: checks=${layoutChecks} failures=${layoutFailures.length}${layoutFailures.length ? `\n  ${layoutFailures.join('\n  ')}` : ''}`)
 }
-
-
 
 const queue = [...jobs]
 await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
@@ -575,7 +621,7 @@ let clippedTextFailures = 0
 let tightTextFailures = 0
 let landingTargets = 0
 let landingText = 0
-const failLines = [...sendFailures, ...defaultFailures, ...stickyFailures, ...fitFailures]
+const failLines = [...sendFailures, ...defaultFailures, ...stickyFailures, ...layoutFailures]
 // One theme on every screen: data-theme = the chosen one, and the same #bp-root background on all routes.
 let themeFailures = 0
 for (const scheme of SCHEMES) {
@@ -630,6 +676,6 @@ for (const [k, list] of byRoute) {
 }
 if (failLines.length) console.log(`\nFAILURES:\n${failLines.join('\n')}`)
 const a11yNote = STRICT_A11Y ? '' : ' (a11y = warnings; --strict-a11y to fail)'
-console.log(`\ncheck-overflow: routes=${byRoute.size} loads=${results.length} overflow_failures=${overflowFailures} render_failures=${renderFailures} page_errors=${pageErrors} a11y_small_targets=${a11yTargets} a11y_small_text=${a11yText} heavy_text=${heavyText} clipped_text=${clippedTextFailures} tight_text=${tightTextFailures} fit_failures=${fitFailures.length} fit_blocks=${fitBlocks} theme_failures=${themeFailures + defaultFailures.length} send_checks=${sendChecks} send_failures=${sendFailures.length} sticky_failures=${stickyFailures.length} landing_small_targets=${landingTargets} landing_small_text=${landingText}${a11yNote}`)
-const failed = overflowFailures || renderFailures || pageErrors || heavyText || clippedTextFailures || tightTextFailures || fitFailures.length || themeFailures || defaultFailures.length || stickyFailures.length || sendFailures.length || landingTargets || landingText || (STRICT_A11Y && (a11yTargets || a11yText))
+console.log(`\ncheck-overflow: routes=${byRoute.size} loads=${results.length} overflow_failures=${overflowFailures} render_failures=${renderFailures} page_errors=${pageErrors} a11y_small_targets=${a11yTargets} a11y_small_text=${a11yText} heavy_text=${heavyText} clipped_text=${clippedTextFailures} tight_text=${tightTextFailures} layout_checks=${layoutChecks} layout_failures=${layoutFailures.length} theme_failures=${themeFailures + defaultFailures.length} send_checks=${sendChecks} send_failures=${sendFailures.length} sticky_failures=${stickyFailures.length} landing_small_targets=${landingTargets} landing_small_text=${landingText}${a11yNote}`)
+const failed = overflowFailures || renderFailures || pageErrors || heavyText || clippedTextFailures || tightTextFailures || layoutFailures.length || themeFailures || defaultFailures.length || stickyFailures.length || sendFailures.length || landingTargets || landingText || (STRICT_A11Y && (a11yTargets || a11yText))
 process.exit(failed ? 1 : 0)

@@ -1,5 +1,5 @@
 /**
- * «Чертёж»: figures inside a sentence in IBM Plex Mono (`.num`), words stay in Inter.
+ * «Чертёж»: figures inside a sentence in IBM Plex Mono (`.num`), words stay in Fira Sans.
  * «44% готово» → <span class="num">44%</span> готово. Text only; no markup in, no markup out
  * other than the spans.
  */

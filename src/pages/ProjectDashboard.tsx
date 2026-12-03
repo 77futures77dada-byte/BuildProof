@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { breakHint, stageLabel } from '../i18n/stageLabel'
+import { stageLabel } from '../i18n/stageLabel'
 import { intlTag } from '../i18n'
 import { useAuth } from '../hooks/useAuth'
 import { useProjectOverview } from '../hooks/useProjectOverview'
@@ -85,28 +85,38 @@ interface StageAction {
   stageName: string
 }
 
-function Section({ title, children, more, dense = false }: { title: string; children: ReactNode; more?: ReactNode; dense?: boolean }) {
-  if (dense) {
-    // desktop card of the bottom row: small title with its «Все …» link on the same line
+/** Overview block. `card` (desktop): a bordered card, 24–28 px inside, title with its count; nothing scrolls inside. */
+function Section({ title, children, more, card = false, block }: { title: string; children: ReactNode; more?: ReactNode; card?: boolean; block?: string }) {
+  if (card) {
     return (
-      <section className="flex h-[152px] min-w-0 flex-col gap-1 rounded-card border border-line bg-surface p-3">
-        <div className="flex min-h-10 shrink-0 items-center justify-between gap-2">
-          <h2 className="m-0 text-field font-medium text-fg">{title}</h2>
-          {more}
-        </div>
-        {/* scrolls inside: focusable region so the keyboard can scroll it too */}
-        <div role="region" aria-label={title} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto rounded-control focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">{children}</div>
+      <section data-block={block} className="flex min-w-0 flex-col gap-4 rounded-card border border-line bg-surface p-6 xl:p-7">
+        <h2 className="m-0 text-h3 font-medium text-fg">{title}</h2>
+        {children}
+        {more}
       </section>
     )
   }
   return (
-    <section className="flex flex-col gap-3">
+    <section data-block={block} className="flex flex-col gap-3">
       <h2 className="m-0 text-h2 font-medium text-fg">{title}</h2>
       {children}
       {more}
     </section>
   )
 }
+
+/** «Näita kõiki (N)» under a desktop list of the first {@link DESKTOP_ROWS} rows: opens the rest in place. */
+function ShowAll({ count, open, onToggle, controls }: { count: number; open: boolean; onToggle: () => void; controls: string }) {
+  const { t } = useTranslation()
+  return (
+    <button type="button" aria-expanded={open} aria-controls={controls} onClick={onToggle} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>
+      {open ? t('overview.showLess') : t('overview.showAll', { count })}
+    </button>
+  )
+}
+
+/** Desktop lists (issues, feed, people) show this many rows; the rest is one click away, never a scroll box. */
+const DESKTOP_ROWS = 5
 
 export function ProjectDashboardView({
   data,
@@ -138,6 +148,12 @@ export function ProjectDashboardView({
   const capabilities = capabilitiesFor(role)
   const [action, setAction] = useState<StageAction | null>(null)
   const [markStageId, setMarkStageId] = useState<string | null>(null)
+  // Overview, two columns from 1024 px (owner 2026-12-03, variant E; reference 05-ui.md §7)
+  const desktop = useMediaQuery(LG_QUERY)
+  const [issuesOpen, setIssuesOpen] = useState(false)
+  const [feedOpen, setFeedOpen] = useState(false)
+  const issuesId = useId()
+  const feedId = useId()
 
   const status = project.status
   const stagesExist = stages.length > 0
@@ -170,7 +186,7 @@ export function ProjectDashboardView({
         main: { kind: 'mark', label: t('overview.next.action') },
         line: isGc ? t('links.invite.hint') : undefined,
         secondary: isGc ? (
-          <Link to={`/project/${projectId}/links`} className={buttonClass({ variant: 'secondary', block: true })}>{t('links.invite.action')}</Link>
+          <Link to={`/project/${projectId}/links`} className={buttonClass({ variant: 'secondary', block: !desktop })}>{t('links.invite.action')}</Link>
         ) : undefined,
       }
     }
@@ -256,12 +272,12 @@ export function ProjectDashboardView({
     </>
   )
 
-  // Overview, variant B (reference: docs/design-inputs/overview-variant-b.png, 05-ui.md §7).
-  const desktop = useMediaQuery(LG_QUERY)
-
+  // State card: the figure, its bar, freshness and the one main action. On a desktop the buttons
+  // keep their own width in a row (a 600 px yellow bar would shout); on a phone they fill the card.
   const stateCard = (
-    <section className={desktop ? 'flex flex-col gap-3' : 'flex flex-col gap-3 rounded-card border border-line bg-surface p-4'}>
-      <p className="m-0 text-figure font-medium"><MonoNums text={t('overview.readyPercent', { percent: overallPercent })} /></p>
+    <section data-block="state" className={desktop ? 'flex min-w-0 flex-col gap-5 rounded-card border border-line bg-surface p-6 xl:p-7' : 'flex flex-col gap-3 rounded-card border border-line bg-surface p-4'}>
+      {/* «44 % valmis»: the figure at figure size, the word one step down (hierarchy by size, not weight) */}
+      <p className="m-0 text-h2 font-medium [&_.num]:text-figure"><MonoNums text={t('overview.readyPercent', { percent: overallPercent })} /></p>
       <ProgressBar value={overallPercent} thickness="thick" label={t('overview.readiness')} />
       {isManager ? (
         <FreshnessChip icon={fresh.icon} className="self-start">{fresh.label}</FreshnessChip>
@@ -276,12 +292,16 @@ export function ProjectDashboardView({
         <p className="m-0 text-field">{t('overview.notStartedReadOnly')}</p>
       ) : null}
       {line ? <p className="m-0 text-body">{line}</p> : null}
-      {main.kind === 'mark' ? (
-        <Button block onClick={() => setMarkStageId(targetStage?.id ?? null)}>{main.label}</Button>
-      ) : main.kind === 'link' ? (
-        <Link to={main.to} data-main="" className={buttonClass({ variant: 'primary', block: true })}>{main.label}</Link>
+      {main.kind !== 'none' || secondary ? (
+        <div className={desktop ? 'flex flex-wrap gap-3' : 'flex flex-col gap-3'}>
+          {main.kind === 'mark' ? (
+            <Button block={!desktop} onClick={() => setMarkStageId(targetStage?.id ?? null)}>{main.label}</Button>
+          ) : main.kind === 'link' ? (
+            <Link to={main.to} data-main="" className={buttonClass({ variant: 'primary', block: !desktop })}>{main.label}</Link>
+          ) : null}
+          {secondary}
+        </div>
       ) : null}
-      {secondary}
     </section>
   )
 
@@ -295,7 +315,7 @@ export function ProjectDashboardView({
     <ul className="m-0 flex flex-col p-0">
       {stages.map((stage) =>
         desktop ? (
-          // 40 px rows: name · % · «…» and a thin bar; dates and «Отметил …» live on the «Этапы» tab
+          // roomy rows: name · % · «…» and a thin bar; dates and «Отметил …» live on the «Этапы» tab
           <StageRow
             key={stage.id}
             variant="dense"
@@ -303,8 +323,8 @@ export function ProjectDashboardView({
               <span className="flex min-w-0 items-center gap-2">
                 {/* stage colour on the model's own navy (3:1 checked there); the navy ring keeps it visible on the light theme */}
                 <span aria-hidden="true" className="inline-block size-3 shrink-0 rounded-full" style={{ background: stageColor(partByStage.get(stage.id) ?? 'other'), boxShadow: '0 0 0 3px var(--house-bg)' }} />
-                {/* long single words («Sanitaartehnika») wrap instead of running under the percent */}
-                <span className="min-w-0 hyphens-auto [overflow-wrap:anywhere]">{breakHint(stageLabel(stage.name))}</span>
+                {/* whole words, no syllable breaks: the side column leaves «Sanitaartehnika» room on one line */}
+                <span className="min-w-0 [overflow-wrap:break-word]">{stageLabel(stage.name)}</span>
               </span>
             }
             percent={stage.progressPercent}
@@ -332,20 +352,26 @@ export function ProjectDashboardView({
       )}
     </ul>
   )
-  const stagesBlock = stagesExist ? <Section title={t('overview.stages')}>{stagesList}</Section> : null
+  const stagesBlock = stagesExist ? <Section title={t('overview.stages')} card={desktop} block="stages">{stagesList}</Section> : null
 
-  // Desktop shows two items per card so the row fits the screen; the full lists are one link away.
-  const take = desktop ? 2 : 3
+  // Phone: three items and a «Все …» disclosure or link. Desktop: the first five rows and «Näita kõiki (N)».
+  const take = desktop ? DESKTOP_ROWS : 3
+  const feedShown = desktop && feedOpen ? feed : feed.slice(0, take)
   const feedBlock = isManager ? (
-    <Section title={desktop && feed.length ? `${t('overview.feedTitle')} · ${feed.length}` : t('overview.feedTitle')} dense={desktop}>
+    <Section
+      title={desktop && feed.length ? `${t('overview.feedTitle')} · ${feed.length}` : t('overview.feedTitle')}
+      card={desktop}
+      block="feed"
+      more={desktop && feed.length > take ? <ShowAll count={feed.length} open={feedOpen} onToggle={() => setFeedOpen(!feedOpen)} controls={feedId} /> : undefined}
+    >
       {feed.length === 0 ? (
         <p className="m-0 text-body">{t('overview.feedEmpty')}</p>
       ) : (
         <>
-          <FeedList entries={desktop ? feed : feed.slice(0, take)} dense={desktop} />
+          <FeedList id={feedId} entries={feedShown} dense={desktop} />
           {!desktop && feed.length > take ? (
             <Disclosure label={t('overview.feedAll')}>
-              <FeedList entries={feed.slice(take)} dense={desktop} />
+              <FeedList entries={feed.slice(take)} />
             </Disclosure>
           ) : null}
         </>
@@ -368,6 +394,7 @@ export function ProjectDashboardView({
   const photosBlock = photos.length > 0 ? (
     <Section
       title={t('overview.recentPhotos')}
+      block="photos"
       more={<Link to={`/project/${projectId}/photos`} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('overview.allPhotos')}</Link>}
     >
       <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 lg:grid-cols-6">
@@ -378,11 +405,13 @@ export function ProjectDashboardView({
 
   const issuesBlock = (
     <Section
-      // desktop cards scroll inside: the count says how much is there
       title={desktop && activeIssues.length ? `${t('overview.activeIssues')} · ${activeIssues.length}` : t('overview.activeIssues')}
-      dense={desktop}
+      card={desktop}
+      block="issues"
       more={
-        activeIssues.length > take ? (
+        desktop ? (
+          activeIssues.length > take ? <ShowAll count={activeIssues.length} open={issuesOpen} onToggle={() => setIssuesOpen(!issuesOpen)} controls={issuesId} /> : undefined
+        ) : activeIssues.length > take ? (
           <Link to={`/project/${projectId}/issues`} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('overview.allIssues')}</Link>
         ) : undefined
       }
@@ -390,10 +419,10 @@ export function ProjectDashboardView({
       {activeIssues.length === 0 ? (
         <p className="m-0 text-body">{t('overview.noActiveIssues')}</p>
       ) : desktop ? (
-        <IssueJournal issues={activeIssues} />
+        <IssueJournal id={issuesId} issues={issuesOpen ? activeIssues : activeIssues.slice(0, take)} />
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {(desktop ? activeIssues : activeIssues.slice(0, take)).map((issue) => <IssueRow key={issue.id} issue={issue} dense={desktop} />)}
+          {activeIssues.slice(0, take).map((issue) => <IssueRow key={issue.id} issue={issue} />)}
         </ul>
       )}
     </Section>
@@ -406,35 +435,31 @@ export function ProjectDashboardView({
     sortOrder: stage.sortOrder,
   }))
 
-  // Desktop (≥ 1024 px), fits 1366×768 and 1440×900 without scrolling (check-overflow «fit»):
-  //   one band — panel 33 % (state + main action) │ 3D model (height tied to the window) │ stage list —
-  //   then a row of three compact cards of different form: issue log 5 │ feed protocol 4 │ people 3; photos below the fold.
-  //   Reading order = DOM order = Tab order. Columns 4/4/4 up to 1279 px, 4/5/3 from 1280 px.
+  // Desktop (≥ 1024 px; the page is at most 1120 px wide, so this holds past 1500 px too):
+  //   two columns, 3 : 2 — left: state card, 3D model, issue log, feed; right: stages, people;
+  //   photos under both. 32 px between blocks, 24–28 px inside the cards, nothing scrolls inside
+  //   (lists show five rows and «Näita kõiki (N)»). Reading order = DOM order = Tab order.
+  //   check-overflow «overview-layout» checks all of it at 1024–1600 px.
   // Phone: panel, the model right under it (~300 px, flat placeholder until it nears the screen,
   //   then three.js loads), stages, issues, people, feed, photos.
   if (desktop) {
+    // a new object (no stages) and no people to add: nothing for the right column, the left one takes the row
+    const side = stagesBlock || knownBlock
     return (
-      <div className="flex flex-col gap-4">
-        <section className="grid grid-cols-12 overflow-hidden rounded-card border border-line bg-surface">
-          <div className="col-span-4 min-w-0 border-r border-line p-4">{stateCard}</div>
-          <div className="col-span-4 min-w-0 p-3 xl:col-span-5">
-            {stagesExist ? <HouseModelBlock stages={houseStages} compact /> : null}
+      <div className="flex flex-col gap-8">
+        <div className={side ? 'grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-8' : 'flex flex-col'}>
+          <div data-overview-col="main" className="flex min-w-0 flex-col gap-8">
+            {stateCard}
+            {stagesExist ? <div data-block="model"><HouseModelBlock stages={houseStages} compact /></div> : null}
+            {issuesBlock}
+            {feedBlock}
           </div>
-          <div className="col-span-4 flex min-w-0 flex-col gap-2 border-l border-line p-4 xl:col-span-3">
-            {stagesExist ? (
-              <>
-                <h2 className="m-0 text-field font-medium text-fg">{t('overview.stages')}</h2>
-                {stagesList}
-              </>
-            ) : null}
-          </div>
-        </section>
-        {/* «Чертёж»: three different forms — issue log (5) │ feed protocol (4) │ people list (3) */}
-        {/* the cards stay direct children of data-fit (check-overflow counts `> section`) */}
-        <div data-fit="cards" className="grid grid-cols-12 items-start gap-4 [&>*]:min-w-0 [&>*:nth-child(1)]:col-span-5 [&>*:nth-child(2)]:col-span-4 [&>*:nth-child(3)]:col-span-3">
-          {issuesBlock}
-          {feedBlock ?? <div />}
-          {knownBlock ?? <div />}
+          {side ? (
+            <div data-overview-col="side" className="flex min-w-0 flex-col gap-8">
+              {stagesBlock}
+              {knownBlock}
+            </div>
+          ) : null}
         </div>
         {photosBlock}
         {overlays}
@@ -483,19 +508,19 @@ function protocolTime(iso: string): string {
   return today ? time : `${formatDayMonth(d)} ${time}`
 }
 
-function FeedList({ entries, dense = false }: { entries: FeedEntry[]; dense?: boolean }) {
+function FeedList({ id, entries, dense = false }: { id?: string; entries: FeedEntry[]; dense?: boolean }) {
   const { t } = useTranslation()
   if (dense) {
-    // desktop: a protocol — time in a mono column on the left, the event on the right
+    // desktop: a protocol — time in a mono column on the left, the event on the right, 1 px rules between
     return (
-      <ol className="m-0 flex list-none flex-col p-0">
+      <ol id={id} className="m-0 flex list-none flex-col p-0">
         {entries.map((e) => {
           const name = e.name ?? t('common.noName')
           const stage = stageLabel(e.stage)
           return (
-            <li key={`${e.kind}-${e.id}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-b border-line py-1 last:border-b-0">
-              <time dateTime={e.at} title={formatDateTimeSmart(e.at)} className="num pt-px text-body text-muted-strong lg:text-meta">{protocolTime(e.at)}</time>
-              <span className="text-body [overflow-wrap:anywhere] lg:text-meta">
+            <li key={`${e.kind}-${e.id}`} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 border-t border-line py-3">
+              <time dateTime={e.at} title={formatDateTimeSmart(e.at)} className="num text-body text-muted-strong">{protocolTime(e.at)}</time>
+              <span className="text-body [overflow-wrap:break-word]">
                 {e.kind === 'report'
                   ? t('activity.report', { name, stage, from: e.from, to: e.to })
                   : t('activity.photo', { name, stage })}
@@ -507,12 +532,12 @@ function FeedList({ entries, dense = false }: { entries: FeedEntry[]; dense?: bo
     )
   }
   return (
-    <ul className="m-0 flex list-none flex-col gap-4 p-0">
+    <ul id={id} className="m-0 flex list-none flex-col gap-4 p-0">
       {entries.map((e) => {
         const name = e.name ?? t('common.noName')
         const stage = stageLabel(e.stage)
         return (
-          <li key={`${e.kind}-${e.id}`} className={dense ? 'flex flex-col gap-1 border-b border-line pb-3 last:border-b-0' : 'flex flex-col gap-2 border-b border-line pb-4 last:border-b-0'}>
+          <li key={`${e.kind}-${e.id}`} className="flex flex-col gap-2 border-b border-line pb-4 last:border-b-0">
             <span className="text-body [overflow-wrap:anywhere]">
               {e.kind === 'report'
                 ? t('activity.report', { name, stage, from: e.from, to: e.to })
@@ -534,15 +559,16 @@ function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false }: { rows: Ac
   return (
     <Section
       title={dense ? `${t('known.title')} · ${rows.length}` : t('known.title')}
-      dense={dense}
-      // dense (narrow card): «Все люди» goes under the list so the title keeps one line
+      card={dense}
+      block="people"
+      // desktop card: «Все люди» goes under the list (the people page lists everyone, so no «Näita kõiki» here)
       more={dense ? undefined : <Link to={allTo} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('people.all')}</Link>}
     >
       {dense ? null : <p className="m-0 text-body">{t('known.hint')}</p>}
-      <ul className={dense ? 'm-0 flex list-none flex-col gap-2 p-0' : 'm-0 flex list-none flex-col gap-3 p-0'}>
-        {(dense ? rows : rows.slice(0, take)).map((row) => (
-          <li key={row.userId} className={dense ? 'flex items-center justify-between gap-2' : 'flex flex-wrap items-center justify-between gap-3 rounded-control border border-line p-3'}>
-            <span title={dense ? `${row.name} · ${t(`roles.${row.role}`)}` : undefined} className={dense ? 'min-w-0 text-body [overflow-wrap:anywhere]' : 'min-w-0 text-field [overflow-wrap:anywhere]'}>
+      <ul className={dense ? 'm-0 flex list-none flex-col p-0' : 'm-0 flex list-none flex-col gap-3 p-0'}>
+        {rows.slice(0, take).map((row) => (
+          <li key={row.userId} className={dense ? 'flex items-center justify-between gap-3 border-t border-line py-3' : 'flex flex-wrap items-center justify-between gap-3 rounded-control border border-line p-3'}>
+            <span className={dense ? 'min-w-0 text-body [overflow-wrap:anywhere]' : 'min-w-0 text-field [overflow-wrap:anywhere]'}>
               {row.name} · {t(`roles.${row.role}`)}
             </span>
             <Button
@@ -596,58 +622,45 @@ function PhotoTile({ photo }: { photo: OverviewPhoto }) {
   )
 }
 
-/**
- * Desktop issue log: № · issue · due · urgency, 1 px rules, mono figures. Each title links to «Проблемы».
- * Below 1280 px the card is narrow: no urgency column, an urgent issue is marked in the № cell, so the
- * title (wrapped, never cut) keeps room.
- */
-function IssueJournal({ issues }: { issues: ActiveIssue[] }) {
+/** Desktop issue log: № · issue · due · urgency, 1 px rules, mono figures. Each title links to «Проблемы»; titles wrap, never cut. */
+function IssueJournal({ id, issues }: { id?: string; issues: ActiveIssue[] }) {
   const { t } = useTranslation()
-  const { id } = useParams<{ id: string }>()
-  const th = 'border-b border-line-strong px-1.5 py-0.5 text-left text-body font-medium lg:text-meta text-muted-strong'
-  const td = 'border-b border-line px-1.5 align-middle'
+  const { id: projectId } = useParams<{ id: string }>()
+  const th = 'border-b border-line-strong px-2 pb-2 text-left text-body font-medium lg:text-meta text-muted-strong'
+  const td = 'border-b border-line px-2 py-1 align-middle'
   return (
-    <table className="w-full table-fixed border-collapse text-body lg:text-meta">
+    <table id={id} className="w-full table-fixed border-collapse text-body">
       <colgroup>
-        <col className="w-8" />
+        <col className="w-10" />
         <col />
-        <col className="w-[6.5rem]" />
-        <col className="hidden w-[7.25rem] xl:table-column" />
+        <col className="w-[7.5rem]" />
+        <col className="w-[7.5rem]" />
       </colgroup>
       <thead>
         <tr>
           <th scope="col" className={th}>{t('overview.issueCols.no')}</th>
           <th scope="col" className={th}>{t('overview.issueCols.title')}</th>
           <th scope="col" className={th}>{t('overview.issueCols.due')}</th>
-          <th scope="col" className={`${th} hidden xl:table-cell`}>{t('overview.issueCols.urgency')}</th>
+          <th scope="col" className={th}>{t('overview.issueCols.urgency')}</th>
         </tr>
       </thead>
       <tbody>
         {issues.map((issue, i) => (
           <tr key={issue.id} className="hover:bg-surface-2">
-            <td className={`${td} num text-muted-strong`}>
-              {i + 1}
-              {issue.priority === 'high' ? (
-                <span className="xl:hidden">
-                  <span aria-hidden="true" className="ml-1 inline-block size-2 shrink-0 bg-stale" />
-                  <span className="sr-only">{t('issues.urgent')}</span>
-                </span>
-              ) : null}
-            </td>
+            <td className={`${td} num text-muted-strong`}>{i + 1}</td>
             <td className={td}>
               <Link
-                to={`/project/${id}/issues`}
-                title={issue.title}
+                to={`/project/${projectId}/issues`}
                 className="flex min-h-10 items-center text-fg no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
-                <span className="py-1 [overflow-wrap:anywhere]">{issue.title}</span>
+                <span className="py-1 [overflow-wrap:break-word]">{issue.title}</span>
               </Link>
             </td>
-            <td className={`${td} num`}>{issue.dueDate ? formatDate(issue.dueDate) : '—'}</td>
-            <td className={`${td} hidden xl:table-cell`}>
+            <td className={`${td} num text-muted-strong`}>{issue.dueDate ? formatDate(issue.dueDate) : '—'}</td>
+            <td className={td}>
               {issue.priority === 'high' ? (
-                <span className="inline-flex items-center gap-1.5">
-                  <span aria-hidden="true" className="inline-block size-2 shrink-0 bg-stale" />
+                <span className="inline-flex items-center gap-2">
+                  <span aria-hidden="true" className="inline-block size-2.5 shrink-0 bg-stale" />
                   {t('issues.urgent')}
                 </span>
               ) : (
@@ -661,17 +674,17 @@ function IssueJournal({ issues }: { issues: ActiveIssue[] }) {
   )
 }
 
-function IssueRow({ issue, dense = false }: { issue: ActiveIssue; dense?: boolean }) {
+function IssueRow({ issue }: { issue: ActiveIssue }) {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
   return (
     <li>
       <Link
         to={`/project/${id}/issues`}
-        className={`flex min-h-12 items-start justify-between gap-3 rounded-control border border-l-4 border-line bg-page ${dense ? 'px-3 py-2 pointer-fine:min-h-10' : 'p-3'} text-fg no-underline hover:bg-surface focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${issueBorder(issue.priority)}`}
+        className={`flex min-h-12 items-start justify-between gap-3 rounded-control border border-l-4 border-line bg-page p-3 text-fg no-underline hover:bg-surface focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${issueBorder(issue.priority)}`}
       >
         <span className="flex min-w-0 flex-col gap-2">
-          <span title={dense ? issue.title : undefined} className={dense ? 'text-body [overflow-wrap:anywhere]' : 'text-field [overflow-wrap:anywhere]'}>{issue.title}</span>
+          <span className="text-field [overflow-wrap:anywhere]">{issue.title}</span>
           {issue.dueDate ? <span className="num-col text-body text-muted-strong lg:text-meta"><MonoNums text={t('common.due', { date: formatDate(issue.dueDate) })} /></span> : null}
         </span>
         <UrgentBadge priority={issue.priority} />

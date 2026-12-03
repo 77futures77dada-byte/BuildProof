@@ -4,7 +4,10 @@
 // Fails (exit 1) on, outside src/styles/tokens.css:
 //   hex      — a hex colour literal (#abc, #aabbcc, #aabbccdd) in colour-like context
 //   colorfn  — rgb( / rgba( / hsl( / hsla( / oklch( / oklab( literals
-//   font     — a font-family / fontFamily declaration whose value is not var(--font-…) / inherit
+//   font     — a font family named outside tokens.css: a font-family / fontFamily declaration
+//              (CSS, style object, SVG attribute 'font-family' / fontFamily=) or a `font:` shorthand /
+//              canvas `.font =` whose value does not end in var(--…) / inherit, or a quoted font
+//              family name (FAMILY_NAMES: "Fira Sans", Arial, …) anywhere in code
 //   palette  — a Tailwind fixed-palette colour class (bg-sky-600, text-white, …) in .ts/.tsx
 //   small    — text below 17 px in all product code; `text-meta` (16 px)
 //              only with an lg:/xl: prefix (desktop secondary captions, owner 2026-11-28):
@@ -81,8 +84,15 @@ const HEX = /(?<=[:\s'"`(,=[])#([0-9a-fA-F]{3,8})(?![\w-])/g
 // `href="#add"`, `to="#face"`, querySelector('#bad'): ids / URL fragments, not colours.
 const ID_CONTEXT = /(?:href|to|id|htmlFor|hash|querySelector(?:All)?|getElementById|scrollTo|location)\s*[=:(]\s*[{'"`]*\s*$/
 const COLORFN = /(?<![\w-])(?:rgba?|hsla?|oklch|oklab)\(/g
-const FONT = /(?<![\w-])(?:font-family|fontFamily)\s*:\s*['"`]?([^;'"`}\n]*)/g
+// font-family: x | fontFamily: 'x' | 'font-family': 'x' | fontFamily="x" | fontFamily={'x'}
+const FONT = /(?<![\w-])['"]?(?:font-family|fontFamily)['"]?\s*[:=]\s*\{?\s*['"`]?([^;'"`}\n]*)/g
 const FONT_OK = /^\s*(?:var\(--font-[\w-]+\)|inherit)\s*$/
+// shorthand: CSS `font: 500 17px/1.5 var(--sans)`, JS `font: '…'` and canvas `ctx.font = '…'` (string values)
+const FONT_SHORT_CSS = /(?<![\w-])font\s*:\s*([^;}\n]*)/g
+const FONT_SHORT_JS = /(?:(?<![\w-])['"]?font['"]?\s*:|\.font\s*=)\s*(['"`])([^'"`\n]*)\1/g
+const FONT_SHORT_OK = /(?:^|\s)(?:var\(--[\w-]+\)(?:\s*!important)?|inherit|initial|unset|revert)\s*$/
+// a family name as a string: only tokens.css says which fonts exist
+const FAMILY_NAMES = /(['"`])\s*(?:Fira Sans[\w ]*|IBM Plex[\w ]*|Inter(?: Fallback| Variable)?|Arial[\w ]*|Helvetica[\w ]*|Roboto[\w ]*|Segoe UI[\w ]*|Liberation Sans|Arimo|SF Pro[\w ]*|Times New Roman|Georgia|Courier New|Menlo|Consolas|Onest|Manrope|Golos[\w ]*|PT Sans[\w ]*|Source Sans[\w ]*)\s*\1/g
 const PALETTE_NAMES = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|white|black'
 const PALETTE = new RegExp(
   `(?<![\\w-])!?(?:bg|text|border(?:-[trblxyse])?|ring|ring-offset|from|to|via|fill|stroke|outline|divide|placeholder|accent|decoration|caret|shadow)-(?:${PALETTE_NAMES})(?:-\\d{2,3})?(?:/\\d+)?(?![\\w-])`,
@@ -140,6 +150,9 @@ for (const file of files) {
       }
       for (const m of text.matchAll(COLORFN)) add('colorfn', m[0])
       for (const m of text.matchAll(FONT)) if (!FONT_OK.test(m[1])) add('font', m[0])
+      if (isCss) { for (const m of text.matchAll(FONT_SHORT_CSS)) if (!FONT_SHORT_OK.test(m[1])) add('font', m[0]) }
+      else if (isJs) { for (const m of text.matchAll(FONT_SHORT_JS)) if (!FONT_SHORT_OK.test(m[2])) add('font', m[0]) }
+      for (const m of text.matchAll(FAMILY_NAMES)) add('font', m[0])
       if (isJs || /@apply\b/.test(text)) {
         for (const m of text.matchAll(PALETTE)) add('palette', m[0])
         for (const m of text.matchAll(SMALL_CLASS)) if (!m[1] || px(m[1], m[2]) < 17) add('small', m[0])

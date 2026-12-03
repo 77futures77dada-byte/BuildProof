@@ -231,3 +231,32 @@ check-overflow: routes=40 loads=400 overflow_failures=0 render_failures=0 page_e
 | check-overflow | PASS | routes=37 loads=370 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 fit_failures=0 fit_blocks=1440x900:6/6,1366x768:6/6 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (230s) |
 | check-lang-mix | PASS | routes=18 loads=54 findings=0 (131s) |
 | check-link-sheets | PASS | cases=4 failures=0 (16s) |
+## 2026-12-03T10:53:26Z — fira-sans: Fira Sans 18 + overview two columns
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (3s) |
+| build | PASS | built in 1.59s, VITE_SUPABASE_URL=fixture (20s) |
+| test | PASS | 24 passed (24); 174 passed (174) (14s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=219 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1158 (json=813, landing=345) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (370s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (140s) |
+| check-link-sheets | PASS | cases=4 failures=0 (16s) |
+| check-worker-relink | PASS | cases=5 failures=0 (10s) |
+
+## 2026-12-03T11:03:12Z — fira-sans: final (one column when the right one is empty)
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (2s) |
+| build | PASS | built in 1.31s, VITE_SUPABASE_URL=fixture (19s) |
+| test | PASS | 24 passed (24); 174 passed (174) (12s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=219 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1158 (json=813, landing=345) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (368s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (139s) |
+| check-link-sheets | PASS | cases=4 failures=0 (16s) |
+| check-worker-relink | PASS | cases=5 failures=0 (9s) |

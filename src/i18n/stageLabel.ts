@@ -13,17 +13,6 @@ const KEY_BY_DB_NAME = new Map<string, StageKey>(
 )
 
 /**
- * Where a long compound stage word may break in a narrow column. Browsers have no
- * Estonian hyphenation dictionary, so «Sanitaartehnika» would split as
- * «Sanitaartehnik / a». Only for visible text in tight lists — never in
- * aria-label, title or SVG (the soft hyphen would leak there).
- */
-const BREAKS: Record<string, string> = { Sanitaartehnika: 'Sanitaar\u00ADtehnika', Elektritööd: 'Elektri\u00ADtööd' }
-export function breakHint(label: string): string {
-  return BREAKS[label] ?? label
-}
-
-/**
  * Display name for a stage in the current language. Unknown (custom) names are
  * shown as stored; an empty name becomes "untitled".
  *
