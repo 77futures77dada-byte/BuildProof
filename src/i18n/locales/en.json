@@ -254,6 +254,8 @@
     "allPhotos": "All photos",
     "allIssues": "All issues",
     "feedAll": "Full history",
+    "showAll": "Show all ({{count}})",
+    "showLess": "Show less",
     "feedTitle": "What happened",
     "feedEmpty": "Nothing yet. Workers’ reports and your updates will appear here.",
     "clientPaused": "Work is paused"

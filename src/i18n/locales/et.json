@@ -254,6 +254,8 @@
     "allPhotos": "Kõik fotod",
     "allIssues": "Kõik probleemid",
     "feedAll": "Kogu ajalugu",
+    "showAll": "Näita kõiki ({{count}})",
+    "showLess": "Näita vähem",
     "feedTitle": "Mis toimus",
     "feedEmpty": "Sündmusi veel pole. Siia ilmuvad tööliste aruanded ja teie märked.",
     "clientPaused": "Tööd on pausil"

@@ -18,7 +18,7 @@ interface StageRowProps {
   actions?: ReactNode
   /** History panel etc., rendered under the row. */
   children?: ReactNode
-  /** `dense`: overview desktop — one 40 px line (name · % · actions) with a thin bar; no meta, status or children. */
+  /** `dense`: overview desktop side column — a roomy line (name · % · actions) with a thin bar; no meta, status or children. */
   variant?: 'overview' | 'stages' | 'readonly' | 'dense'
   /** `dense` only: state by shape (✓ done · ◐ in progress · ○ not started) with its word for screen readers, and a tooltip (date, who marked). */
   state?: { label: string; title?: string; fullName?: string }
@@ -30,11 +30,11 @@ export function StageRow({ name, percent, status, meta, onPress, actions, childr
   const pct = Math.round(percent)
   if (variant === 'dense') {
     const line = (
-      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
-        <span className="flex items-baseline justify-between gap-2 leading-[1.3]">
-          {/* the name wraps (up to two lines, hyphenated) instead of being cut: «Фундамент» stays whole */}
-          <span className="min-w-0 text-body hyphens-auto [overflow-wrap:anywhere]" title={typeof name === 'string' ? name : state?.fullName}>{name}</span>
-          <span className="flex shrink-0 items-baseline gap-1 text-body lg:text-meta" title={state?.title}>
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-2">
+        <span className="flex items-baseline justify-between gap-3 leading-[1.3]">
+          {/* whole words: the name wraps between words, never by syllables, and is never cut */}
+          <span className="min-w-0 text-body [overflow-wrap:break-word]" title={typeof name === 'string' ? name : state?.fullName}>{name}</span>
+          <span className="flex shrink-0 items-baseline gap-1 text-body" title={state?.title}>
             <span className="num">{pct}%</span>
             <span aria-hidden="true" className="inline-block w-4 text-center">{pct >= 100 ? '✓' : pct > 0 ? '◐' : '○'}</span>
             {state ? <span className="sr-only">{state.label}</span> : null}
@@ -44,7 +44,7 @@ export function StageRow({ name, percent, status, meta, onPress, actions, childr
       </span>
     )
     return (
-      <li className={cx('flex list-none items-center gap-2 border-b border-line last:border-b-0', className)}>
+      <li className={cx('flex list-none items-center gap-3 border-b border-line py-2 last:border-b-0', className)}>
         {onPress ? (
           <button
             type="button"
