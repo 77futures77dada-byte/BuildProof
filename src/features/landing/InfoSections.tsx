@@ -3,6 +3,7 @@ import { priceTable } from '../../config/pricing'
 import { isPlaceholder, LEGAL } from '../../config/legal'
 import type { LandingCopy } from './copy'
 import { CheckIcon, CrossIcon } from './parts'
+import { ThemeSwitcher } from '../../components/ThemeSwitcher'
 
 export function TrustSection({ copy }: { copy: LandingCopy }) {
   const t = copy.trust
@@ -166,6 +167,8 @@ export function Footer({ copy }: { copy: LandingCopy }) {
           {phone ? <><br />{phone}</> : null}
           {email ? <><br /><a href={`mailto:${email}`}>{email}</a></> : null}
         </div> : null}
+        {/* theme: moved here from the header so the header never cuts a word (owner 2026-12-02) */}
+        <div className="theme"><ThemeSwitcher /></div>
       </div>
     </footer>
   )

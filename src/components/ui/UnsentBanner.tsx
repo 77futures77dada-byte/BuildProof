@@ -55,7 +55,7 @@ export function UnsentBanner({
     >
       <div className="flex items-start gap-3">
         <StatusIcon kind={ICON[state]} size={22} className="mt-0.5" />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
           <p className="m-0">{title}</p>
           {detail && variant === 'full' ? <p className="m-0 text-body">{detail}</p> : null}
         </div>

@@ -244,7 +244,7 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <p className="m-0 line-clamp-2 min-w-0 text-field font-medium text-fg [overflow-wrap:anywhere]">
+            <p className="m-0 min-w-0 text-field font-medium text-fg [overflow-wrap:anywhere]">
               {stage ? t('report.stage', { stage: stageLabel(stage.name) }) : t('workerLink.pickStage')}
             </p>
             <Button variant="secondary" touch disabled={sending} onClick={() => setView('picker')} className="shrink-0">{t('report.changeStage')}</Button>

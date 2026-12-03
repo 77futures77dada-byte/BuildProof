@@ -28,7 +28,7 @@ export function FormField({ label, hint, error, className, children }: FormField
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined
   return (
-    <div className={cx('flex flex-col gap-1.5', className)}>
+    <div className={cx('flex flex-col gap-2', className)}>
       <label htmlFor={id} className="text-field text-fg">{label}</label>
       {hint ? <p id={hintId} className="m-0 text-body text-fg">{hint}</p> : null}
       {children({ id, 'aria-describedby': describedBy, 'aria-invalid': error ? true : undefined })}

@@ -98,7 +98,7 @@ export function IssuesView({
       ) : (
         <>
           {active.length > 0 ? (
-            <ul className="m-0 flex flex-col gap-3 p-0">
+            <ul className="m-0 flex flex-col gap-4 p-0">
               {active.map((issue) => (
                 <IssueCard key={issue.id} issue={issue} canManage={canManage} onUpdateStatus={updateStatus} />
               ))}
@@ -108,7 +108,7 @@ export function IssuesView({
           )}
           {resolved.length > 0 ? (
             <Disclosure label={t('issues.resolved', { count: resolved.length })}>
-              <ul className="m-0 flex flex-col gap-3 p-0">
+              <ul className="m-0 flex flex-col gap-4 p-0">
                 {resolved.map((issue) => (
                   <IssueCard key={issue.id} issue={issue} canManage={canManage} onUpdateStatus={updateStatus} />
                 ))}

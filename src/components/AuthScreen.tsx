@@ -20,16 +20,15 @@ export function AuthScreen({ children, footer }: { children: ReactNode; footer?:
         >
           BuildProof
         </Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <ThemeSwitcher />
-          <LanguageSwitcher />
-        </div>
+        <LanguageSwitcher />
       </header>
       <main className="flex flex-1 flex-col items-center px-4 pt-4 pb-8 lg:justify-center">
         <div className="flex w-full max-w-[420px] flex-col gap-5 lg:rounded-card lg:border lg:border-line lg:p-8">
           {children}
         </div>
         {footer ? <div className="mt-6 flex w-full max-w-[420px] flex-col gap-3">{footer}</div> : null}
+        {/* the theme is a rare choice: below the form, not in the header row */}
+        <div className="mt-6 flex w-full max-w-[420px]"><ThemeSwitcher /></div>
       </main>
     </div>
   )

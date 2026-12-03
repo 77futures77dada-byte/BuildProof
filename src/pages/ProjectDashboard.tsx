@@ -507,12 +507,12 @@ function FeedList({ entries, dense = false }: { entries: FeedEntry[]; dense?: bo
     )
   }
   return (
-    <ul className="m-0 flex list-none flex-col gap-3 p-0">
+    <ul className="m-0 flex list-none flex-col gap-4 p-0">
       {entries.map((e) => {
         const name = e.name ?? t('common.noName')
         const stage = stageLabel(e.stage)
         return (
-          <li key={`${e.kind}-${e.id}`} className={dense ? 'flex flex-col border-b border-line pb-2 last:border-b-0' : 'flex flex-col gap-1 border-b border-line pb-3 last:border-b-0'}>
+          <li key={`${e.kind}-${e.id}`} className={dense ? 'flex flex-col gap-1 border-b border-line pb-3 last:border-b-0' : 'flex flex-col gap-2 border-b border-line pb-4 last:border-b-0'}>
             <span className="text-body [overflow-wrap:anywhere]">
               {e.kind === 'report'
                 ? t('activity.report', { name, stage, from: e.from, to: e.to })
@@ -539,10 +539,10 @@ function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false }: { rows: Ac
       more={dense ? undefined : <Link to={allTo} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('people.all')}</Link>}
     >
       {dense ? null : <p className="m-0 text-body">{t('known.hint')}</p>}
-      <ul className={dense ? 'm-0 flex list-none flex-col gap-1 p-0' : 'm-0 flex list-none flex-col gap-3 p-0'}>
+      <ul className={dense ? 'm-0 flex list-none flex-col gap-2 p-0' : 'm-0 flex list-none flex-col gap-3 p-0'}>
         {(dense ? rows : rows.slice(0, take)).map((row) => (
           <li key={row.userId} className={dense ? 'flex items-center justify-between gap-2' : 'flex flex-wrap items-center justify-between gap-3 rounded-control border border-line p-3'}>
-            <span title={dense ? `${row.name} · ${t(`roles.${row.role}`)}` : undefined} className={dense ? 'min-w-0 truncate text-body' : 'min-w-0 text-field [overflow-wrap:anywhere]'}>
+            <span title={dense ? `${row.name} · ${t(`roles.${row.role}`)}` : undefined} className={dense ? 'min-w-0 text-body [overflow-wrap:anywhere]' : 'min-w-0 text-field [overflow-wrap:anywhere]'}>
               {row.name} · {t(`roles.${row.role}`)}
             </span>
             <Button
@@ -596,7 +596,11 @@ function PhotoTile({ photo }: { photo: OverviewPhoto }) {
   )
 }
 
-/** Desktop issue log: № · issue · due · urgency, 1 px rules, mono figures. Each title links to «Проблемы». */
+/**
+ * Desktop issue log: № · issue · due · urgency, 1 px rules, mono figures. Each title links to «Проблемы».
+ * Below 1280 px the card is narrow: no urgency column, an urgent issue is marked in the № cell, so the
+ * title (wrapped, never cut) keeps room.
+ */
 function IssueJournal({ issues }: { issues: ActiveIssue[] }) {
   const { t } = useTranslation()
   const { id } = useParams<{ id: string }>()
@@ -608,31 +612,39 @@ function IssueJournal({ issues }: { issues: ActiveIssue[] }) {
         <col className="w-8" />
         <col />
         <col className="w-[6.5rem]" />
-        <col className="w-[7.25rem]" />
+        <col className="hidden w-[7.25rem] xl:table-column" />
       </colgroup>
       <thead>
         <tr>
           <th scope="col" className={th}>{t('overview.issueCols.no')}</th>
           <th scope="col" className={th}>{t('overview.issueCols.title')}</th>
           <th scope="col" className={th}>{t('overview.issueCols.due')}</th>
-          <th scope="col" className={th}>{t('overview.issueCols.urgency')}</th>
+          <th scope="col" className={`${th} hidden xl:table-cell`}>{t('overview.issueCols.urgency')}</th>
         </tr>
       </thead>
       <tbody>
         {issues.map((issue, i) => (
           <tr key={issue.id} className="hover:bg-surface-2">
-            <td className={`${td} num text-muted-strong`}>{i + 1}</td>
+            <td className={`${td} num text-muted-strong`}>
+              {i + 1}
+              {issue.priority === 'high' ? (
+                <span className="xl:hidden">
+                  <span aria-hidden="true" className="ml-1 inline-block size-2 shrink-0 bg-stale" />
+                  <span className="sr-only">{t('issues.urgent')}</span>
+                </span>
+              ) : null}
+            </td>
             <td className={td}>
               <Link
                 to={`/project/${id}/issues`}
                 title={issue.title}
                 className="flex min-h-10 items-center text-fg no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
               >
-                <span className="truncate">{issue.title}</span>
+                <span className="py-1 [overflow-wrap:anywhere]">{issue.title}</span>
               </Link>
             </td>
             <td className={`${td} num`}>{issue.dueDate ? formatDate(issue.dueDate) : '—'}</td>
-            <td className={td}>
+            <td className={`${td} hidden xl:table-cell`}>
               {issue.priority === 'high' ? (
                 <span className="inline-flex items-center gap-1.5">
                   <span aria-hidden="true" className="inline-block size-2 shrink-0 bg-stale" />
@@ -658,8 +670,8 @@ function IssueRow({ issue, dense = false }: { issue: ActiveIssue; dense?: boolea
         to={`/project/${id}/issues`}
         className={`flex min-h-12 items-start justify-between gap-3 rounded-control border border-l-4 border-line bg-page ${dense ? 'px-3 py-2 pointer-fine:min-h-10' : 'p-3'} text-fg no-underline hover:bg-surface focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${issueBorder(issue.priority)}`}
       >
-        <span className="flex min-w-0 flex-col gap-1">
-          <span title={dense ? issue.title : undefined} className={dense ? 'truncate text-body' : 'text-field [overflow-wrap:anywhere]'}>{issue.title}</span>
+        <span className="flex min-w-0 flex-col gap-2">
+          <span title={dense ? issue.title : undefined} className={dense ? 'text-body [overflow-wrap:anywhere]' : 'text-field [overflow-wrap:anywhere]'}>{issue.title}</span>
           {issue.dueDate ? <span className="num-col text-body text-muted-strong lg:text-meta"><MonoNums text={t('common.due', { date: formatDate(issue.dueDate) })} /></span> : null}
         </span>
         <UrgentBadge priority={issue.priority} />

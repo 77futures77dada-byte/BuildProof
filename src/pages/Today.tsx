@@ -318,7 +318,7 @@ export function Today() {
         ) : (
           <>
             {paused ? <p className="m-0 flex items-center gap-2 text-field font-medium"><StatusIcon kind="paused" />{t('report.paused')}</p> : null}
-            <p className="m-0 line-clamp-2 text-field font-medium [overflow-wrap:anywhere]" data-today-stage>{t('report.stage', { stage: defaultStage ? stageLabel(defaultStage.name) : '' })}</p>
+            <p className="m-0 text-field font-medium [overflow-wrap:anywhere]" data-today-stage>{t('report.stage', { stage: defaultStage ? stageLabel(defaultStage.name) : '' })}</p>
             <Button variant={bannerHasMain ? 'secondary' : 'primary'} size="main" block onClick={() => openCamera()}>
               {t('today.report')}
             </Button>

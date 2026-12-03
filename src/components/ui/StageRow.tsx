@@ -30,10 +30,10 @@ export function StageRow({ name, percent, status, meta, onPress, actions, childr
   const pct = Math.round(percent)
   if (variant === 'dense') {
     const line = (
-      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1">
-        <span className="flex items-baseline justify-between gap-2">
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1.5">
+        <span className="flex items-baseline justify-between gap-2 leading-[1.3]">
           {/* the name wraps (up to two lines, hyphenated) instead of being cut: «Фундамент» stays whole */}
-          <span className="line-clamp-2 min-w-0 text-body hyphens-auto [overflow-wrap:break-word]" title={typeof name === 'string' ? name : state?.fullName}>{name}</span>
+          <span className="min-w-0 text-body hyphens-auto [overflow-wrap:anywhere]" title={typeof name === 'string' ? name : state?.fullName}>{name}</span>
           <span className="flex shrink-0 items-baseline gap-1 text-body lg:text-meta" title={state?.title}>
             <span className="num">{pct}%</span>
             <span aria-hidden="true" className="inline-block w-4 text-center">{pct >= 100 ? '✓' : pct > 0 ? '◐' : '○'}</span>
