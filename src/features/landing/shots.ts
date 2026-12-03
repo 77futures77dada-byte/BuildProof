@@ -12,7 +12,8 @@ export type ShotView = 'desktop' | 'phone'
 /** Base names and pixel sizes of the screenshot views. */
 export const SHOT_VIEWS: Record<ShotView, { name: string; w: number; h: number }> = {
   desktop: { name: 'voru-overview-desktop', w: 1440, h: 900 },
-  phone: { name: 'voru-today-phone', w: 780, h: 1688 },
+  // cut on block edges by docs/screens/landing/capture.mjs: object title block → progress block
+  phone: { name: 'voru-today-phone', w: 780, h: 854 },
 }
 export const SHOT_THEMES: readonly ShotTheme[] = ['light', 'dark']
 export const SHOT_LOCALES: readonly Locale[] = ['et', 'en', 'ru']

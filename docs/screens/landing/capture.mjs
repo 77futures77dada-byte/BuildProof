@@ -29,10 +29,23 @@ const errors = []
 const BROWSER_LOCALE = { et: 'et-EE', en: 'en-GB', ru: 'ru-RU' }
 
 const SHOTS = [
-  // name, path, user, viewport, device scale
-  ['voru-overview-desktop', '/project/p1', 'gc', { width: 1440, height: 900 }, 1],
-  ['voru-today-phone', '/project/p1/today', 'w1', { width: 390, height: 844 }, 2],
+  // name, path, user, viewport, device scale, crop
+  ['voru-overview-desktop', '/project/p1', 'gc', { width: 1440, height: 900 }, 1, null],
+  // the phone screen is cut on block edges, never through a line of text: from the object's
+  // title block down to the end of the progress block (the landing shows the file whole)
+  ['voru-today-phone', '/project/p1/today', 'w1', { width: 390, height: 844 }, 2, { from: '[data-stamp]', to: '[role="progressbar"]' }],
 ]
+
+/** Page area from the top of `from` to the bottom of the section holding `to`, with a margin below. */
+async function cropArea(page, { from, to }) {
+  return page.evaluate(([f, t]) => {
+    const top = document.querySelector(f)?.getBoundingClientRect().top
+    const block = document.querySelector(t)?.closest('section') ?? document.querySelector(t)
+    const bottom = block?.getBoundingClientRect().bottom
+    if (top == null || bottom == null) return null
+    return { x: 0, y: Math.max(0, Math.floor(top)), width: document.documentElement.clientWidth, height: Math.ceil(bottom - top) + 16 }
+  }, [from, to])
+}
 
 /** PNG → WebP through a canvas in the same browser. */
 async function toWebp(png, quality) {
@@ -51,7 +64,7 @@ async function toWebp(png, quality) {
   return Buffer.from(data.split(',')[1], 'base64')
 }
 
-for (const lang of DEMO_LANGS) for (const [name, path, as, viewport, scale] of SHOTS) {
+for (const lang of DEMO_LANGS) for (const [name, path, as, viewport, scale, crop] of SHOTS) {
   for (const scheme of ['light', 'dark']) {
     const shot = `${name}-${lang}-${scheme}`
     const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: scheme, reducedMotion: 'reduce', locale: BROWSER_LOCALE[lang] })
@@ -71,7 +84,10 @@ for (const lang of DEMO_LANGS) for (const [name, path, as, viewport, scale] of S
     if (!htmlLang.startsWith(lang)) errors.push(`${shot}: page language is «${htmlLang}»`)
     const cyr = lang === 'ru' ? null : text.match(/\S*\p{Script=Cyrillic}\S*/u)
     if (cyr) errors.push(`${shot}: Cyrillic on the screen: «${cyr[0]}»`)
-    const webp = await toWebp(await page.screenshot(), 0.8)
+    const clip = crop ? await cropArea(page, crop) : null
+    if (crop && !clip) errors.push(`${shot}: crop blocks not found`)
+    const webp = await toWebp(await page.screenshot(clip ? { clip } : {}), 0.8)
+    if (clip) console.log(`${shot}: ${clip.width}×${clip.height} CSS px`)
     writeFileSync(`${outDir}${shot}.webp`, webp)
     console.log(`${shot}.webp ${Math.round(webp.length / 1024)} KB`)
     await ctx.close()
