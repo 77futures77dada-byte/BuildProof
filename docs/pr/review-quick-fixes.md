@@ -34,15 +34,15 @@ After: one panel — title «Ссылка больше не работает», 
 - `.gitignore`: `docs/design/review-2026-12/` (≈57 MB of local review material, not in git).
 
 ## Screenshots
-All 60 pairs: `docs/pr/review-quick-fixes/{before,after}/{lang}-{theme}-{width}-{screen}.jpg` — screens `worker-link-dead`, `landing`, `review`, `tariff`, `overview-status-sheet`; ET / EN / RU × light / dark × 390 / 1440.
+All 60 pairs: screenshots were removed from main to keep the repository small; full set at commit [ed58927](https://github.com/77futures77dada-byte/BuildProof/tree/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-quick-fixes): `docs/pr/review-quick-fixes/{before,after}/{lang}-{theme}-{width}-{screen}.jpg` — screens `worker-link-dead`, `landing`, `review`, `tariff`, `overview-status-sheet`; ET / EN / RU × light / dark × 390 / 1440.
 
 | | before | after |
 |---|---|---|
-| Dead link, RU light 390 | ![](review-quick-fixes/before/ru-light-390-worker-link-dead.jpg) | ![](review-quick-fixes/after/ru-light-390-worker-link-dead.jpg) |
-| Dead link, ET dark 1440 | ![](review-quick-fixes/before/et-dark-1440-worker-link-dead.jpg) | ![](review-quick-fixes/after/et-dark-1440-worker-link-dead.jpg) |
-| Landing, ET dark 390 | ![](review-quick-fixes/before/et-dark-390-landing.jpg) | ![](review-quick-fixes/after/et-dark-390-landing.jpg) |
-| Landing, EN light 1440 | ![](review-quick-fixes/before/en-light-1440-landing.jpg) | ![](review-quick-fixes/after/en-light-1440-landing.jpg) |
-| Review queue, EN dark 1440 | ![](review-quick-fixes/before/en-dark-1440-review.jpg) | ![](review-quick-fixes/after/en-dark-1440-review.jpg) |
+| Dead link, RU light 390 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-quick-fixes/before/ru-light-390-worker-link-dead.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-quick-fixes/after/ru-light-390-worker-link-dead.jpg?raw=true) |
+| Dead link, ET dark 1440 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-quick-fixes/before/et-dark-1440-worker-link-dead.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-quick-fixes/after/et-dark-1440-worker-link-dead.jpg?raw=true) |
+| Landing, ET dark 390 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-quick-fixes/before/et-dark-390-landing.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-quick-fixes/after/et-dark-390-landing.jpg?raw=true) |
+| Landing, EN light 1440 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-quick-fixes/before/en-light-1440-landing.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-quick-fixes/after/en-light-1440-landing.jpg?raw=true) |
+| Review queue, EN dark 1440 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-quick-fixes/before/en-dark-1440-review.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-quick-fixes/after/en-dark-1440-review.jpg?raw=true) |
 
 ## Checks
 `node scripts/run-checks.mjs` — all PASS (log: `docs/design/test-log-claude.md`, section «PR review-quick-fixes»): lint 0/0, build, test 174/174, check-tokens 0, check-contrast 118 pairs 0 failures, check-ru-latin 0, check-overflow 40 routes 0 failures, check-lang-mix 0 findings, check-link-sheets 0, check-worker-relink 0.

@@ -632,14 +632,7 @@
     }
   },
   "project": {
-    "stamp": {
-      "label": "Title block",
-      "object": "Site",
-      "address": "Address",
-      "date": "Last report",
-      "owner": "Responsible",
-      "sheet": "Sheet"
-    },
+    "lastReportLabel": "Last report",
     "pause": "Pause",
     "pauseConfirm": "Pause the site? While paused, reports are not accepted and it is not billed. You can return it to work at any time.",
     "resume": "Back to work",
@@ -917,9 +910,6 @@
     "disclaimer": {
       "percentNotPayment": "% shows work progress, not a basis for payment"
     }
-  },
-  "progress": {
-    "thresholdLabel": "review above +{{jump}}%"
   },
   "account": {
     "readOnly": {

@@ -50,7 +50,7 @@ Design review 2026-12 (`docs/design/review-2026-12.md`, comes with PR `claude/re
   - this branch: 0.
 
 ## Screenshots
-- Folders: `docs/pr/review-attention-summary/{before,after}/{lang}-{theme}-{width}-{screen}.jpg`, ET / EN / RU × light / dark × 390 / 1440.
+- Folders: screenshots were removed from main to keep the repository small; full set at commit [ed58927](https://github.com/77futures77dada-byte/BuildProof/tree/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-attention-summary): `docs/pr/review-attention-summary/{before,after}/{lang}-{theme}-{width}-{screen}.jpg`, ET / EN / RU × light / dark × 390 / 1440.
 - Screens:
   - `dashboard`;
   - `issues-urgent` (demo site has a single urgent issue: no filter line);
@@ -62,11 +62,11 @@ Design review 2026-12 (`docs/design/review-2026-12.md`, comes with PR `claude/re
 
 | | before | after |
 |---|---|---|
-| Project list, ET dark 1440 | ![](review-attention-summary/before/et-dark-1440-dashboard.jpg) | ![](review-attention-summary/after/et-dark-1440-dashboard.jpg) |
-| Project list, RU light 390 | ![](review-attention-summary/before/ru-light-390-dashboard.jpg) | ![](review-attention-summary/after/ru-light-390-dashboard.jpg) |
-| Urgent focus, ET light 1440 | ![](review-attention-summary/before/et-light-1440-issues-urgent-mixed.jpg) | ![](review-attention-summary/after/et-light-1440-issues-urgent-mixed.jpg) |
-| Links, EN dark 390 | ![](review-attention-summary/before/en-dark-390-links.jpg) | ![](review-attention-summary/after/en-dark-390-links.jpg) |
-| Overview bar, EN light 1440 | ![](review-attention-summary/before/en-light-1440-overview.jpg) | ![](review-attention-summary/after/en-light-1440-overview.jpg) |
+| Project list, ET dark 1440 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-attention-summary/before/et-dark-1440-dashboard.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-attention-summary/after/et-dark-1440-dashboard.jpg?raw=true) |
+| Project list, RU light 390 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-attention-summary/before/ru-light-390-dashboard.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-attention-summary/after/ru-light-390-dashboard.jpg?raw=true) |
+| Urgent focus, ET light 1440 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-attention-summary/before/et-light-1440-issues-urgent-mixed.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-attention-summary/after/et-light-1440-issues-urgent-mixed.jpg?raw=true) |
+| Links, EN dark 390 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-attention-summary/before/en-dark-390-links.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-attention-summary/after/en-dark-390-links.jpg?raw=true) |
+| Overview bar, EN light 1440 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-attention-summary/before/en-light-1440-overview.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-attention-summary/after/en-light-1440-overview.jpg?raw=true) |
 
 ## Checks
 `node scripts/run-checks.mjs` passed every check. The table is in `docs/design/test-log-claude.md`, section «PR review-attention-summary».
