@@ -8,6 +8,8 @@ import { useAuth } from '../hooks/useAuth'
 import { useProjectOverview } from '../hooks/useProjectOverview'
 import type { ActiveIssue, FeedEntry, OverviewPhoto, ProjectOverview, StageProgress } from '../hooks/useProjectOverview'
 import { useProjectAccessSettings } from '../hooks/useProjectAccessSettings'
+import { usePendingReviewCount } from '../hooks/usePendingReviewCount'
+import { isReportReviewOn } from '../lib/reportReview'
 import type { AccessRow } from '../hooks/useProjectAccessSettings'
 import type { UserRole } from '../types'
 import { formatDate, formatDateTimeSmart, formatDayMonth, toErrorMessage } from '../lib/format'
@@ -146,6 +148,8 @@ export function ProjectDashboardView({
   const known = crew.filter((r) => !r.hasAccess)
 
   const capabilities = capabilitiesFor(role)
+  const pendingReviews = usePendingReviewCount(isManager && isReportReviewOn() ? projectId : null)
+  const urgentIssues = activeIssues.filter((i) => i.priority === 'high').length
   const [action, setAction] = useState<StageAction | null>(null)
   const [markStageId, setMarkStageId] = useState<string | null>(null)
   // Overview, two columns from 1024 px (owner 2026-12-03, variant E; reference 05-ui.md §7)
@@ -175,10 +179,13 @@ export function ProjectDashboardView({
     stages.find((s) => s.progressPercent < 100) ??
     stages[0]
 
-  // 03 §5.1: first matching row wins, exactly one main action. k15 rows are off in this build.
+  // 03 §5.1: first matching row wins, exactly one main action. The state of the object decides it
+  // (review 2026-12): an urgent issue first, then reports waiting for review, then the rows below.
   function mainAction(): { main: MainAction; line?: string; secondary?: ReactNode } {
     const mark: MainAction = { kind: 'mark', label: t('overview.markStage') }
     if (status !== 'active' || !stagesExist || !isManager) return { main: { kind: 'none' } }
+    if (urgentIssues > 0) return { main: { kind: 'link', label: t('overview.closeUrgent'), to: `/project/${projectId}/issues?focus=urgent` } }
+    if (pendingReviews > 0) return { main: { kind: 'link', label: t('overview.reviewReports', { total: pendingReviews }), to: `/review?project=${projectId}` } }
     if (day0) {
       if (gateOpen && isGc) return { main: { kind: 'link', label: t('overview.next.inviteOpen'), to: `/project/${projectId}/settings#invite` } }
       // worker links need no email gate: the owner can bring a worker in on day 0
@@ -440,8 +447,8 @@ export function ProjectDashboardView({
   //   photos under both. 32 px between blocks, 24–28 px inside the cards, nothing scrolls inside
   //   (lists show five rows and «Näita kõiki (N)»). Reading order = DOM order = Tab order.
   //   check-overflow «overview-layout» checks all of it at 1024–1600 px.
-  // Phone: panel, the model right under it (~300 px, flat placeholder until it nears the screen,
-  //   then three.js loads), stages, issues, people, feed, photos.
+  // Phone: panel, stages, issues, then the model (secondary since review 2026-12: ~300 px, flat
+  //   placeholder until it nears the screen, then three.js loads), people, feed, photos.
   if (desktop) {
     // a new object (no stages) and no people to add: nothing for the right column, the left one takes the row
     const side = stagesBlock || knownBlock
@@ -470,13 +477,13 @@ export function ProjectDashboardView({
   return (
     <div className="flex flex-col gap-8">
       {stateCard}
+      {stagesBlock}
+      {issuesBlock}
       {stagesExist ? (
         <LazyMount placeholder={<HousePlaceholder />}>
           <HouseModelBlock stages={houseStages} compact />
         </LazyMount>
       ) : null}
-      {stagesBlock}
-      {issuesBlock}
       {knownBlock}
       {feedBlock}
       {photosBlock}

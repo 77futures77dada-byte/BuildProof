@@ -4,38 +4,14 @@ import { CONTOUR_COLOR, HOUSE_DIM, STAGE_COLORS, resolveColor } from './palette'
 import type { StagePart } from './types'
 
 /**
- * Drawing annotations over the 3D model, as on a construction drawing:
- * level marks (+0.00 at the floor, the floor slab, the eave, the ridge — all
- * from the model geometry), one overall dimension line in millimetres along
- * the long wall facing the camera, and stage callouts (leader with a 45° tick
- * at the anchor, the name on a shelf). An SVG layer over the canvas, redrawn
- * by the scene after every rendered frame; it never takes pointer events.
+ * Stage callouts over the 3D model: a leader with a 45° tick at the anchor, the
+ * name and percent on a shelf. Level marks and the overall dimension line were
+ * removed (review 2026-12: they read as a CAD drawing). An SVG layer over the
+ * canvas, redrawn by the scene after every rendered frame; no pointer events.
  */
 
 const NS = 'http://www.w3.org/2000/svg'
-const xWall = HOUSE.width / 2, zWall = HOUSE.depth / 2, xRoof = xWall + HOUSE.overhang
-const ridge = HOUSE.wallHeight + HOUSE.roofRise
-
-/** «+3.00»: level in metres, signed, two decimals (drawing convention). */
-/** Level mark in metres, «+3.00»; `decimal` = the page language's separator («+3,00» in ET / RU). */
-export const levelLabel = (y: number, decimal = '.') => `${y < 0 ? '−' : '+'}${Math.abs(y).toFixed(2).replace('.', decimal)}`
-
-/**
- * Decimal separator of the page language (the drawing follows the interface language).
- * Read from <html lang>, which src/i18n keeps in sync, so this module stays free of i18n.
- */
-function decimalSep(): string {
-  const lang = (typeof document !== 'undefined' && document.documentElement.lang) || 'ru'
-  return new Intl.NumberFormat(lang).formatToParts(1.5).find((p) => p.type === 'decimal')?.value ?? '.'
-}
-/** «10 000»: millimetres with a thin space between thousands. */
-export const mmLabel = (metres: number) => String(Math.round(metres * 1000)).replace(/\B(?=(\d{3})+$)/g, ' ')
-
-/** Levels on the left-most vertical edge of the house; candidates per level, the left-most on screen wins. */
-export const LEVELS: { y: number; at: Point3[] }[] = [
-  ...[0, HOUSE.floorHeight, HOUSE.wallHeight].map(y => ({ y, at: [[-xWall, y, -zWall], [xWall, y, -zWall], [-xWall, y, zWall], [xWall, y, zWall]] as Point3[] })),
-  { y: ridge, at: [[-xRoof, ridge, 0], [xRoof, ridge, 0]] },
-]
+const xWall = HOUSE.width / 2, zWall = HOUSE.depth / 2
 
 /** Where a stage callout points to (on the stage's own lines). */
 export const CALLOUT_ANCHOR: Record<StagePart, Point3> = {
@@ -50,7 +26,7 @@ export const CALLOUT_ANCHOR: Record<StagePart, Point3> = {
 
 export interface Callout { part: StagePart; name: string; percent: number }
 
-/** Horizontal room (px, each side) the frustum keeps free for the level marks and callouts. */
+/** Horizontal room (px, each side) the frustum keeps free for the stage callouts. */
 export const annotationPad = (width: number) => Math.min(64, width * .14)
 
 const FONT = { dim: 14, callout: 16 }
@@ -96,37 +72,8 @@ export function createAnnotations(root: HTMLElement) {
       return { x: (projected.x + 1) / 2 * width, y: (1 - projected.y) / 2 * height }
     }
 
-    // --- level marks: extension line, ▽ on the line, the level above it ---
-    const marks = LEVELS.map(level => {
-      const points = level.at.map(screen)
-      return { y: level.y, point: points.reduce((a, b) => (b.x < a.x ? b : a)) }
-    })
-    const column = Math.max(52, Math.min(...marks.map(m => m.point.x)) - 22)
-    // steep views squeeze the levels together: a level closer than 20 px to the one drawn below it is left out
-    let lastY = Infinity
-    for (const { y, point } of marks) {
-      if (lastY - point.y < 20) continue
-      lastY = point.y
-      el('line', { x1: column - 12, y1: point.y, x2: point.x - 4, y2: point.y, stroke: dim, 'stroke-width': 1, 'stroke-dasharray': '4 3' })
-      el('path', { d: `M${column - 5} ${point.y - 7}h10l-5 7z`, fill: 'none', stroke: dim, 'stroke-width': 1 })
-      text(levelLabel(y, decimalSep()), { x: column - 8, y: point.y - 4, 'text-anchor': 'end' })
-    }
-
-    // --- overall length along the long wall facing the camera, 30 px below it ---
-    const facing = screen([0, 0, zWall]).y > screen([0, 0, -zWall]).y ? zWall : -zWall
-    const a = screen([-xWall, -HOUSE.foundationHeight, facing]), b = screen([xWall, -HOUSE.foundationHeight, facing])
-    const span = Math.hypot(b.x - a.x, b.y - a.y)
-    if (span > 120) {
-      const [l, r] = a.x <= b.x ? [a, b] : [b, a]
-      const drop = 30, ly = l.y + drop, ry = r.y + drop
-      el('line', { x1: l.x, y1: l.y + 6, x2: l.x, y2: ly + 6, stroke: dim, 'stroke-width': 1 })
-      el('line', { x1: r.x, y1: r.y + 6, x2: r.x, y2: ry + 6, stroke: dim, 'stroke-width': 1 })
-      el('line', { x1: l.x - 6, y1: ly, x2: r.x + 6, y2: ry, stroke: dim, 'stroke-width': 1 })
-      for (const p of [{ x: l.x, y: ly }, { x: r.x, y: ry }]) el('line', { x1: p.x - 5, y1: p.y + 5, x2: p.x + 5, y2: p.y - 5, stroke: dim, 'stroke-width': 1.5 })
-      const angle = Math.atan2(ry - ly, r.x - l.x) * 180 / Math.PI
-      const mx = (l.x + r.x) / 2, my = (ly + ry) / 2
-      text(mmLabel(HOUSE.width), { x: mx, y: my - 5, 'text-anchor': 'middle', transform: `rotate(${angle.toFixed(2)} ${mx.toFixed(1)} ${my.toFixed(1)})` })
-    }
+    // No level marks and no overall dimension any more (review 2026-12): «+8,80 ▽» and «12 000»
+    // read as a CAD drawing, not as «how far is the house». Only the stage callouts are drawn.
 
     // --- stage callouts: tick at the anchor, leader up to a shelf, name + percent on the shelf ---
     const placed: { top: number; bottom: number; left: number; right: number }[] = []

@@ -1,10 +1,12 @@
+import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { SettingsMenu } from './SettingsMenu'
-import { Button, buttonClass } from './ui'
+import { ThemeSwitcher } from './ThemeSwitcher'
+import { Button, Sheet, buttonClass } from './ui'
 import { useSignOutGuard } from './report/SignOutDraftsConfirm'
 
 /**
@@ -12,7 +14,12 @@ import { useSignOutGuard } from './report/SignOutDraftsConfirm'
  * (≥ 48 px), «Тариф» only for gc, language, «Выйти». Name and role from 1024 px.
  * The theme is chosen under «Настройки» (SettingsMenu), not in the row itself.
  */
-export function AppHeader({ logoTo = '/dashboard', children }: { logoTo?: string; children?: ReactNode }) {
+export function AppHeader({ logoTo = '/dashboard', compactPhone = false, children }: {
+  logoTo?: string
+  /** Below 1024 px the app row is hidden: the page puts its own back link and `PhoneMenu` in `children` (project pages). */
+  compactPhone?: boolean
+  children?: ReactNode
+}) {
   const { profile, user, signOut } = useAuth()
   const { t } = useTranslation()
   const guard = useSignOutGuard(user?.id, signOut)
@@ -20,7 +27,7 @@ export function AppHeader({ logoTo = '/dashboard', children }: { logoTo?: string
   // title, tabs) is ~250 px and would cover half of a 553 px screen
   return (
     <header className="top-0 z-[var(--z-header)] border-b border-line bg-page lg:sticky">
-      <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 lg:py-1">
+      <div className={`mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 lg:py-1${compactPhone ? ' max-lg:hidden' : ''}`}>
         <div className="flex min-w-0 items-center gap-4">
           <Link
             to={logoTo}
@@ -56,5 +63,39 @@ export function AppHeader({ logoTo = '/dashboard', children }: { logoTo?: string
       {children}
       {guard.dialog}
     </header>
+  )
+}
+
+/**
+ * Phone menu of the project pages (review 2026-12: the project header ≤ 220 px on 390 × 844):
+ * the page's own actions first (review queue, object status), then what the app row holds on
+ * a desktop — price, theme, language, sign out. One 48 px button, everything in a sheet.
+ */
+export function PhoneMenu({ actions }: { actions?: ReactNode }) {
+  const { profile, user, signOut } = useAuth()
+  const { t } = useTranslation()
+  const guard = useSignOutGuard(user?.id, signOut)
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="secondary" size="md" className="shrink-0 px-3" aria-haspopup="dialog" data-phone-menu="" onClick={() => setOpen(true)}>
+        {t('nav.menu')}
+      </Button>
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('nav.menu')} name="phone-menu" history>
+        <div className="flex flex-col gap-4" onClick={(e) => { if ((e.target as HTMLElement).closest('a, [data-close-menu]')) setOpen(false) }}>
+          {actions ? <div className="flex flex-col gap-3">{actions}</div> : null}
+          {profile?.role === 'gc' ? (
+            <NavLink to="/tariff" className={buttonClass({ variant: 'secondary', block: true })}>{t('tariff.link')}</NavLink>
+          ) : null}
+          <div className="flex flex-col gap-2">
+            <p className="m-0 text-body font-medium">{t('theme.label')}</p>
+            <ThemeSwitcher />
+          </div>
+          <LanguageSwitcher touch />
+          <Button variant="ghost" block onClick={() => { setOpen(false); guard.request() }}>{t('common.signOut')}</Button>
+        </div>
+      </Sheet>
+      {guard.dialog}
+    </>
   )
 }

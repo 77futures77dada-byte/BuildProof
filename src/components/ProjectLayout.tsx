@@ -1,18 +1,18 @@
 import { useState } from 'react'
-import type { ReactNode } from 'react'
-import { Link, Navigate, Outlet, useLocation, useMatch, useParams } from 'react-router-dom'
+import { Link, Navigate, Outlet, useMatch, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { useProject } from '../hooks/useProject'
 import { useLastReportAt } from '../hooks/useLastReportAt'
 import type { UserRole } from '../types'
-import { AppHeader } from './AppHeader'
+import { AppHeader, PhoneMenu } from './AppHeader'
 import { ProjectStatusBadge } from './ProjectStatusBadge'
 import { ProjectStatusConfirm } from './ProjectStatusConfirm'
 import type { ProjectStatusAction } from './ProjectStatusConfirm'
 import { ReadOnlyBanner } from './AccountBanners'
 import { refreshAccount, useAccount } from '../hooks/useAccount'
 import { Button, Sheet, Skeleton, StatusIcon, Tabs, buttonClass } from './ui'
+import { ChevronLeftIcon } from './icons'
 import type { TabItem } from './ui'
 import { isReportReviewOn } from '../lib/reportReview'
 import { formatDate } from '../lib/format'
@@ -50,32 +50,12 @@ function tabsFor(role: UserRole | undefined): Tab[] {
   return MANAGER_TABS
 }
 
-/** 1-based number of the open tab («Лист 2/6»); 1 when nothing matches. */
-function sheetIndex(items: TabItem[], pathname: string): number {
-  const path = pathname.replace(/\/+$/, '')
-  const i = items.findIndex((it) => (it.end ? path === it.to : path === it.to || path.startsWith(`${it.to}/`)))
-  return i < 0 ? 1 : i + 1
-}
-
-/** One cell of the title block: caption (desktop only, read by screen readers everywhere) + value. */
 /**
- * One cell of the stamp. `wrap` (the address, the one flexible column): when the cell is too narrow
- * for label and value side by side (1024 px, long ET labels), the value moves under its label instead
- * of breaking inside words.
- */
-function StampCell({ area, label, className, wrap = false, children }: { area: string; label: string; className?: string; wrap?: boolean; children: ReactNode }) {
-  return (
-    <div className={`flex min-w-0 items-baseline gap-x-2 bg-page px-2 py-1 lg:px-3 ${wrap ? 'flex-wrap' : ''} ${className ?? ''}`} style={{ gridArea: area }}>
-      <dt className="sr-only lg:not-sr-only lg:shrink-0 lg:text-meta lg:text-muted-strong">{label}</dt>
-      <dd className={`m-0 flex-1 ${wrap ? 'min-w-0 lg:min-w-[10rem]' : 'min-w-0'}`}>{children}</dd>
-    </div>
-  )
-}
-
-/**
- * 03 §2.2 `shell-project`: header, title block («Чертёж»: the stamp of a drawing —
- * Объект | Адрес | Дата | Ответственный | Лист, 1 px lines), tabs by role.
- * Phone: two rows (object · sheet / address · date). Tabs show while the project loads.
+ * 03 §2.2 `shell-project`: header, title, tabs by role. Review 2026-12: no drawing stamp
+ * (no «Leht 1/7», no 1 px grid) — the name, then address and the last report in grey.
+ * Phone (390 × 844): back · title · «Menüü» in one block above the tabs, ≤ 220 px with the
+ * tabs; the app row, the review queue and the object status live in the menu sheet.
+ * Tabs show while the project loads.
  */
 export function ProjectLayout() {
   const { id } = useParams<{ id: string }>()
@@ -88,7 +68,6 @@ export function ProjectLayout() {
   const [statusDone, setStatusDone] = useState<string | null>(null)
   const lastReportAt = useLastReportAt(id)
   const { t } = useTranslation()
-  const { pathname } = useLocation()
   const onPeople = useMatch('/project/:id/settings') !== null
   const onLinks = useMatch('/project/:id/links') !== null
 
@@ -105,74 +84,58 @@ export function ProjectLayout() {
     to: tab.to ? `/project/${id}/${tab.to}` : `/project/${id}`,
     end: tab.end,
   }))
-  const sheet = `${sheetIndex(items, pathname)}/${items.length}`
-  // The owner is the responsible person; other roles do not load the owner's name here.
-  const ownerName = role === 'gc' ? profile?.full_name : null
   const status = project?.status
   const actions: ProjectStatusAction[] = status === 'active' ? ['pause', 'complete']
     : status === 'paused' ? ['resume', 'complete']
     : status === 'completed' ? ['resume'] : []
   const canChangeStatus = role === 'gc' && !!project && canWrite !== false && actions.length > 0
   const statusButton = (extra: string) => (
-    <Button variant="secondary" onClick={() => setStatusMenu(true)} className={extra} data-status-entry="">
+    <Button variant="secondary" onClick={() => setStatusMenu(true)} className={extra} data-status-entry="" data-close-menu="">
       {t('project.statusMenu')}
     </Button>
   )
 
   return (
     <div className="min-h-screen bg-page text-fg">
-      <AppHeader>
-        <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-4 pt-2 pb-3 lg:flex-row lg:items-center lg:gap-x-3 lg:pt-0 lg:pb-0">
+      <AppHeader compactPhone>
+        <div className="mx-auto flex max-w-[1120px] items-start gap-2 px-2 pt-2 pb-1 lg:items-center lg:gap-x-3 lg:px-4 lg:py-2">
+          <Link
+            to="/dashboard"
+            aria-label={t('tariff.toProjects')}
+            className="inline-flex size-12 shrink-0 items-center justify-center rounded-control text-fg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus lg:hidden"
+          >
+            <ChevronLeftIcon aria-hidden />
+          </Link>
           {project ? (
-            <>
-              <dl
-                aria-label={t('project.stamp.label')}
-                data-stamp=""
-                className="m-0 grid min-w-0 flex-1 gap-px border border-line bg-line [grid-template-areas:'o_s''a_d'] grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,max-content)_minmax(10rem,1fr)_auto_auto_auto] lg:[grid-template-areas:'o_a_d_r_s']"
-              >
-                <StampCell area="o" label={t('project.stamp.object')}>
-                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1 lg:flex-nowrap">
-                    <h1 title={project.name} className="m-0 min-w-0 text-h1 font-medium lg:text-h3 [overflow-wrap:anywhere]">{project.name}</h1>
-                    {project.status !== 'active' ? <ProjectStatusBadge status={project.status} /> : null}
-                  </span>
-                </StampCell>
-                <StampCell area="a" label={t('project.stamp.address')} wrap>
-                  <span title={project.address ?? undefined} className="block text-body text-muted-strong lg:text-meta [overflow-wrap:anywhere]">{project.address || '—'}</span>
-                </StampCell>
-                {/* «Дата» = the last report; no report yet → no date (persona audit 1.6) */}
-                {lastReportAt ? (
-                  <StampCell area="d" label={t('project.stamp.date')}>
-                    <span className="num text-body lg:text-meta">{formatDate(lastReportAt)}</span>
-                  </StampCell>
-                ) : (
-                  <div aria-hidden="true" className="bg-page" style={{ gridArea: 'd' }} />
-                )}
-                {ownerName ? (
-                  <StampCell area="r" label={t('project.stamp.owner')} className="max-lg:hidden">
-                    <span className="block text-body lg:text-meta [overflow-wrap:anywhere]">{ownerName}</span>
-                  </StampCell>
-                ) : (
-                  <div aria-hidden="true" className="hidden bg-page lg:block" style={{ gridArea: 'r' }} />
-                )}
-                <StampCell area="s" label={t('project.stamp.sheet')}>
-                  <span className="num text-body lg:text-meta">{sheet}</span>
-                </StampCell>
-              </dl>
-              {canReview || canChangeStatus ? (
-                // phone: under the title block; desktop: at the end of the tab row (below)
-                <div className="flex flex-wrap gap-3 lg:hidden">
+            <div data-stamp="" className="flex min-w-0 flex-1 flex-col gap-0.5 py-1 lg:flex-row lg:flex-wrap lg:items-baseline lg:gap-x-4 lg:py-0">
+              <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 title={project.name} className="m-0 min-w-0 text-h2 font-medium leading-tight lg:text-h3 [overflow-wrap:anywhere]">{project.name}</h1>
+                {project.status !== 'active' ? <ProjectStatusBadge status={project.status} /> : null}
+              </span>
+              <p className="m-0 text-body text-muted-strong [overflow-wrap:anywhere]">
+                {project.address || null}
+                {project.address && lastReportAt ? ' · ' : null}
+                {/* the last report; no report yet → no date (persona audit 1.6) */}
+                {lastReportAt ? <>{t('project.stamp.date')} <span className="num">{formatDate(lastReportAt)}</span></> : null}
+              </p>
+            </div>
+          ) : loading ? (
+            <Skeleton variant="header" />
+          ) : <div className="flex-1" />}
+          <div className="shrink-0 pt-0 lg:hidden">
+            <PhoneMenu
+              actions={project && (canReview || canChangeStatus) ? (
+                <>
                   {canReview ? (
-                    <Link to={`/review?project=${project.id}`} data-review-entry className={buttonClass({ variant: 'secondary' }, 'self-start')}>
+                    <Link to={`/review?project=${project.id}`} data-review-entry className={buttonClass({ variant: 'secondary', block: true })}>
                       {t('review.openQueue')}
                     </Link>
                   ) : null}
-                  {canChangeStatus ? statusButton('self-start') : null}
-                </div>
-              ) : null}
-            </>
-          ) : loading ? (
-            <Skeleton variant="header" />
-          ) : null}
+                  {canChangeStatus ? statusButton('w-full') : null}
+                </>
+              ) : undefined}
+            />
+          </div>
         </div>
         {/* 1024–1279 px: tabs and the two buttons do not fit one row — the tabs keep the whole row
             (never cut), the buttons go under them; one row from 1280 px */}
