@@ -1,4 +1,4 @@
-// Demo object «Võru, Jüri 8» / «Выру, Юри 8» for the landing screenshots
+// Demo object «Tartu, Vaksali 12» / «Тарту, Вокзали 12» for the landing screenshots
 // (docs/screens/landing/capture.mjs), one data set per landing language.
 //
 // Kept apart from scripts/lib/fixtures.mjs on purpose: the check fixtures stay
@@ -15,7 +15,14 @@ import { STORAGE_KEY, SUPA, TABLES, query, session, users } from './fixtures.mjs
 export const DEMO_LANGS = ['et', 'en', 'ru']
 
 /** The demo object's name as the landing caption writes it in each language. */
-export const DEMO_NAMES = { et: 'Võru, Jüri 8', en: 'Võru, Jüri 8', ru: 'Выру, Юри 8' }
+export const DEMO_NAMES = {
+  et: 'Tartu, Vaksali 12 · korteriremont',
+  en: 'Tartu, Vaksali 12 · apartment renovation',
+  ru: 'Тарту, Вокзали 12 · ремонт квартиры',
+}
+const DEMO_ADDRESSES = { et: 'Tartu, Vaksali 12', en: 'Tartu, Vaksali 12', ru: 'Тарту, Вокзали 12' }
+const DEMO_COMPANIES = { et: 'Tartu Ehitus', en: 'Tartu Construction', ru: 'Тарту Строй' }
+const DEMO_OWNERS = { et: 'Andres Tamm', en: 'Andres Tamm', ru: 'Андрей Тамм' }
 
 /**
  * User data of the check fixtures in Estonian and English (keyed by the
@@ -71,11 +78,16 @@ function localize(value, lang, key = '') {
 /** The check fixtures in `lang`, with project p1 renamed to the demo object. */
 export function demoTables(lang = 'ru') {
   const name = DEMO_NAMES[lang] ?? DEMO_NAMES.ru
-  const rename = (row) => (row.id === 'p1' ? { ...row, name, address: name } : row)
+  const rename = (row) => (row.id === 'p1' ? { ...row, name, address: DEMO_ADDRESSES[lang] ?? DEMO_ADDRESSES.ru } : row)
   const t = localize(TABLES, lang)
   return {
     ...t,
-    profiles: t.profiles.map((p) => ({ ...p, locale: lang })),
+    profiles: t.profiles.map((p) => ({
+      ...p,
+      locale: lang,
+      ...(p.id === 'u-gc' ? { full_name: DEMO_OWNERS[lang] ?? DEMO_OWNERS.ru, email: `demo-${lang}@demo.buildproof.test` } : {}),
+    })),
+    companies: t.companies.map((company) => company.id === 'c1' ? { ...company, name: DEMO_COMPANIES[lang] ?? DEMO_COMPANIES.ru } : company),
     projects: t.projects.map(rename),
     project_access: t.project_access.map((row) => ({ ...row, project: rename(row.project) })),
     stage_reports: t.stage_reports.map((row) => (row.project_id === 'p1' ? { ...row, projects: { name } } : row)),
@@ -96,7 +108,10 @@ export function demoPhotoSvg(lang = 'ru') {
 export async function installDemoFixtures(ctx, { as = 'gc', lang = 'ru' } = {}) {
   const tables = demoTables(lang)
   const base = users[as] ?? null
-  const me = base ? tables.profiles.find((p) => p.id === base.id) ?? base : null
+  const profile = base ? tables.profiles.find((p) => p.id === base.id) ?? base : null
+  // The owner screenshot session mirrors the matching seeded login. Worker
+  // screenshots remain link-role fixtures; no worker Auth account is created.
+  const me = profile ? { ...profile, ...(as === 'gc' ? { email: `demo-${lang}@demo.buildproof.test` } : {}) } : null
   const photo = demoPhotoSvg(lang)
   await ctx.addInitScript(([key, value, l]) => {
     try {

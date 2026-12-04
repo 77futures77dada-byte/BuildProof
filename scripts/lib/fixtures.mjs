@@ -32,6 +32,105 @@ export const extraUsers = {
   client: { id: 'u-client', full_name: 'Кайдо Мянд', role: 'client', company_id: null, locale: 'ru' },
   foreman: { id: 'u-foreman', full_name: 'Пеэтер Ору', role: 'foreman', company_id: 'c1', locale: 'ru' },
 }
+
+export const DEMO_COPY = {
+  ru: {
+    company: 'Тарту Строй', emptyCompany: 'Пустая компания',
+    people: { gc: 'Андрей Тамм', w1: 'Март Сепп', w2: 'Яан Ламп', w3: 'Тоомас Вийк', empty: 'Пирет Каск', client: 'Кайдо Мянд', foreman: 'Пеэтер Ору' },
+    projects: [
+      ['Тарту, Вокзали 12 · ремонт квартиры', 'Тарту, Вокзали 12'],
+      ['Элва, Кооли 5 · новый дом', 'Элва, Кооли 5'],
+      ['Выру, Юри 8 · крыша', 'Выру, Юри 8'],
+      ['Сауна, Харку', 'Харку, Метса 5'],
+      ['Дом, Сауэ', 'Сауэ, Каре 14'],
+    ],
+    issues: [
+      ['Не доставлены трубы для санузла', 'Поставка задерживается. Защитить торцы труб от влаги.', 'Поставщик'],
+      ['Протекает временная кровля', 'Воду нужно отвести до следующего дождя.', 'Кровельная бригада'],
+      ['Не хватает арматуры', 'Проверить остаток и подтвердить количество.', 'Поставщик'],
+      ['Материал у ворот', 'Освободить проезд для доставки.', 'Бригада'],
+    ],
+    tasks: ['Закончить обрешётку', 'Поставить окна на втором этаже', 'Развести кабель на кухне'],
+    captions: ['Осмотр основания, снимок 01', 'Проверка окон, снимок 02', null, 'Каркас принят'],
+    report: 'Март Сепп: работы выполнены, замеры приложены.',
+  },
+  et: {
+    company: 'Tartu Ehitus', emptyCompany: 'Tühi ettevõte',
+    people: { gc: 'Andres Tamm', w1: 'Mart Sepp', w2: 'Jaan Lamp', w3: 'Toomas Viik', empty: 'Piret Kask', client: 'Kaido Mänd', foreman: 'Peeter Org' },
+    projects: [
+      ['Tartu, Vaksali 12 · korteriremont', 'Tartu, Vaksali 12'],
+      ['Elva, Kooli 5 · uus maja', 'Elva, Kooli 5'],
+      ['Võru, Jüri 8 · katuse remont', 'Võru, Jüri 8'],
+      ['Harku saun', 'Harku, Metsa 5'],
+      ['Saue maja', 'Saue, Kare 14'],
+    ],
+    issues: [
+      ['Torud pole objektile jõudnud', 'Tarne hilineb. Kaitske toruotsi niiskuse eest.', 'Tarnija'],
+      ['Ajutine katus lekib', 'Juhtige vesi enne järgmist sadu kõrvale.', 'Katusemeeskond'],
+      ['Armatuuri on puudu', 'Kontrollige laoseisu ja kinnitage kogus.', 'Tarnija'],
+      ['Materjal on värava ees', 'Vabastage veokile juurdepääs.', 'Meeskond'],
+    ],
+    tasks: ['Lõpetada roovitus', 'Paigaldada teise korruse aknad', 'Paigaldada köögi kaabeldus'],
+    captions: ['Aluspinna ülevaatus, foto 01', 'Akende kontroll, foto 02', null, 'Karkass vastu võetud'],
+    report: 'Mart Sepp: töö on tehtud ja mõõdud lisatud.',
+  },
+  en: {
+    company: 'Tartu Construction', emptyCompany: 'Empty company',
+    people: { gc: 'Andres Tamm', w1: 'Mart Sepp', w2: 'Jaan Lamp', w3: 'Toomas Viik', empty: 'Piret Kask', client: 'Kaido Mänd', foreman: 'Peeter Org' },
+    projects: [
+      ['Tartu, Vaksali 12 · apartment renovation', 'Tartu, Vaksali 12'],
+      ['Elva, Kooli 5 · new house', 'Elva, Kooli 5'],
+      ['Võru, Jüri 8 · roof renovation', 'Võru, Jüri 8'],
+      ['Harku sauna', 'Harku, Metsa 5'],
+      ['Saue house', 'Saue, Kare 14'],
+    ],
+    issues: [
+      ['Plumbing pipes have not arrived', 'Delivery is late. Keep the pipe ends dry.', 'Supplier'],
+      ['The temporary roof is leaking', 'Drain the water before the next rainfall.', 'Roofing crew'],
+      ['Rebar is missing', 'Check the remaining stock and confirm the quantity.', 'Supplier'],
+      ['Materials block the gate', 'Clear access for the delivery truck.', 'Crew'],
+    ],
+    tasks: ['Finish the roof battens', 'Install the second-floor windows', 'Run the kitchen wiring'],
+    captions: ['Base inspection, photo 01', 'Window inspection, photo 02', null, 'Frame accepted'],
+    report: 'Mart Sepp: work completed; measurements attached.',
+  },
+}
+
+const userEmail = (locale) => `demo-${locale}@demo.buildproof.test`
+function localizedUsers(locale) {
+  const copy = DEMO_COPY[locale] ?? DEMO_COPY.ru
+  const localize = (entries) => Object.fromEntries(Object.entries(entries).map(([key, user]) => [key, {
+    ...user,
+    full_name: copy.people[key] ?? user.full_name,
+    locale,
+    ...(key === 'gc' ? { email: userEmail(locale) } : {}),
+  }]))
+  return { users: localize(users), extraUsers: localize(extraUsers) }
+}
+
+function localizedTables(locale, extended = false) {
+  const copy = DEMO_COPY[locale] ?? DEMO_COPY.ru
+  const { users: localUsers, extraUsers: localExtraUsers } = localizedUsers(locale)
+  const localizedProjects = projects.map((row, index) => ({ ...row, name: copy.projects[index][0], address: copy.projects[index][1] }))
+  const projectById = new Map(localizedProjects.map((row) => [row.id, row]))
+  const base = {
+    ...TABLES,
+    profiles: Object.values(localUsers),
+    companies: [{ id: 'c1', name: copy.company }, { id: 'c2', name: copy.emptyCompany }],
+    projects: localizedProjects,
+    project_access: access.map((row) => ({ ...row, project: projectById.get(row.project_id) })),
+    issues: issues.map((row, index) => ({ ...row, title: copy.issues[index][0], description: copy.issues[index][1], responsible_party: copy.issues[index][2] })),
+    tasks: tasks.map((row, index) => ({ ...row, title: copy.tasks[index] })),
+    photos: photos.map((row, index) => ({ ...row, caption: copy.captions[index] })),
+    stage_reports: stageReports.map((row) => ({ ...row, comment: copy.report, projects: { name: projectById.get(row.project_id)?.name ?? '' } })),
+  }
+  if (!extended) return base
+  return {
+    ...base,
+    profiles: [...base.profiles, ...Object.values(localExtraUsers)],
+    project_access: [...base.project_access, ...extraAccess.map((row) => ({ ...accessRow(row), project: projectById.get(row[0]) }))],
+  }
+}
 // Two projects each, so /dashboard shows a list instead of auto-opening the only project.
 const extraAccess = [['p1', 'u-client'], ['p2', 'u-client'], ['p1', 'u-foreman'], ['p2', 'u-foreman']]
 
@@ -102,12 +201,6 @@ export const TABLES = {
   profiles: Object.values(users), projects, project_stages: projectStages, stage_history: stageHistory,
   photos, issues, tasks, project_access: access, stage_reports: stageReports, companies: [{ id: 'c1', name: 'Тамм Эхитус OÜ' }, { id: 'c2', name: 'Каск OÜ' }],
 }
-const EXTENDED_TABLES = {
-  ...TABLES,
-  profiles: [...TABLES.profiles, ...Object.values(extraUsers)],
-  project_access: [...access, ...extraAccess.map(accessRow)],
-}
-
 // ---------- a tiny PostgREST ----------
 const get = (row, key) => key.split('.').reduce((v, k) => (Array.isArray(v) ? v[0] : v)?.[k], row)
 function match(row, key, expr) {
@@ -149,31 +242,32 @@ export function jwt(user) {
   return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: user.id, role: 'authenticated', exp: Math.floor(now / 1000) + 7 * 86400 })}.fixture`
 }
 export function session(user) {
-  const authUser = { id: user.id, aud: 'authenticated', role: 'authenticated', email: `${user.id}@example.ee`, app_metadata: {}, user_metadata: {}, created_at: ago(30 * D) }
+  const authUser = { id: user.id, aud: 'authenticated', role: 'authenticated', email: user.email ?? `${user.id}@example.ee`, app_metadata: {}, user_metadata: {}, created_at: ago(30 * D) }
   return { access_token: jwt(user), refresh_token: 'fixture', token_type: 'bearer', expires_in: 7 * 86400, expires_at: Math.floor(now / 1000) + 7 * 86400, user: authUser }
 }
 
 /** The fixture user for `as` (null = signed out). Unknown names get a bare id (e.g. `nocompany`). */
-export function fixtureUser(as, { extended = false } = {}) {
+export function fixtureUser(as, { extended = false, locale = 'ru' } = {}) {
   if (!as) return null
-  const all = extended ? { ...users, ...extraUsers } : users
+  const localized = localizedUsers(locale)
+  const all = extended ? { ...localized.users, ...localized.extraUsers } : localized.users
   return all[as] ?? { id: `u-${as}` }
 }
 
 /**
- * Seeds the session + RU locale and answers every Supabase request of a
+ * Seeds a locale-matched demo session and answers every Supabase request of a
  * browser context from the fixtures. `as`: a key of `users` (or `extraUsers`
  * with `extended`), `nocompany` (signed in, no profile), or null (signed out).
  */
-export async function installFixtures(ctx, { as = null, extended = false } = {}) {
-  const me = fixtureUser(as, { extended })
-  const tables = extended ? EXTENDED_TABLES : TABLES
-  await ctx.addInitScript(([key, value]) => {
+export async function installFixtures(ctx, { as = null, extended = false, locale = 'ru' } = {}) {
+  const me = fixtureUser(as, { extended, locale })
+  const tables = localizedTables(locale, extended)
+  await ctx.addInitScript(([key, selectedLocale, value]) => {
     try {
-      localStorage.setItem('buildproof.locale', 'ru')
+      localStorage.setItem('buildproof.locale', selectedLocale)
       if (value) localStorage.setItem(key, value)
     } catch {}
-  }, [STORAGE_KEY, me ? JSON.stringify(session(me)) : null])
+  }, [STORAGE_KEY, locale, me ? JSON.stringify(session(me)) : null])
   await ctx.route(`${SUPA}/**`, async (route) => {
     const req = route.request()
     const url = new URL(req.url())

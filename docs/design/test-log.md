@@ -52,3 +52,14 @@ export function publicError(error: { message?: string } | null | undefined) {
 Full table: `docs/design/test-log-claude.md`, section «PR review-project-header-mobile». `node scripts/run-checks.mjs`, all PASS:
 lint 0 warnings / 0 errors · build (fixture) · test 172/172 (2 tests of removed 3D level-mark helpers deleted with them) · check-tokens total=0 · check-contrast pairs=118 failures=0 · check-ru-latin offending=0 · check-overflow routes=40 failures=0, overview-layout failures=0 · check-lang-mix findings=0 · check-link-sheets failures=0 · check-worker-relink failures=0.
 Project header at 390 × 844 (local script, 30 loads): main 393 px, 18 open tabs out of view → this branch 159 px worst, 0 out of view.
+
+## Demo accounts per language — 2026-12-03
+
+- `npm test`: passed, 24 files / 174 tests.
+- `npm run test:api`: passed, 3 tests.
+- `npm run lint`: passed; `check-tokens` reported zero findings.
+- `ALLOW_PLACEHOLDERS=1 npm run build`: passed (existing large HouseModel chunk advisory only).
+- `npm run check:demo-seeds`: passed RU/ET/EN static alphabet and seed-structure checks, 29 localized strings per locale.
+- `node scripts/check-lang-mix.mjs`: passed, 19 routes × 3 locales = 57 loads, zero findings.
+- `node --check` on the updated demo seed/screenshot/language-check scripts and `git diff --check`: passed.
+- SQL seeds were not applied: no local PostgreSQL/Supabase tools or database connection were used. Seed transactions contain runtime checks for alphabet, forbidden test words, ownership, structure and photo placeholders; clean and already-filled database execution remains to be confirmed in the project's SQL Editor. Photo entries are metadata placeholders, not uploaded image objects.
