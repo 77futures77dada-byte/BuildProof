@@ -94,10 +94,8 @@ html:has(.lp) { scroll-behavior: smooth; }
 .lp .shot-frame { border: 1px solid var(--line-strong); border-radius: 4px; overflow: hidden; background: var(--surface); }
 .lp .shot-frame img { display: block; width: 100%; height: auto; }
 @media (max-width: 759px) {
-  /* the phone screen: from the object title down (the app header is cut off) */
-  .lp .shot-frame { max-width: 390px; aspect-ratio: 390 / 560; }
-  .lp .shot-frame picture { display: block; height: 100%; }
-  .lp .shot-frame img { height: 100%; object-fit: cover; object-position: 50% 51%; }
+  /* the phone screen, already cut on block edges (object title block → progress block): shown whole */
+  .lp .shot-frame { max-width: 390px; }
 }
 .lp .shot figcaption, .lp .anim figcaption { font: 500 17px/1.5 var(--sans); color: var(--ink-2); }
 /* one picture per theme; the hidden one is lazy and never loads */

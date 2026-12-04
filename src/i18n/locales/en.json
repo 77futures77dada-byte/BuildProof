@@ -167,10 +167,10 @@
     "toProjects": "To sites"
   },
   "dashboard": {
-    "title": "Projects",
-    "pickProject": "Choose a project",
-    "createProject": "Create project",
-    "loading": "Loading projects…",
+    "title": "Sites",
+    "pickProject": "Choose a site",
+    "createProject": "Create site",
+    "loading": "Loading sites…",
     "empty": {
       "title": "Set up your first site",
       "step1": "Create a site: 7 standard stages are added for you.",
@@ -185,26 +185,26 @@
     "emptyWorker": "You have not been added to any site yet. Tell the company owner.",
     "workerLastReport": "Your last report: {{date}}",
     "workerNoReport": "You have not sent any reports yet",
-    "emptyClient": "The company owner has not opened a site for you yet. Ask your contractor to give you access — the site will appear here."
+    "emptyClient": "Your contractor has not opened a site for you yet. Ask them for access — the site will appear here."
   },
   "projectCard": {
     "noAddress": "No address",
     "readiness": "Progress",
-    "activeIssues_one": "{{count}} open",
-    "activeIssues_other": "{{count}} open",
+    "activeIssues_one": "{{count}} open issue",
+    "activeIssues_other": "{{count}} open issues",
     "noIssues": "no issues"
   },
   "createProject": {
-    "heading": "New project",
+    "heading": "New site",
     "name": "Name",
     "namePlaceholder": "Family house, Viimsi",
     "address": "Address",
     "addressPlaceholder": "1 Example St, Tallinn",
     "deadline": "Due date",
     "deadlineHint": "Planned completion date",
-    "submit": "Create project",
+    "submit": "Create site",
     "stagesHint": "7 stages at 0% are added automatically.",
-    "nameRequired": "Enter a project name.",
+    "nameRequired": "Enter a site name.",
     "noId": "The site was not created. Try again."
   },
   "overview": {
@@ -214,8 +214,8 @@
       "due": "Due",
       "urgency": "Urgency"
     },
-    "loading": "Loading project…",
-    "loadFailed": "Could not load the project.",
+    "loading": "Loading site…",
+    "loadFailed": "Could not load the site.",
     "readiness": "Progress",
     "stages": "Stages",
     "stagesCompleted": "done",
@@ -286,7 +286,7 @@
     "attachPhoto": "Attach a photo to the task",
     "photoHeading": "Task photo",
     "start": "Start",
-    "finish": "Done",
+    "finish": "Finish",
     "assignee": "Assignee",
     "status": "Status",
     "deadline": "Due",
@@ -405,12 +405,12 @@
     "accessHint": "Choose who in your company sees this site and can report.",
     "loading": "Loading team…",
     "empty": "There is nobody else in your company yet.",
-    "accessFor": "Project access: {{name}}"
+    "accessFor": "Site access: {{name}}"
   },
   "tariff": {
     "title": "Plan",
     "link": "Plan",
-    "lead": "{{price}} € per site per month, + VAT. Workers are free.",
+    "lead": "{{price}}\u00a0€ per site per month, + VAT. Workers are free.",
     "colObjects": "Active sites",
     "colPrice": "Per month + VAT",
     "objects_one": "{{count}} site",
@@ -418,15 +418,15 @@
     "capRow": "{{from}} or more (up to {{max}} sites; more by agreement)",
     "capRowNoContact": "{{from}} or more (up to {{max}} sites)",
     "days": "Billed by calendar days: paused days do not count, a partial month is by the day (price × days ÷ {{divisor}}).",
-    "trial": "{{days}} days free, no card.",
+    "trial": "{{count}} days free, no card.",
     "invoice": "Invoice by agreement, write to us.",
     "noBilling": "There is no payment in the app: this page shows the terms only.",
     "contact": "Write about continuing",
     "toProjects": "To sites",
-    "capNote": "cap {{eur}} €",
-    "dayRule": "An object is billed per day ({{price}} € ÷ {{divisor}} a day while it is active), capped at {{cap}} € a month.",
-    "dayExample": "Example: 1 object for a whole {{days}}-day month: {{price}} € ÷ {{divisor}} × {{days}} = {{eur}} € + VAT.",
-    "dayNote": "The table above is for a 30-day month. A day counts if the object was active for any part of it."
+    "capNote": "cap {{eur}}\u00a0€",
+    "dayRule": "A site is billed per day ({{price}}\u00a0€ ÷ {{divisor}} a day while it is active), capped at {{cap}}\u00a0€ a month.",
+    "dayExample": "Example: 1 site for a whole {{days}}-day month: {{price}}\u00a0€ ÷ {{divisor}} × {{days}} = {{eur}}\u00a0€ + VAT.",
+    "dayNote": "The table above is for a 30-day month. A day counts if the site was active for any part of it."
   },
   "onboarding": {
     "title": "Your company was not set up",
@@ -484,9 +484,9 @@
     "sending": "Sending",
     "sent": "Sent",
     "sentEarlier": "Sent: it arrived earlier",
-    "queuedOwner": "Saved on the phone, not sent. Open “Project overview” in BuildProof when you have signal.",
+    "queuedOwner": "Saved on the phone, not sent. Open “Overview” in BuildProof when you have signal.",
     "unknown": "We do not know if the report arrived. The photo is saved on the phone.",
-    "unknownHintOwner": "Open “Project overview” when you have signal and we will check.",
+    "unknownHintOwner": "Open “Overview” when you have signal and we will check.",
     "unknownAction": "Check again",
     "queuedToday": "Saved on this phone, not sent. When you have a connection, tap «Send again».",
     "unknownHintToday": "When you have a connection, tap «Check again».",
@@ -507,7 +507,7 @@
     "reasonTimeout": "no reply yet, check later",
     "reasonAuth": "sign in again",
     "reasonComment": "a reason for the decrease is needed",
-    "reasonPaused": "The project is paused. Reports are accepted again once it is resumed.",
+    "reasonPaused": "The site is paused. Reports are accepted again once it is resumed.",
     "reasonReadOnly": "The trial is over, the firm is read-only. The report is saved on the phone. Once access is extended, press “Send again”.",
     "reasonCompleted": "The site is completed, reports are not accepted. The report is saved on the phone.",
     "reasonPhotoMissing": "The photo did not reach the server. We will send it again.",
@@ -581,7 +581,7 @@
     "current": "Selected now"
   },
   "review": {
-    "title": "Big jumps",
+    "title": "Reports to review",
     "allProjects": "All sites",
     "checkN": "Check {{count}}",
     "empty": "Nothing to check. Big jumps appear here when workers report them.",
@@ -617,7 +617,7 @@
     "markedByOwner": "Marked by the owner",
     "markedByForeman": "Marked by the foreman",
     "markedByCrew": "Marked by the crew",
-    "verified": "Checked",
+    "verified": "Verified",
     "accepted": "Accepted",
     "pending": "Waiting for check",
     "withPending": "including waiting for check: {{percent}}%",
@@ -631,7 +631,7 @@
   "project": {
     "stamp": {
       "label": "Title block",
-      "object": "Project",
+      "object": "Site",
       "address": "Address",
       "date": "Last report",
       "owner": "Responsible",
@@ -676,18 +676,18 @@
     "name": "Your name"
   },
   "house": {
-    "title": "Object model",
+    "title": "Site model",
     "ready": "Done",
     "working": "In progress",
     "notStarted": "Not started",
-    "readyHint": "bright",
+    "readyHint": "full colour",
     "workingHint": "partly",
-    "notStartedHint": "ghost",
+    "notStartedHint": "grey outline",
     "stateLegend": "State of parts",
     "stageLegend": "Stage colours",
     "fallback": "3D model unavailable. Stage progress:",
     "loading": "Loading the 3D model…",
-    "empty": "Add construction stages to see the object model.",
+    "empty": "Add construction stages to see the site model.",
     "stages": "Construction stages",
     "other": "Other",
     "hint": "Tap a stage or a part of the house to see details.",
@@ -751,7 +751,7 @@
       "nameLabel": "Client name",
       "nameHint": "To tell links apart in the list.",
       "createdFor": "For: {{name}}. Valid until {{date}}.",
-      "shareTitle": "Project progress",
+      "shareTitle": "Site progress",
       "revokeConfirm": "The link “{{name}}” stops working at once."
     },
     "visibility": {
@@ -780,15 +780,15 @@
       "forbidden": "Only the owner manages links.",
       "invalid_display_name": "Enter a name, up to 80 characters.",
       "invalid_expiry": "Valid for 1 to 90 days.",
-      "project_not_found": "Project not found.",
-      "worker_link_limit": "This project already has 100 active worker links. Revoke the ones you no longer need.",
-      "client_link_limit": "This project already has 50 active client links. Revoke the ones you no longer need.",
+      "project_not_found": "Site not found.",
+      "worker_link_limit": "This site already has 100 active worker links. Revoke the ones you no longer need.",
+      "client_link_limit": "This site already has 50 active client links. Revoke the ones you no longer need.",
       "link_not_found": "Link not found. Refresh the list.",
       "invalid_visibility": "Could not save. Refresh the page.",
       "stage_not_found": "Stage not found. Refresh the page.",
       "network": "No connection. Try again.",
       "generic": "Something went wrong. Try again.",
-      "project_paused": "The project is paused. Reports are accepted again once it is resumed.",
+      "project_paused": "The site is paused. Reports are accepted again once it is resumed.",
       "export_rate_limit": "Too many exports in a row. Try again in a few minutes.",
       "invalid_upload_size": "The file is too large or empty. Choose another one.",
       "company_read_only": "The trial is over, the firm is read-only.",
@@ -871,7 +871,7 @@
       "loadNetwork": "Did not load. Check your connection.",
       "timeout": "No answer. The report is saved on this phone; we will check again.",
       "generic": "Something went wrong. Try again.",
-      "projectPaused": "The project is paused. Reports are accepted again once it is resumed.",
+      "projectPaused": "The site is paused. Reports are accepted again once it is resumed.",
       "readOnly": "The trial is over, the firm is read-only. The report is saved on the phone. Once access is extended, press “Send again”.",
       "inProgress": "The previous upload is still running, please wait.",
       "projectCompleted": "The site is completed, reports are not accepted. The report is saved on the phone.",
@@ -879,18 +879,19 @@
       "otherProject": "This photo is from another site. It cannot go out with this link."
     },
     "dead": {
+      "title": "This link no longer works",
       "expired": "This link has expired.",
-      "revoked": "The owner turned this link off.",
+      "revoked": "Your manager turned this link off.",
       "not_found": "This link does not exist. Check that you copied all of it.",
-      "hint": "Ask the owner for a new link.",
-      "hintPhotos": "Ask the owner for a new link. Your photos are saved and will go out when you open the new one."
+      "hint": "Ask your manager for a new link.",
+      "hintPhotos": "Ask your manager for a new link. Your photos are saved and will go out when you open the new one."
     }
   },
   "clientView": {
     "title": "Work progress",
     "empty": "Your contractor has not opened any stages yet",
     "emptyWho": "Your contractor decides which stages to show.",
-    "confirmed": "Confirmed: {{percent}}%",
+    "confirmed": "Verified: {{percent}}%",
     "photoAlt": "Stage photo: {{stage}}",
     "photoFailed": "The photo did not load",
     "confirmedOn": "Confirmed · {{date}}",
@@ -915,7 +916,7 @@
     }
   },
   "progress": {
-    "thresholdLabel": "review threshold +{{jump}}"
+    "thresholdLabel": "review above +{{jump}}%"
   },
   "account": {
     "readOnly": {

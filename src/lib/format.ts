@@ -19,12 +19,6 @@ function dateTimeFormat(options: Intl.DateTimeFormatOptions): Intl.DateTimeForma
 
 const DATE_OPTS: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' }
 const TIME_OPTS: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' }
-const DAY_MONTH_OPTS: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }
-const DAY_MONTH_YEAR_OPTS: Intl.DateTimeFormatOptions = {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-}
 
 function parse(iso: string | null | undefined): Date | null {
   if (!iso) return null
@@ -62,7 +56,7 @@ export function formatDayMonth(iso: string | Date): string {
 
 /**
  * Timestamp for a "last updated" label: "today at 14:32" for today, otherwise
- * "23 August at 14:32" (the year only when it differs from the current one).
+ * "23.08 kell 14:32" / "23 Aug at 14:32" (the year only when it differs from the current one).
  */
 export function formatDateTimeSmart(iso: string | null | undefined): string {
   const d = parse(iso)
@@ -72,9 +66,11 @@ export function formatDateTimeSmart(iso: string | null | undefined): string {
   const time = dateTimeFormat(TIME_OPTS).format(d)
   if (isSameDay(d, now)) return i18n.t('time.todayAt', { time })
 
-  const date = dateTimeFormat(
-    d.getFullYear() === now.getFullYear() ? DAY_MONTH_OPTS : DAY_MONTH_YEAR_OPTS,
-  ).format(d)
+  // the same date form as formatDate / formatDayMonth on the same card: 27.11 (ET / RU), 27 Nov (EN)
+  const sameYear = d.getFullYear() === now.getFullYear()
+  const date = english()
+    ? dateTimeFormat(sameYear ? EN_DAY_MONTH_OPTS : EN_DATE_OPTS).format(d)
+    : sameYear ? formatDayMonth(d) : dateTimeFormat(DATE_OPTS).format(d)
   return i18n.t('time.dateAt', { date, time })
 }
 
