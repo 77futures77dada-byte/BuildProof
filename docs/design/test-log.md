@@ -669,3 +669,12 @@ Full table: `docs/design/test-log-claude.md`, section «review-cleanup». `node 
 lint 0 warnings / 0 errors · build (fixture) · test 180/180 · check-tokens total=0 · check-contrast pairs=118 failures=0 · check-ru-latin offending=0 · check-overflow routes=40 failures=0 · check-lang-mix findings=0 · check-link-sheets failures=0 · check-worker-relink failures=0.
 Also: `npm run typecheck` PASS · `api/tests/*.test.ts` 31/31 · `npm run check:api-imports` offending=0 · `npm run check:demo-seeds` PASS (ru/et/en, 29 strings each).
 This log was restored here: merge 642dac3 had replaced it with a copy of `api/lib/backend.ts`; the journal is the union of both merge parents plus the sections appended after it.
+
+## 2026-12-04 — Claude: PR claude/demo-seeds-and-landing
+
+Full table: `docs/design/test-log-claude.md`, section «demo-seeds-and-landing r1». `node scripts/run-checks.mjs`, all PASS:
+lint 0 warnings / 0 errors · build (fixture) · test 181/181 · check-tokens total=0 · check-contrast pairs=118 failures=0 · check-ru-latin offending=0 · check-overflow routes=40 failures=0 · check-lang-mix findings=0 · check-link-sheets failures=0 · check-worker-relink failures=0.
+Also: `npm run check:demo-seeds` PASS (instance_id, empty tokens, NULL-token repair, delete order stage_history → photos → stage_reports) · `npm run typecheck` PASS · `api/tests/*.test.ts` 31/31 · `check:api-imports` offending=0.
+Run r0 failed check-lang-mix once: the ET list alt said «all» (Estonian «below»), which the English-word filter matches; reworded to «allpool».
+Landing images: 18 WebP, 794 134 B in all (was 12 files, 628 458 B); every file is smaller than the smallest old file of its kind (desktop < 69 000 B, phone < 28 000 B).
+SQL seeds were not run against a database.

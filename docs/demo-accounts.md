@@ -8,7 +8,7 @@ Each demo login owns its own company and content. Use the account whose locale m
 | Estonian walkthrough | `demo-et@demo.buildproof.test` | `supabase/seed/demo_et.sql` |
 | English walkthrough | `demo-en@demo.buildproof.test` | `supabase/seed/demo_en.sql` |
 
-These are reserved test-domain addresses, not real people or mailboxes. The seeds create and confirm the owner Auth user. Each run generates a fresh password and fresh worker/client link tokens; copy them from the SQL Editor result grid into the team's secret manager. Do not copy the result grid into tickets, logs, screenshots, or Git. Rerunning the seed resets the password and invalidates the previously generated links.
+These are reserved test-domain addresses, not real people or mailboxes. The seeds create and confirm the owner Auth user. The Auth row carries `instance_id = 00000000-0000-0000-0000-000000000000` and empty token strings: without `instance_id` Supabase Auth cannot find the user at sign-in and answers «Wrong email or password» (seen on production). Each run generates a fresh password and fresh worker/client link tokens; copy them from the SQL Editor result grid into the team's secret manager. Do not copy the result grid into tickets, logs, screenshots, or Git. Rerunning the seed resets the password and invalidates the previously generated links.
 
 ## Run and reset
 
@@ -47,7 +47,7 @@ Build and preview the local fixture app as described at the top of `docs/screens
 node docs/screens/capture-demo-languages.mjs http://localhost:4330
 ```
 
-The runner captures RU, ET, and EN using fixture sessions named for the matching seeded owner account. Landing overview captures also use those owner emails; worker phone captures use a locale-matched worker-link fixture because the demo has no additional worker login. The scripts do not contact Supabase or use stored passwords. Individual runs are also available:
+The runner captures RU, ET, and EN using fixture sessions named for the matching seeded owner account. Worker screens use a locale-matched worker-link fixture because the demo has no additional worker login. The landing screenshots (`docs/screens/landing/capture.mjs`: project list and overview on a desktop, project header on a phone) sign in as the matching owner. The scripts do not contact Supabase or use stored passwords. Individual runs are also available:
 
 ```powershell
 $env:DEMO_LANG = 'et'

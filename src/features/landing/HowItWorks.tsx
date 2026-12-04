@@ -3,6 +3,23 @@ import type { LandingCopy } from './copy'
 import { DEMO_OBJECTS, objectTotals } from './demoObjects'
 import { LazySiteLoop } from './LazySiteLoop'
 import { Pill } from './parts'
+import { shotSize, shotSrc, type ShotTheme } from './shots'
+
+/** The project list with «Needs attention», one theme. Desktop only: on a phone the 1440 px shot is unreadable. */
+function ListShot({ theme, copy, locale }: { theme: ShotTheme; copy: LandingCopy; locale: Locale }) {
+  return (
+    <picture className={`shot-${theme}`}>
+      <img
+        src={shotSrc('list', locale, theme)}
+        {...shotSize('list', locale)}
+        alt={`${copy.hero.demoTag}. ${copy.how.listAlt}`}
+        // display: none (the other theme, or a phone) never loads
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  )
+}
 
 export function HowItWorks({ copy, locale }: { copy: LandingCopy; locale: Locale }) {
   const c = copy.how
@@ -41,6 +58,15 @@ export function HowItWorks({ copy, locale }: { copy: LandingCopy; locale: Locale
             </div>
           ))}
         </div>
+        <figure className="shot listshot">
+          <div className="shot-frame">
+            <ListShot theme="light" copy={copy} locale={locale} />
+            <ListShot theme="dark" copy={copy} locale={locale} />
+          </div>
+          <figcaption>
+            <span className="demo-tag">{copy.hero.demoTag}</span> {c.listCaption}
+          </figcaption>
+        </figure>
         <figure className="loopfig" aria-label={c.loopTitle}>
           <LazySiteLoop locale={locale} loadingLabel={c.loopLoading} />
           <figcaption className="loopcap">{c.loopCaption}</figcaption>

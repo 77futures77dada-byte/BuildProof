@@ -84,12 +84,16 @@ begin
     on conflict(id) do update set name=excluded.name,trial_ends_at=excluded.trial_ends_at,payment_status='trial';
 
   v_password_hash := crypt(v_password,gen_salt('bf'));
-  insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
-    values(v_owner_id,'authenticated','authenticated',v_email,v_password_hash,now(),
-      '{"provider":"email","providers":["email"]}',jsonb_build_object('full_name','Андрей Тамм'),now(),now())
-    on conflict(id) do update set encrypted_password=excluded.encrypted_password,
+  insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,
+      confirmation_token,recovery_token,email_change_token_new,email_change)
+    values('00000000-0000-0000-0000-000000000000',v_owner_id,'authenticated','authenticated',v_email,v_password_hash,now(),
+      '{"provider":"email","providers":["email"]}',jsonb_build_object('full_name','Андрей Тамм'),now(),now(),
+      '','','','')
+    on conflict(id) do update set instance_id=excluded.instance_id,encrypted_password=excluded.encrypted_password,
       email_confirmed_at=coalesce(auth.users.email_confirmed_at,excluded.email_confirmed_at),
-      raw_app_meta_data=excluded.raw_app_meta_data,raw_user_meta_data=excluded.raw_user_meta_data,updated_at=now();
+      raw_app_meta_data=excluded.raw_app_meta_data,raw_user_meta_data=excluded.raw_user_meta_data,
+      confirmation_token=coalesce(auth.users.confirmation_token,''),recovery_token=coalesce(auth.users.recovery_token,''),
+      email_change_token_new=coalesce(auth.users.email_change_token_new,''),email_change=coalesce(auth.users.email_change,''),updated_at=now();
   if exists(select 1 from auth.identities i where i.provider='email' and i.provider_id=v_owner_id::text and i.user_id<>v_owner_id) then
     raise exception 'Reserved demo identity belongs to another Auth user';
   end if;
@@ -125,9 +129,9 @@ begin
   end if;
 
   -- Replace only generated rows attached to the three reserved demo projects.
+  delete from public.stage_history where project_stage_id in (select id from public.project_stages where project_id=any(v_project_ids));
   delete from public.photos where project_id=any(v_project_ids);
   delete from public.stage_reports where project_id=any(v_project_ids);
-  delete from public.stage_history where project_stage_id in (select id from public.project_stages where project_id=any(v_project_ids));
   delete from public.issues where project_id=any(v_project_ids);
   delete from public.tasks where project_id=any(v_project_ids);
   delete from public.project_access where project_id=any(v_project_ids);

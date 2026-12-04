@@ -1,11 +1,13 @@
 // Landing screenshots of the demo object «Tartu, Vaksali 12» / «Тарту, Вокзали 12»
 // (public/landing/*.webp).
 //
-// The real app on fixture data (scripts/lib/fixtures-demo-voru.mjs): owner
-// overview uses the matching seeded owner identity (demo-et / demo-en / demo-ru);
-// the worker phone screen uses a locale-matched link-role fixture. UI and data
-// stay in the same language, in light and dark:
-// public/landing/<view>-<lang>-<theme>.webp, 3 × 2 × 2 files.
+// The real app on fixture data (scripts/lib/fixtures-demo-voru.mjs), signed in
+// as the matching seeded owner identity (demo-et / demo-en / demo-ru): the
+// project list with «Needs attention» and the project overview on a desktop,
+// the project header with its state card on a phone. UI and data stay in the
+// same language, in light and dark:
+// public/landing/<view>-<lang>-<theme>.webp, 3 views × 3 languages × 2 themes.
+// Each file stays under its view's byte budget (the WebP quality steps down).
 // The landing picks the file by its language (src/features/landing/shots.ts).
 // Saved as compressed WebP (encoded by Chrome itself, no extra tools).
 //
@@ -30,22 +32,23 @@ const errors = []
 const BROWSER_LOCALE = { et: 'et-EE', en: 'en-GB', ru: 'ru-RU' }
 
 const SHOTS = [
-  // name, path, user, viewport, device scale, crop
-  ['voru-overview-desktop', '/project/p1', 'gc', { width: 1440, height: 900 }, 1, null],
-  // the phone screen is cut on block edges, never through a line of text: from the object's
-  // title block down to the end of the progress block (the landing shows the file whole)
-  ['voru-today-phone', '/project/p1/today', 'w1', { width: 390, height: 844 }, 2, { from: '[data-stamp]', to: '[role="progressbar"]' }],
+  // name, path, viewport, device scale, touch, crop (index of the <main> section the shot ends under), budget bytes
+  // the overview ends under the stages card (the sixth section in DOM order), above the people card
+  ['voru-overview-desktop', '/project/p1', { width: 1440, height: 900 }, 1, false, 5, 69_000],
+  // the list is cut on a block edge, never through a line of text: from the top of the page
+  // to the end of the second section («Needs attention», then the running projects)
+  ['voru-list-desktop', '/dashboard', { width: 1440, height: 900 }, 1, false, 1, 69_000],
+  // the phone: project header, tabs and the state card with its main action
+  ['voru-project-phone', '/project/p1', { width: 390, height: 844 }, 2, true, 0, 28_000],
 ]
 
-/** Page area from the top of `from` to the bottom of the section holding `to`, with a margin below. */
-async function cropArea(page, { from, to }) {
-  return page.evaluate(([f, t]) => {
-    const top = document.querySelector(f)?.getBoundingClientRect().top
-    const block = document.querySelector(t)?.closest('section') ?? document.querySelector(t)
-    const bottom = block?.getBoundingClientRect().bottom
-    if (top == null || bottom == null) return null
-    return { x: 0, y: Math.max(0, Math.floor(top)), width: document.documentElement.clientWidth, height: Math.ceil(bottom - top) + 16 }
-  }, [from, to])
+/** Page area from the top of the page to the bottom of the n-th section of <main>, with a margin below. */
+async function cropArea(page, index) {
+  return page.evaluate((n) => {
+    const bottom = document.querySelectorAll('main section')[n]?.getBoundingClientRect().bottom
+    if (bottom == null) return null
+    return { x: 0, y: 0, width: document.documentElement.clientWidth, height: Math.ceil(bottom) + 24 }
+  }, index)
 }
 
 /** PNG → WebP through a canvas in the same browser. */
@@ -65,11 +68,20 @@ async function toWebp(png, quality) {
   return Buffer.from(data.split(',')[1], 'base64')
 }
 
-for (const lang of DEMO_LANGS) for (const [name, path, as, viewport, scale, crop] of SHOTS) {
+/** The highest WebP quality that fits the byte budget. */
+async function fitWebp(png, budget) {
+  for (let q = 0.85; q >= 0.4; q -= 0.05) {
+    const webp = await toWebp(png, q)
+    if (webp.length <= budget) return { webp, q }
+  }
+  return { webp: null, q: 0 }
+}
+
+for (const lang of DEMO_LANGS) for (const [name, path, viewport, scale, touch, crop, budget] of SHOTS) {
   for (const scheme of ['light', 'dark']) {
     const shot = `${name}-${lang}-${scheme}`
-    const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, colorScheme: scheme, reducedMotion: 'reduce', locale: BROWSER_LOCALE[lang] })
-    await installDemoFixtures(ctx, { as, lang })
+    const ctx = await browser.newContext({ viewport, deviceScaleFactor: scale, hasTouch: touch, isMobile: touch, colorScheme: scheme, reducedMotion: 'reduce', locale: BROWSER_LOCALE[lang] })
+    await installDemoFixtures(ctx, { as: 'gc', lang })
     // the app picks its own default theme per role; pin it to the scheme of this shot
     await ctx.addInitScript((pref) => { try { localStorage.setItem('bp-theme', pref) } catch {} }, scheme)
     const page = await ctx.newPage()
@@ -80,18 +92,24 @@ for (const lang of DEMO_LANGS) for (const [name, path, as, viewport, scale, crop
     await page.reload() // fonts use font-display: optional — the second paint has them
     await page.waitForLoadState('networkidle')
     await page.waitForTimeout(1500) // 3D chunk + first frame
-    // one language per screenshot: the page is in `lang`, and ET / EN show no Cyrillic at all
-    const { htmlLang, text } = await page.evaluate(() => ({ htmlLang: document.documentElement.lang, text: document.body.innerText }))
+    const clip = crop == null ? null : await cropArea(page, crop)
+    if (crop != null && !clip) errors.push(`${shot}: crop section not found`)
+    // one language per screenshot, no test data: checked on the text inside the shot
+    const { htmlLang, text } = await page.evaluate((c) => {
+      const bottom = c ? c.y + c.height : innerHeight
+      const seen = [...document.body.querySelectorAll('*')].filter((e) => !e.children.length && e.getBoundingClientRect().top < bottom)
+      return { htmlLang: document.documentElement.lang, text: seen.map((e) => e.textContent).join(' ') }
+    }, clip)
     if (!htmlLang.startsWith(lang)) errors.push(`${shot}: page language is «${htmlLang}»`)
     const cyr = lang === 'ru' ? null : text.match(/\S*\p{Script=Cyrillic}\S*/u)
     if (cyr) errors.push(`${shot}: Cyrillic on the screen: «${cyr[0]}»`)
-    const clip = crop ? await cropArea(page, crop) : null
-    if (crop && !clip) errors.push(`${shot}: crop blocks not found`)
-    const webp = await toWebp(await page.screenshot(clip ? { clip } : {}), 0.8)
-    if (clip) console.log(`${shot}: ${clip.width}×${clip.height} CSS px`)
+    const testWord = text.match(/\S*(test|тест|fixture|lorem)\S*/iu)
+    if (testWord) errors.push(`${shot}: test word on the screen: «${testWord[0]}»`)
+    const { webp, q } = await fitWebp(await page.screenshot(clip ? { clip } : {}), budget)
+    if (!webp) { errors.push(`${shot}: does not fit ${budget} bytes`); await ctx.close(); continue }
     writeFileSync(`${outDir}${shot}.webp`, webp)
-    const account = as === 'gc' ? `demo-${lang}@demo.buildproof.test` : 'localized worker-link fixture'
-    console.log(`${shot}.webp ${Math.round(webp.length / 1024)} KB (${account})`)
+    const size = clip ? `${clip.width * scale}×${clip.height * scale}` : `${viewport.width * scale}×${viewport.height * scale}`
+    console.log(`${shot}.webp ${size} px, ${webp.length} B, quality ${q.toFixed(2)} (demo-${lang}@demo.buildproof.test)`)
     await ctx.close()
   }
 }
