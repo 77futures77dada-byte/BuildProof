@@ -43,7 +43,7 @@ In `mainAction()` (`ProjectDashboard.tsx`), the first matching row wins:
 The ruler ticks and threshold triangle of `ProgressBar` are removed in `claude/review-attention-summary`. That PR gives all bars one style. Doing it here as well would make the two PRs conflict on one file. The screenshots of this branch still show the ruler.
 
 ## Screenshots
-- Folders: `docs/pr/review-project-header-mobile/{before,after}/{lang}-{theme}-{width}-{screen}.jpg`, ET / EN / RU × light / dark × 390 / 1440.
+- Folders: screenshots were removed from main to keep the repository small; full set at commit [ed58927](https://github.com/77futures77dada-byte/BuildProof/tree/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-project-header-mobile): `docs/pr/review-project-header-mobile/{before,after}/{lang}-{theme}-{width}-{screen}.jpg`, ET / EN / RU × light / dark × 390 / 1440.
 - Screens:
   - `overview`;
   - `overview-status-sheet` (opened through «Menüü» on the phone);
@@ -54,10 +54,10 @@ The ruler ticks and threshold triangle of `ProgressBar` are removed in `claude/r
 
 | | before | after |
 |---|---|---|
-| Overview, ET dark 390 | ![](review-project-header-mobile/before/et-dark-390-overview.jpg) | ![](review-project-header-mobile/after/et-dark-390-overview.jpg) |
-| Links (last tab), ET light 390 | ![](review-project-header-mobile/before/et-light-390-links.jpg) | ![](review-project-header-mobile/after/et-light-390-links.jpg) |
-| Menu sheet, RU light 390 | — | ![](review-project-header-mobile/after/ru-light-390-overview-menu.jpg) |
-| Overview, EN light 1440 | ![](review-project-header-mobile/before/en-light-1440-overview.jpg) | ![](review-project-header-mobile/after/en-light-1440-overview.jpg) |
+| Overview, ET dark 390 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-project-header-mobile/before/et-dark-390-overview.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-project-header-mobile/after/et-dark-390-overview.jpg?raw=true) |
+| Links (last tab), ET light 390 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-project-header-mobile/before/et-light-390-links.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-project-header-mobile/after/et-light-390-links.jpg?raw=true) |
+| Menu sheet, RU light 390 | — | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-project-header-mobile/after/ru-light-390-overview-menu.jpg?raw=true) |
+| Overview, EN light 1440 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-project-header-mobile/before/en-light-1440-overview.jpg?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/review-project-header-mobile/after/en-light-1440-overview.jpg?raw=true) |
 
 ## Checks
 `node scripts/run-checks.mjs` passed every check. The table is in `docs/design/test-log-claude.md`, section «PR review-project-header-mobile».

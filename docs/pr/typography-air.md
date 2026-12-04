@@ -83,14 +83,16 @@ light/dark.
 
 ## Before / after (fixtures, RU)
 
+Screenshots were removed from main to keep the repository small; the links point to commit ed58927.
+
 | Screen | Before | After |
 |---|---|---|
-| Landing 360 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/landing-360-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/landing-360-after.png?raw=true) |
-| Landing 1024 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/landing-1024-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/landing-1024-after.png?raw=true) |
-| Overview 360 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/overview-360-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/overview-360-after.png?raw=true) |
-| Overview 1024 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/overview-1024-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/overview-1024-after.png?raw=true) |
-| Worker «Сегодня» 360 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/worker-today-360-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/worker-today-360-after.png?raw=true) |
-| Worker «Сегодня» 1024 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/worker-today-1024-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/claude/typography-air/docs/pr/typography-air/worker-today-1024-after.png?raw=true) |
+| Landing 360 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/landing-360-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/landing-360-after.png?raw=true) |
+| Landing 1024 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/landing-1024-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/landing-1024-after.png?raw=true) |
+| Overview 360 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/overview-360-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/overview-360-after.png?raw=true) |
+| Overview 1024 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/overview-1024-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/overview-1024-after.png?raw=true) |
+| Worker «Сегодня» 360 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/worker-today-360-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/worker-today-360-after.png?raw=true) |
+| Worker «Сегодня» 1024 | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/worker-today-1024-before.png?raw=true) | ![](https://github.com/77futures77dada-byte/BuildProof/blob/ed589278aa4d228bd9eb1f246a02a926a340d788/docs/pr/typography-air/worker-today-1024-after.png?raw=true) |
 
 The files are in `docs/pr/typography-air/`. Each image shows the top of the
 page: 1400 px tall at 360 and 1100 px tall at 1024.
