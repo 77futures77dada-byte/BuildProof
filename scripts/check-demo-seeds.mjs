@@ -22,6 +22,14 @@ for (const spec of specs) {
   assert.ok(sql.includes('Demo data structure check failed'), `${spec.locale}: runtime structure checks are required`)
   assert.ok(sql.includes('insert into auth.identities'), `${spec.locale}: password sign-in identity is required`)
   assert.ok(sql.includes('crypt(v_password,gen_salt'), `${spec.locale}: password must be hashed at run time`)
+  assert.match(sql, /insert into auth\.users\(instance_id,[\s\S]*?values\('00000000-0000-0000-0000-000000000000'/,
+    `${spec.locale}: Auth user needs instance_id, or sign-in cannot find it`)
+  assert.ok(sql.includes('instance_id=excluded.instance_id'), `${spec.locale}: reruns must repair instance_id`)
+  for (const column of ['confirmation_token', 'recovery_token', 'email_change_token_new', 'email_change'])
+    assert.ok(sql.includes(`${column}=coalesce(auth.users.${column},'')`), `${spec.locale}: ${column} must not stay NULL`)
+  const deletes = ['stage_history', 'photos', 'stage_reports'].map((table) => sql.indexOf(`delete from public.${table} `))
+  assert.ok(deletes.every((at, i) => at > 0 && (i === 0 || at > deletes[i - 1])),
+    `${spec.locale}: delete stage_history, then photos, then stage_reports`)
   assert.ok(sql.includes('digest(v_worker_token'), `${spec.locale}: worker token must be stored as a hash`)
   assert.ok(sql.includes('digest(v_client_token'), `${spec.locale}: client token must be stored as a hash`)
   assert.ok(sql.includes('truncate table pg_temp.demo_credentials'), `${spec.locale}: reruns must clear prior result secrets`)
