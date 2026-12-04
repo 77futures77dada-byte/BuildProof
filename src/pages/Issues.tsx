@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
 import { useIssues } from '../hooks/useIssues'
@@ -35,6 +35,8 @@ export function Issues() {
   const canManage = profile ? MANAGER_ROLES.has(profile.role) : false
 
   const { issues, loading, error, reload, updateStatus } = useIssues(id)
+  // ?focus=urgent: opened from the project list / «что горит» summary
+  const [params, setParams] = useSearchParams()
 
   return (
     <IssuesView
@@ -46,6 +48,8 @@ export function Issues() {
       updateStatus={updateStatus}
       canCreate={canCreate}
       canManage={canManage}
+      focusUrgent={params.get('focus') === 'urgent'}
+      onShowAll={() => setParams({}, { replace: true })}
     />
   )
 }
@@ -59,6 +63,8 @@ export function IssuesView({
   updateStatus,
   canCreate,
   canManage,
+  focusUrgent = false,
+  onShowAll,
 }: {
   projectId: string
   issues: IssueItem[]
@@ -68,13 +74,19 @@ export function IssuesView({
   updateStatus: (id: string, status: IssueStatus) => Promise<void>
   canCreate: boolean
   canManage: boolean
+  /** Show only urgent open issues (when there are any), with a way back to all. */
+  focusUrgent?: boolean
+  onShowAll?: () => void
 }) {
   const { t } = useTranslation()
   const [showForm, setShowForm] = useState(false)
 
-  const active = issues
+  const allActive = issues
     .filter((i) => i.status !== 'resolved')
     .sort(byStatusThenPriority)
+  // focus only narrows something: there must be urgent issues and others to hide
+  const urgentOnly = focusUrgent && allActive.some((i) => i.priority === 'high') && allActive.some((i) => i.priority !== 'high')
+  const active = urgentOnly ? allActive.filter((i) => i.priority === 'high') : allActive
   const resolved = issues
     .filter((i) => i.status === 'resolved')
     .sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority])
@@ -97,6 +109,12 @@ export function IssuesView({
         </p>
       ) : (
         <>
+          {urgentOnly ? (
+            <div data-issues-focus="urgent" className="flex flex-wrap items-center gap-3">
+              <p className="m-0 text-field font-medium text-fg">{t('attention.focusUrgent')}</p>
+              {onShowAll ? <Button variant="secondary" onClick={onShowAll}>{t('attention.showAll', { total: allActive.length })}</Button> : null}
+            </div>
+          ) : null}
           {active.length > 0 ? (
             <ul className="m-0 flex flex-col gap-4 p-0">
               {active.map((issue) => (

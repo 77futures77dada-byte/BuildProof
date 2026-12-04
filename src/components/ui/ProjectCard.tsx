@@ -1,72 +1,72 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ProgressBar } from './ProgressBar'
-import { StatusChip } from './StatusChip'
 import type { StatusKind } from './statusKinds'
 import { cx } from './cx'
 
 export interface ChipSpec {
   kind: StatusKind
-  label: ReactNode
+  label: string
 }
 
 interface ProjectCardProps {
   to: string
-  name: ReactNode
-  /** Address or client line. */
-  subtitle?: ReactNode
-  /** Accepted + verified readiness, 0..100; omit for roles that do not see it. */
+  name: string
+  subtitle?: string
+  /**
+   * The one main indicator of the card (review 2026-12): an issue badge or a status
+   * chip. May hold its own link: it sits above the card link.
+   */
+  status?: ReactNode
+  /** Readiness, shown small and grey with the bar: secondary to `status`. */
   percent?: number
-  /** Word after the figure, e.g. «готово». */
-  percentLabel?: ReactNode
-  /** Freshness / project status chips (paused, stale, noreports…). */
-  chips?: ChipSpec[]
-  /** Ready-made chips (e.g. `FreshnessChip`), after `chips`. */
-  badges?: ReactNode
-  /** One extra line (next step, who is silent…). */
-  note?: ReactNode
-  /** `row` = table-like line on desktop ≥ 1024 px. */
+  /** Secondary grey text next to the percent (e.g. freshness when an issue is the main signal). */
+  meta?: ReactNode
   layout?: 'card' | 'row'
-  /** Skeleton while loading (same size, no jumps). */
   loading?: boolean
   className?: string
 }
 
-/** Project in the /dashboard list; the whole card is one link (≥ 48 px). */
-export function ProjectCard({ to, name, subtitle, percent, percentLabel, chips, badges, note, layout = 'card', loading, className }: ProjectCardProps) {
+/**
+ * Project card (03 §4.1): name and address, ONE main indicator, then readiness in grey.
+ * The name is the card link stretched over the whole card; a link inside `status`
+ * (the issue badge) stays clickable on top of it. A table-like row from 1024 px.
+ */
+export function ProjectCard({ to, name, subtitle, status, percent, meta, layout = 'card', loading, className }: ProjectCardProps) {
   if (loading) {
     return <div aria-hidden="true" className={cx('h-40 animate-pulse rounded-card bg-surface motion-reduce:animate-none', className)} />
   }
   return (
-    <Link
-      to={to}
+    <article
       className={cx(
-        'group flex min-h-12 flex-col gap-4 rounded-card border border-line bg-surface p-4 lg:p-5 text-fg no-underline',
-        'hover:border-line-strong hover:bg-surface-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus active:border-fg',
-        layout === 'row' && 'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,2fr)] lg:items-center',
+        'relative flex min-h-12 flex-col gap-3 rounded-card border border-line bg-surface p-4 lg:p-5 text-fg',
+        'hover:border-line-strong hover:bg-surface-2 has-[[data-card-link]:active]:border-fg',
+        layout === 'row' && 'lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1.5fr)] lg:items-center lg:gap-6',
         className,
       )}
     >
-      <div className="flex min-w-0 flex-col gap-2">
-        <h3 className="m-0 text-h3 font-medium [overflow-wrap:anywhere]">{name}</h3>
-        {subtitle ? <p className="m-0 text-body [overflow-wrap:anywhere]">{subtitle}</p> : null}
+      <div className="flex min-w-0 flex-col gap-1">
+        <h3 className="m-0 text-h3 font-medium [overflow-wrap:anywhere]">
+          <Link
+            to={to}
+            data-card-link=""
+            className="text-fg no-underline outline-none after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-focus"
+          >
+            {name}
+          </Link>
+        </h3>
+        {subtitle ? <p className="m-0 text-body text-muted-strong [overflow-wrap:anywhere]">{subtitle}</p> : null}
       </div>
+      {status ? <div className="relative z-10 flex flex-wrap items-start gap-2 lg:self-center">{status}</div> : null}
       {percent !== undefined ? (
-        <div className="flex flex-col gap-2">
-          <p className="m-0 flex items-baseline gap-2">
-            <span className="num text-figure">{Math.round(percent)}%</span>
-            {percentLabel ? <span className="text-body">{percentLabel}</span> : null}
+        <div className="flex flex-col gap-2 text-muted-strong">
+          <p className="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <span className="num text-field font-medium">{Math.round(percent)}%</span>
+            {meta ? <span className="text-body [overflow-wrap:anywhere]">{meta}</span> : null}
           </p>
           <ProgressBar value={percent} />
         </div>
       ) : null}
-      {chips?.length || badges || note ? (
-        <div className="flex flex-col items-start gap-2">
-          {chips?.map((c, i) => <StatusChip key={i} kind={c.kind}>{c.label}</StatusChip>)}
-          {badges}
-          {note ? <p className="m-0 text-body">{note}</p> : null}
-        </div>
-      ) : null}
-    </Link>
+    </article>
   )
 }
