@@ -632,14 +632,7 @@
     }
   },
   "project": {
-    "stamp": {
-      "label": "Nurgatempel",
-      "object": "Objekt",
-      "address": "Aadress",
-      "date": "Viimane aruanne",
-      "owner": "Vastutaja",
-      "sheet": "Leht"
-    },
+    "lastReportLabel": "Viimane aruanne",
     "pause": "Peata",
     "pauseConfirm": "Kas peatada objekt? Pausi ajal aruandeid vastu ei võeta ja tasu ei arvestata. Töösse saab tagasi võtta igal ajal.",
     "resume": "Taasta töö",
@@ -917,9 +910,6 @@
     "disclaimer": {
       "percentNotPayment": "% näitab tööde käiku, see ei ole maksmise alus"
     }
-  },
-  "progress": {
-    "thresholdLabel": "kontroll üle +{{jump}}%"
   },
   "account": {
     "readOnly": {

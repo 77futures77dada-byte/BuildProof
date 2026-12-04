@@ -116,7 +116,7 @@ export function ProjectLayout() {
                 {project.address || null}
                 {project.address && lastReportAt ? ' · ' : null}
                 {/* the last report; no report yet → no date (persona audit 1.6) */}
-                {lastReportAt ? <>{t('project.stamp.date')} <span className="num">{formatDate(lastReportAt)}</span></> : null}
+                {lastReportAt ? <>{t('project.lastReportLabel')} <span className="num">{formatDate(lastReportAt)}</span></> : null}
               </p>
             </div>
           ) : loading ? (
