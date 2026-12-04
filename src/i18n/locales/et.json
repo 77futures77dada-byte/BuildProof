@@ -3,11 +3,11 @@
     "retry": "Proovi uuesti",
     "loading": "Laadimine",
     "loadingEllipsis": "Laadimine…",
-    "cancel": "Tühista",
+    "cancel": "Loobu",
     "close": "Sulge",
     "signIn": "Logi sisse",
     "signOut": "Logi välja",
-    "noName": "Nimeta",
+    "noName": "Nimetu",
     "optional": "Valikuline",
     "notSet": "—",
     "unexpectedError": "Ei õnnestunud. Proovige uuesti.",
@@ -77,8 +77,8 @@
     "untitled": "Nimetu"
   },
   "time": {
-    "todayAt": "täna kell {{time}}",
-    "dateAt": "{{date}} kell {{time}}"
+    "todayAt": "täna kell\u00a0{{time}}",
+    "dateAt": "{{date}} kell\u00a0{{time}}"
   },
   "freshness": {
     "never": "pole veel uuendatud",
@@ -185,13 +185,13 @@
     "emptyWorker": "Teid pole veel ühelegi objektile lisatud. Öelge firma omanikule.",
     "workerLastReport": "Teie viimane aruanne: {{date}}",
     "workerNoReport": "Te pole veel aruandeid saatnud",
-    "emptyClient": "Firma omanik pole teile veel objekti avanud. Paluge töövõtjal teile ligipääs anda — objekt ilmub siia."
+    "emptyClient": "Töövõtja pole teile veel objekti avanud. Paluge tal ligipääs anda — objekt ilmub siia."
   },
   "projectCard": {
     "noAddress": "Aadress puudub",
     "readiness": "Valmidus",
-    "activeIssues_one": "{{count}} avatud",
-    "activeIssues_other": "{{count}} avatud",
+    "activeIssues_one": "{{count}} avatud probleem",
+    "activeIssues_other": "{{count}} avatud probleemi",
     "noIssues": "probleeme pole"
   },
   "createProject": {
@@ -286,7 +286,7 @@
     "attachPhoto": "Lisa ülesandele foto",
     "photoHeading": "Foto ülesande juurde",
     "start": "Alusta",
-    "finish": "Valmis",
+    "finish": "Lõpeta",
     "assignee": "Täitja",
     "status": "Olek",
     "deadline": "Tähtaeg",
@@ -395,7 +395,7 @@
   "tariff": {
     "title": "Hind",
     "link": "Hind",
-    "lead": "{{price}} € objekti kohta kuus, + km. Töölised tasuta.",
+    "lead": "{{price}}\u00a0€ objekti kohta kuus, + km. Töölised tasuta.",
     "colObjects": "Aktiivseid objekte",
     "colPrice": "Kuus + km",
     "objects_one": "{{count}} objekt",
@@ -403,14 +403,14 @@
     "capRow": "{{from}} või rohkem (kuni {{max}} objekti; rohkem kokkuleppel)",
     "capRowNoContact": "{{from}} või rohkem (kuni {{max}} objekti)",
     "days": "Arve kalendripäevade järgi: paus ei loe, osaline kuu päevade kaupa (hind × päevad ÷ {{divisor}}).",
-    "trial": "{{days}} päeva tasuta, ilma kaardita.",
+    "trial": "{{count}} päeva tasuta, ilma kaardita.",
     "invoice": "Arve kokkuleppel, kirjutage meile.",
     "noBilling": "Rakenduses makset pole: siin on ainult tingimused.",
     "contact": "Kirjuta jätkamisest",
     "toProjects": "Objektide juurde",
-    "capNote": "ülempiir {{eur}} €",
-    "dayRule": "Objekti hind arvestatakse päevade kaupa ({{price}} € ÷ {{divisor}} päevas, kui objekt on töös), ülempiir {{cap}} € kuus.",
-    "dayExample": "Näide: 1 objekt terve {{days}}-päevase kuu — {{price}} € ÷ {{divisor}} × {{days}} = {{eur}} € + km.",
+    "capNote": "ülempiir {{eur}}\u00a0€",
+    "dayRule": "Objekti hind arvestatakse päevade kaupa ({{price}}\u00a0€ ÷ {{divisor}} päevas, kui objekt on töös), ülempiir {{cap}}\u00a0€ kuus.",
+    "dayExample": "Näide: 1 objekt terve {{days}}-päevase kuu — {{price}}\u00a0€ ÷ {{divisor}} × {{days}} = {{eur}}\u00a0€ + km.",
     "dayNote": "Ülal olev tabel on 30-päevase kuu kohta. Päev loeb, kui objekt oli töös vähemalt osa päevast."
   },
   "onboarding": {
@@ -469,7 +469,7 @@
     "sending": "Saadetakse",
     "sent": "Saadetud",
     "sentEarlier": "Saadetud: jõudis kohale varem",
-    "queuedOwner": "Telefoni salvestatud, saatmata. Avage BuildProofis „Objekti ülevaade“, kui levi on olemas.",
+    "queuedOwner": "Telefoni salvestatud, saatmata. Avage BuildProofis „Ülevaade“, kui levi on olemas.",
     "unknown": "Me ei tea, kas aruanne jõudis kohale. Foto on telefoni salvestatud.",
     "unknownHintOwner": "Avage „Objekti ülevaade“, kui levi on olemas, — kontrollime.",
     "unknownAction": "Kontrolli uuesti",
@@ -566,7 +566,7 @@
     "current": "Praegu valitud"
   },
   "review": {
-    "title": "Suured hüpped",
+    "title": "Ootavad kontrolli",
     "allProjects": "Kõik objektid",
     "checkN": "Kontrolli {{count}}",
     "empty": "Kontrollida pole midagi. Suured hüpped ilmuvad siia, kui töölised need märgivad.",
@@ -623,10 +623,10 @@
       "sheet": "Leht"
     },
     "pause": "Peata",
-    "pauseConfirm": "Kas peatada objekt? Pausi ajal aruandeid vastu ei võeta ja tasu ei arvestata. Tööse saab tagasi võtta igal ajal.",
+    "pauseConfirm": "Kas peatada objekt? Pausi ajal aruandeid vastu ei võeta ja tasu ei arvestata. Töösse saab tagasi võtta igal ajal.",
     "resume": "Taasta töö",
     "complete": "Lõpeta objekt",
-    "completeConfirm": "Kas lõpetada objekt? Aruandeid enam vastu ei võeta, fotod ja ajalugu jäävad alles. Tööse saab hiljem tagasi võtta.",
+    "completeConfirm": "Kas lõpetada objekt? Aruandeid enam vastu ei võeta, fotod ja ajalugu jäävad alles. Töösse saab hiljem tagasi võtta.",
     "statusMenu": "Objekti olek",
     "statusNow": {
       "active": "Praegu: töös. Aruandeid võetakse vastu, objekt on tasuline.",
@@ -638,7 +638,7 @@
       "paused": "Objekt on pausil. Aruandeid vastu ei võeta, tasu ei arvestata.",
       "completed": "Objekt on lõpetatud. Aruandeid vastu ei võeta."
     },
-    "resumeConfirm": "Kas võtta objekt tööse tagasi? Aruandeid võetakse jälle vastu ja objekt on jälle tasuline.",
+    "resumeConfirm": "Kas võtta objekt töösse tagasi? Aruandeid võetakse jälle vastu ja objekt on jälle tasuline.",
     "completedBanner": "Objekt on lõpetatud, aruandeid vastu ei võeta.",
     "pausedBanner": "Objekt on pausil, aruandeid vastu ei võeta.",
     "statusUnchanged": "Olek oli juba muudetud (näiteks teises vahekaardis). Näidatud on praegune."
@@ -665,9 +665,9 @@
     "ready": "Valmis",
     "working": "Töös",
     "notStarted": "Alustamata",
-    "readyHint": "ere",
+    "readyHint": "täisvärv",
     "workingHint": "osaliselt",
-    "notStartedHint": "kummitus",
+    "notStartedHint": "hall kontuur",
     "stateLegend": "Osade olek",
     "stageLegend": "Etappide värvid",
     "fallback": "3D-mudel pole saadaval. Etappide edenemine:",
@@ -710,34 +710,34 @@
     "daysLabel": "Kehtivus, päeva",
     "daysHint": "1 kuni {{max}}. Tavaliselt {{def}}.",
     "createdTitle": "Link on valmis",
-    "onceWarning": "Linki näidatakse üks kord. Kopeeri see kohe: hiljem seda enam ei näe, saab ainult uue luua.",
+    "onceWarning": "Linki näidatakse üks kord. Kopeerige see kohe: hiljem seda enam ei näe, saab ainult uue luua.",
     "linkLabel": "Link",
     "copy": "Kopeeri link",
     "share": "Jaga",
     "done": "Valmis",
     "copied": "Link kopeeritud.",
-    "copyFailed": "Kopeerimine ei õnnestunud. Vali link ja kopeeri käsitsi.",
+    "copyFailed": "Kopeerimine ei õnnestunud. Valige link ja kopeerige käsitsi.",
     "worker": {
-      "title": "Töötajate lingid",
-      "hint": "Töötaja avab lingi telefonis ja saadab fotodega aruande. E-posti ega parooli pole vaja. Aegunud linki pikendada ei saa: loo uus.",
-      "create": "Loo töötajale link",
-      "empty": "Töötajate linke veel pole.",
-      "nameLabel": "Töötaja nimi",
+      "title": "Tööliste lingid",
+      "hint": "Tööline avab lingi telefonis ja saadab fotodega aruande. E-posti ega parooli pole vaja. Aegunud linki pikendada ei saa: looge uus.",
+      "create": "Loo töölisele link",
+      "empty": "Tööliste linke veel pole.",
+      "nameLabel": "Töölise nimi",
       "nameHint": "See nimi on aruannetel näha.",
       "createdFor": "Kellele: {{name}}. Kehtib kuni {{date}}.",
       "shareTitle": "Aruande link",
-      "revokeConfirm": "Link „{{name}}” lakkab kohe töötamast. Juba saabunud aruanded jäävad alles."
+      "revokeConfirm": "Link „{{name}}“ lakkab kohe töötamast. Juba saabunud aruanded jäävad alles."
     },
     "client": {
       "title": "Tellija lingid",
-      "hint": "Tellija näeb ainult kinnitatud edenemist nende etappide kohta, mille allpool avad. Aegunud linki pikendada ei saa: loo uus.",
+      "hint": "Tellija näeb ainult kinnitatud edenemist nende etappide kohta, mille allpool avad. Aegunud linki pikendada ei saa: looge uus.",
       "create": "Loo tellijale link",
       "empty": "Tellija linke veel pole.",
       "nameLabel": "Tellija nimi",
       "nameHint": "Et linke nimekirjas eristada.",
       "createdFor": "Kellele: {{name}}. Kehtib kuni {{date}}.",
       "shareTitle": "Objekti edenemine",
-      "revokeConfirm": "Link „{{name}}” lakkab kohe töötamast."
+      "revokeConfirm": "Link „{{name}}“ lakkab kohe töötamast."
     },
     "visibility": {
       "title": "Mida tellija näeb",
@@ -756,9 +756,9 @@
       "disclaimer": "% on töö edenemine, mitte maksmise alus"
     },
     "invite": {
-      "title": "Kutsu töötaja lingiga",
-      "hint": "Loo link ja saada see töötajale mis tahes sõnumirakenduses. E-posti pole vaja.",
-      "action": "Saada töötajale link"
+      "title": "Kutsu tööline lingiga",
+      "hint": "Looge link ja saatke see töölisele mis tahes sõnumirakenduses. E-posti pole vaja.",
+      "action": "Saada töölisele link"
     },
     "error": {
       "unauthorized": "Seanss aegus. Logi uuesti sisse.",
@@ -766,8 +766,8 @@
       "invalid_display_name": "Sisesta nimi, kuni 80 märki.",
       "invalid_expiry": "Kehtivus 1 kuni 90 päeva.",
       "project_not_found": "Objekti ei leitud.",
-      "worker_link_limit": "Objektil on juba 100 kehtivat töötaja linki. Tühista mittevajalikud.",
-      "client_link_limit": "Objektil on juba 50 kehtivat tellija linki. Tühista mittevajalikud.",
+      "worker_link_limit": "Objektil on juba 100 kehtivat töölise linki. Tühistage mittevajalikud.",
+      "client_link_limit": "Objektil on juba 50 kehtivat tellija linki. Tühistage mittevajalikud.",
       "link_not_found": "Linki ei leitud. Värskenda nimekirja.",
       "invalid_visibility": "Salvestamine ei õnnestunud. Värskenda lehte.",
       "stage_not_found": "Etappi ei leitud. Värskenda lehte.",
@@ -778,7 +778,7 @@
       "invalid_upload_size": "Fail on liiga suur või tühi. Vali teine.",
       "company_read_only": "Prooviaeg on läbi, firma on ainult lugemisrežiimis.",
       "worker_link_upload_in_progress": "Eelmine saatmine on veel pooleli, palun oota.",
-      "project_completed": "Objekt on lõpetatud. Lingi andmiseks võtke see tööse tagasi."
+      "project_completed": "Objekt on lõpetatud. Lingi andmiseks võtke see töösse tagasi."
     },
     "offline": "Linkide loomiseks, tühistamiseks ja nähtavuse muutmiseks on vaja võrku."
   },
@@ -825,14 +825,14 @@
     "compressFailed": "Fotot ei õnnestunud avada. Pildista kaameraga uuesti.",
     "stopped": "Ise enam ei proovi. Vajuta „Saada uuesti“ või ava see leht, kui võrk on olemas.",
     "otherObjects": "Teised objektid selles telefonis",
-    "objectUnnamed": "Nimeta objekt",
+    "objectUnnamed": "Nimetu objekt",
     "otherObjectDrafts_one": "Telefonis on {{count}} aruanne teise objekti kohta. See läheb teele, kui avad selle objekti lingi.",
     "otherObjectDrafts_other": "Telefonis on {{count}} aruannet teise objekti kohta. Need lähevad teele, kui avad selle objekti lingi.",
     "foreignTitle_one": "Telefonis on {{count}} selle objekti aruanne teise lingi kaudu",
     "foreignTitle_other": "Telefonis on {{count}} selle objekti aruannet teise lingi kaudu",
     "foreignBy": "link „{{name}}“",
     "takeOver": "Saada minu nimel",
-    "pausedBanner": "Objekt on pausil. Aruanded jäävad telefoni ja lähevad teele, kui objekt tööse tagasi võetakse.",
+    "pausedBanner": "Objekt on pausil. Aruanded jäävad telefoni ja lähevad teele, kui objekt töösse tagasi võetakse.",
     "completedBanner": "Objekt on lõpetatud, aruandeid vastu ei võeta.",
     "expiresOn": "Link kehtib kuni {{date}}.",
     "expirySoon": "Link lakkab töötamast {{date}}. Küsi objekti omanikult aegsasti uus.",
@@ -864,18 +864,19 @@
       "otherProject": "See foto on teiselt objektilt. Selle lingiga see teele ei lähe."
     },
     "dead": {
+      "title": "Link ei tööta enam",
       "expired": "Lingi kehtivus on lõppenud.",
-      "revoked": "Omanik lülitas selle lingi välja.",
+      "revoked": "Juht lülitas selle lingi välja.",
       "not_found": "Sellist linki ei ole. Kontrolli, et kopeerisid selle tervikuna.",
-      "hint": "Küsi omanikult uus link.",
-      "hintPhotos": "Küsi omanikult uus link. Fotod on salvestatud ja lähevad teele, kui avad uue lingi."
+      "hint": "Küsi oma juhilt uus link.",
+      "hintPhotos": "Küsi oma juhilt uus link. Fotod on salvestatud ja lähevad teele, kui avad uue lingi."
     }
   },
   "clientView": {
     "title": "Tööde käik",
     "empty": "Töövõtja pole veel ühtegi etappi avanud",
     "emptyWho": "Milliseid etappe näidata, otsustab sinu töövõtja.",
-    "confirmed": "Kinnitatud: {{percent}}%",
+    "confirmed": "Kontrollitud: {{percent}}%",
     "photoAlt": "Etapi foto: {{stage}}",
     "photoFailed": "Foto ei laadinud",
     "confirmedOn": "Kinnitatud · {{date}}",
@@ -900,7 +901,7 @@
     }
   },
   "progress": {
-    "thresholdLabel": "kontrolli lävi +{{jump}}"
+    "thresholdLabel": "kontroll üle +{{jump}}%"
   },
   "account": {
     "readOnly": {
@@ -921,8 +922,8 @@
     },
     "error": {
       "company_read_only": "Prooviaeg on läbi, firma on ainult lugemisrežiimis. Muudatust ei salvestatud.",
-      "project_completed": "Objekt on lõpetatud, aruandeid ja märkeid vastu ei võeta. Omanik saab selle tööse tagasi võtta.",
-      "project_paused": "Objekt on pausil, aruandeid ja märkeid vastu ei võeta. Omanik saab selle tööse tagasi võtta.",
+      "project_completed": "Objekt on lõpetatud, aruandeid ja märkeid vastu ei võeta. Omanik saab selle töösse tagasi võtta.",
+      "project_paused": "Objekt on pausil, aruandeid ja märkeid vastu ei võeta. Omanik saab selle töösse tagasi võtta.",
       "active_project_limit": "Töös või pausil on juba 10 objekti. Lõpetage üks, et see tagasi võtta."
     }
   }

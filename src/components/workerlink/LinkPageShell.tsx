@@ -39,10 +39,12 @@ export function LinkProblem({ kind, audience = 'worker', reason, hasPhotos = fal
   const ns = audience === 'client' ? 'clientView' : 'linkPage'
   if (kind === 'invalid' && audience === 'worker' && reason) {
     return (
+      // One message, one thing to do: what happened, then whom to ask (review 2026-12).
       <div role="alert" data-link-invalid={reason} className="flex flex-col gap-3 rounded-card border border-warn-border bg-warn-bg p-4 text-fg">
-        <p className="m-0 flex items-start gap-2 text-field font-medium">
-          <StatusIcon kind="error" className="mt-0.5" />{t(`linkPage.dead.${reason}`)}
-        </p>
+        <h2 className="m-0 flex items-start gap-2 text-h3 font-medium">
+          <StatusIcon kind="error" className="mt-0.5" />{t('linkPage.dead.title')}
+        </h2>
+        <p className="m-0 text-field">{t(`linkPage.dead.${reason}`)}</p>
         <p data-link-invalid-hint className="m-0 text-h3 font-medium">{t(hasPhotos ? 'linkPage.dead.hintPhotos' : 'linkPage.dead.hint')}</p>
       </div>
     )

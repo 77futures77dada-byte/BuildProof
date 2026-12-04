@@ -257,7 +257,8 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
           </ul>
         </section>
       ) : null}
-      {blocked ? (
+      {/* paused / completed only: a dead link says so in its own message, the object state is unknown then */}
+      {!invalid && (blocked === 'paused' || blocked === 'completed') ? (
         <p data-link-project-state={blocked} role="status" className="m-0 flex items-start gap-2 rounded-card border border-warn-border bg-warn-bg p-4 text-field font-medium text-fg">
           <StatusIcon kind="paused" className="mt-0.5" />{t(blocked === 'paused' ? 'workerLink.pausedBanner' : 'workerLink.completedBanner')}
         </p>

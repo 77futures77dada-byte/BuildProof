@@ -65,7 +65,7 @@ export function Tariff() {
         </table>
 
         <div className="flex flex-col gap-4">
-          <p className="m-0 text-body text-fg">{t('tariff.trial', { days: p.trialDays })}</p>
+          <p className="m-0 text-body text-fg">{t('tariff.trial', { count: p.trialDays })}</p>
           {/* the server bills per calendar day (docs/contracts/billing.md): say so, with a 31-day month (persona audit 2.2) */}
           <div data-tariff-days className="flex flex-col gap-2">
             <p className="m-0 text-body text-fg">{t('tariff.dayRule', { price: p.perObjectEur, divisor: p.daysPerMonth, cap: p.capEur })}</p>
