@@ -305,3 +305,17 @@ check-overflow: routes=40 loads=400 overflow_failures=0 render_failures=0 page_e
 | check-lang-mix | PASS | routes=19 loads=57 findings=0 (142s) |
 | check-link-sheets | PASS | cases=4 failures=0 (16s) |
 | check-worker-relink | PASS | cases=5 failures=0 (9s) |
+## 2026-12-04T11:22:28Z — review-cleanup
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (3s) |
+| build | PASS | built in 2.02s, VITE_SUPABASE_URL=fixture (32s) |
+| test | PASS | 24 passed (24); 180 passed (180) (15s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=222 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1179 (json=835, landing=344) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (398s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (158s) |
+| check-link-sheets | PASS | cases=4 failures=0 (19s) |
+| check-worker-relink | PASS | cases=5 failures=0 (10s) |

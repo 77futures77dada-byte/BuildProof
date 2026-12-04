@@ -662,3 +662,10 @@ lint 0 warnings / 0 errors · build (fixture) · test 174/174 · check-tokens to
 - `node scripts/check-lang-mix.mjs`: passed, 19 routes × 3 locales = 57 loads, zero findings.
 - `node --check` on the updated demo seed/screenshot/language-check scripts and `git diff --check`: passed.
 - SQL seeds were not applied: no local PostgreSQL/Supabase tools or database connection were used. Seed transactions contain runtime checks for alphabet, forbidden test words, ownership, structure and photo placeholders; clean and already-filled database execution remains to be confirmed in the project's SQL Editor. Photo entries are metadata placeholders, not uploaded image objects.
+
+## 2026-12-04 — Claude: PR claude/review-cleanup
+
+Full table: `docs/design/test-log-claude.md`, section «review-cleanup». `node scripts/run-checks.mjs`, all PASS:
+lint 0 warnings / 0 errors · build (fixture) · test 180/180 · check-tokens total=0 · check-contrast pairs=118 failures=0 · check-ru-latin offending=0 · check-overflow routes=40 failures=0 · check-lang-mix findings=0 · check-link-sheets failures=0 · check-worker-relink failures=0.
+Also: `npm run typecheck` PASS · `api/tests/*.test.ts` 31/31 · `npm run check:api-imports` offending=0 · `npm run check:demo-seeds` PASS (ru/et/en, 29 strings each).
+This log was restored here: merge 642dac3 had replaced it with a copy of `api/lib/backend.ts`; the journal is the union of both merge parents plus the sections appended after it.
