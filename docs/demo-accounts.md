@@ -47,7 +47,7 @@ Build and preview the local fixture app as described at the top of `docs/screens
 node docs/screens/capture-demo-languages.mjs http://localhost:4330
 ```
 
-The runner captures RU, ET, and EN using fixture sessions named for the matching seeded owner account. Landing overview captures also use those owner emails; worker phone captures use a locale-matched worker-link fixture because the demo has no additional worker login. The scripts do not contact Supabase or use stored passwords. Individual runs are also available:
+The runner captures RU, ET, and EN using fixture sessions named for the matching seeded owner account. Worker screens use a locale-matched worker-link fixture because the demo has no additional worker login. The landing screenshots (`docs/screens/landing/capture.mjs`: project list and overview on a desktop, project header on a phone) sign in as the matching owner. The scripts do not contact Supabase or use stored passwords. Individual runs are also available:
 
 ```powershell
 $env:DEMO_LANG = 'et'

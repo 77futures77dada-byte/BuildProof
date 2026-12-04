@@ -194,6 +194,9 @@ html:has(.lp) { scroll-behavior: smooth; }
 .lp .loopbox { margin-top: 32px; border-radius: 4px; background: var(--inverse-deep); border: 1px solid var(--line); padding: 14px; color: var(--inverse-fg); }
 .lp .loopbox .poster { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 4px; background: var(--inverse-bg); object-fit: cover; }
 .lp .loopbox .poster-bar { height: 60px; display: flex; align-items: center; font: 500 17px/1.45 var(--mono); color: var(--inverse-muted); }
+/* the project list with «Needs attention»: a 1440 px desktop shot, unreadable on a phone, so not shown (nor loaded) there */
+.lp .listshot { margin-top: 32px; }
+@media (max-width: 759px) { .lp .listshot { display: none; } }
 .lp .loopfig { margin: 0; }
 .lp .loopcap { margin-top: 12px; font: 500 17px/1.5 var(--mono); color: var(--ink-2); }
 

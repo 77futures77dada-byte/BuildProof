@@ -1,24 +1,23 @@
 import type { Locale } from '../../i18n'
 import type { LandingCopy } from './copy'
 import { DemoHouseAnimation } from './DemoHouseAnimation'
-import { SHOT_VIEWS, shotSrc, type ShotTheme } from './shots'
+import { shotSize, shotSrc, type ShotTheme } from './shots'
 
 const PHONE_MEDIA = '(max-width: 759px)'
 
 /**
  * One theme's screenshot of the demo object in the page language (the app on
- * fixtures, docs/screens/landing/capture.mjs): the phone screen on narrow
+ * fixtures, docs/screens/landing/capture.mjs): the project header on narrow
  * viewports, the desktop overview otherwise. Only the current language's file
  * is referenced, so no other language is downloaded.
  */
 function Shot({ theme, copy, locale }: { theme: ShotTheme; copy: LandingCopy; locale: Locale }) {
   return (
     <picture className={`shot-${theme}`}>
-      <source media={PHONE_MEDIA} srcSet={shotSrc('phone', locale, theme)} width={SHOT_VIEWS.phone.w} height={SHOT_VIEWS.phone.h} />
+      <source media={PHONE_MEDIA} srcSet={shotSrc('phone', locale, theme)} {...shotSize('phone', locale)} />
       <img
         src={shotSrc('desktop', locale, theme)}
-        width={SHOT_VIEWS.desktop.w}
-        height={SHOT_VIEWS.desktop.h}
+        {...shotSize('desktop', locale)}
         alt={`${copy.hero.demoTag}. ${copy.hero.shotAlt}`}
         // the other theme's picture is display: none and never loads
         loading="lazy"
