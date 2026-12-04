@@ -16,16 +16,21 @@ import { ErrorMessage } from '../components/ErrorMessage'
 import { FullPageSpinner } from '../components/Spinner'
 import { CreateProjectForm } from '../components/CreateProjectForm'
 import { ProjectListCard } from '../components/ProjectListCard'
+import { AttentionSummary } from '../components/AttentionSummary'
+import { attentionItems, isoDay } from '../lib/attention'
 import { WorkerProjectCard } from '../components/WorkerProjectCard'
 import { ProfileNotConfigured } from './ProfileNotConfigured'
 
-/** Active first, worst freshness on top (7+ → 3–6 → 1–2 → today), then paused, then completed (03 §4.1). */
+/**
+ * Active first, sorted by alarm (review 2026-12): urgent issues, then open issues,
+ * then worst freshness (7+ → 3–6 → 1–2 → today); then paused, then completed (03 §4.1).
+ */
 function groupProjects(projects: DashboardProject[]) {
   const byName = (a: DashboardProject, b: DashboardProject) => a.name.localeCompare(b.name)
   const active = projects
     .filter((p) => p.status === 'active')
     .map((p) => ({ p, s: staleness(p) }))
-    .sort((a, b) => b.s - a.s || byName(a.p, b.p))
+    .sort((a, b) => b.p.urgentIssueCount - a.p.urgentIssueCount || b.p.activeIssueCount - a.p.activeIssueCount || b.s - a.s || byName(a.p, b.p))
     .map((x) => x.p)
   return {
     active,
@@ -148,6 +153,8 @@ export function Dashboard() {
           </ul>
         ) : (
           <>
+            {/* «что горит» first: owner and foreman act on problems, not on percentages (review 2026-12) */}
+            {role === 'gc' || role === 'foreman' ? <AttentionSummary items={attentionItems(projects, isoDay(new Date()))} /> : null}
             {groups.active.length ? (
               <Group title={t('dashboard.groupActive')}>
                 {groups.active.map((p) => <li key={p.id}><ProjectListCard project={p} /></li>)}

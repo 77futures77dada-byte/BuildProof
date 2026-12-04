@@ -339,6 +339,21 @@
     "remove": "Remove",
     "choose": "Choose photo"
   },
+  "attention": {
+    "title": "Needs attention",
+    "allClear": "All is well: no urgent issues and nothing overdue.",
+    "urgent_one": "{{count}} urgent issue",
+    "urgent_other": "{{count}} urgent issues",
+    "open_one": "{{count}} open issue",
+    "open_other": "{{count}} open issues",
+    "overdueIssues_one": "{{count}} issue past due",
+    "overdueIssues_other": "{{count}} issues past due",
+    "overdueTasks_one": "{{count}} task overdue",
+    "overdueTasks_other": "{{count}} tasks overdue",
+    "deadline": "Site deadline was {{date}}",
+    "focusUrgent": "Showing urgent issues only.",
+    "showAll": "Show all ({{total}})"
+  },
   "issues": {
     "title": "Issues",
     "create": "Report an issue",

@@ -336,7 +336,7 @@ export function Today() {
       {!stages.loading && !stages.error && stages.stages.length ? (
         <section className="flex flex-col gap-2">
           <p className="m-0 text-h3 font-medium"><MonoNums text={t('today.objectPercent', { percent: overall })} /></p>
-          <ProgressBar value={overall} thickness="thick" label={t('today.objectPercent', { percent: overall })} />
+          <ProgressBar value={overall} label={t('today.objectPercent', { percent: overall })} />
         </section>
       ) : null}
 

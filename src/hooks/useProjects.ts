@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabaseClient'
 import { toErrorMessage } from '../lib/format'
 import { withTimeout } from '../lib/withTimeout'
 import { useAuth } from './useAuth'
+import { isOverdue, isoDay } from '../lib/attention'
 import type { Project } from '../types'
 
 const PROJECT_COLUMNS = 'id, company_id, name, address, deadline, budget, status, created_at'
@@ -13,6 +14,12 @@ export interface DashboardProject extends Project {
   overallPercent: number
   /** issues with status != 'resolved'. */
   activeIssueCount: number
+  /** Of those: priority 'high' («Срочно»). */
+  urgentIssueCount: number
+  /** Of those: due date before today. */
+  overdueIssueCount: number
+  /** Tasks not done with a deadline before today (0 when tasks cannot be read). */
+  overdueTaskCount: number
   /**
    * Latest field report: max(stage_history.changed_at, photos.uploaded_at), or
    * null. Not project_stages.updated_at — stages are seeded at creation, which
@@ -151,14 +158,14 @@ export function useProjects(): UseProjectsResult {
       const ids = base.map((p) => p.id)
       if (ids.length === 0) return []
 
-      const [stagesRes, issuesRes, historyRes, photosRes] = await Promise.all([
+      const [stagesRes, issuesRes, historyRes, photosRes, tasksRes] = await Promise.all([
         supabase
           .from('project_stages')
           .select('project_id, progress_percent')
           .in('project_id', ids),
         supabase
           .from('issues')
-          .select('project_id')
+          .select('project_id, priority, due_date')
           .in('project_id', ids)
           .neq('status', 'resolved'),
         supabase
@@ -166,6 +173,7 @@ export function useProjects(): UseProjectsResult {
           .select('changed_at, changed_by, project_stages!inner(project_id)')
           .in('project_stages.project_id', ids),
         supabase.from('photos').select('project_id, uploaded_at, uploaded_by').in('project_id', ids),
+        supabase.from('tasks').select('project_id, deadline').in('project_id', ids).neq('status', 'done'),
       ])
       if (stagesRes.error) throw stagesRes.error
       if (issuesRes.error) throw issuesRes.error
@@ -217,9 +225,20 @@ export function useProjects(): UseProjectsResult {
       }
       for (const row of photoRows) track(row.project_id, row.uploaded_at, row.uploaded_by, false)
 
+      const today = isoDay(new Date())
+      const bump = (map: Map<string, number>, key: string) => map.set(key, (map.get(key) ?? 0) + 1)
       const issueCounts = new Map<string, number>()
-      for (const row of (issuesRes.data ?? []) as { project_id: string }[]) {
-        issueCounts.set(row.project_id, (issueCounts.get(row.project_id) ?? 0) + 1)
+      const urgentCounts = new Map<string, number>()
+      const overdueIssues = new Map<string, number>()
+      for (const row of (issuesRes.data ?? []) as { project_id: string; priority: string; due_date: string | null }[]) {
+        bump(issueCounts, row.project_id)
+        if (row.priority === 'high') bump(urgentCounts, row.project_id)
+        if (isOverdue(row.due_date, today)) bump(overdueIssues, row.project_id)
+      }
+      // Tasks only add to the «что горит» summary: a role that cannot read them still gets the list.
+      const overdueTasks = new Map<string, number>()
+      for (const row of (tasksRes.error ? [] : tasksRes.data ?? []) as { project_id: string; deadline: string | null }[]) {
+        if (isOverdue(row.deadline, today)) bump(overdueTasks, row.project_id)
       }
 
       return base.map((p) => {
@@ -228,6 +247,9 @@ export function useProjects(): UseProjectsResult {
           ...p,
           overallPercent: e && e.count > 0 ? Math.round(e.sum / e.count) : 0,
           activeIssueCount: issueCounts.get(p.id) ?? 0,
+          urgentIssueCount: urgentCounts.get(p.id) ?? 0,
+          overdueIssueCount: overdueIssues.get(p.id) ?? 0,
+          overdueTaskCount: overdueTasks.get(p.id) ?? 0,
           lastReportAt: lastReport.get(p.id) ?? null,
           firstWorkerName: people.first.get(p.id) ?? null,
           createdAt: (p as Project & { created_at?: string }).created_at ?? null,

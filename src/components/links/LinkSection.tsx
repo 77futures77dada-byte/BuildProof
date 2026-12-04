@@ -67,7 +67,8 @@ export function LinkSection({ kind, projectId }: { kind: LinkKind; projectId: st
     <section aria-labelledby={`links-${kind}-title`} className="flex flex-col gap-3" data-links={kind}>
       <h2 id={`links-${kind}-title`} className="m-0 text-h2 font-medium text-fg">{t(`${k}.title`)}</h2>
       <p className="m-0 text-body text-fg">{t(`${k}.hint`)}</p>
-      <Button variant="primary" className="self-start" disabled={!online} onClick={() => setCreating(true)}>{t(`${k}.create`)}</Button>
+      {/* one yellow button per screen: worker links are the daily action, the client link is made once (review 2026-12) */}
+      <Button variant={kind === 'worker' ? 'primary' : 'secondary'} className="self-start" disabled={!online} onClick={() => setCreating(true)}>{t(`${k}.create`)}</Button>
       {!online ? <p className="m-0 text-body font-medium text-fg" data-offline-hint>{t('links.offline')}</p> : null}
 
       {loading ? (
