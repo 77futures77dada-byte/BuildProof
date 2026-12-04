@@ -319,3 +319,41 @@ check-overflow: routes=40 loads=400 overflow_failures=0 render_failures=0 page_e
 | check-lang-mix | PASS | routes=19 loads=57 findings=0 (158s) |
 | check-link-sheets | PASS | cases=4 failures=0 (19s) |
 | check-worker-relink | PASS | cases=5 failures=0 (10s) |
+
+## 2026-12-04T12:11:03Z — demo-seeds-and-landing
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (2s) |
+| build | PASS | built in 967ms, VITE_SUPABASE_URL=fixture (15s) |
+| test | PASS | 24 passed (24); 181 passed (181) (10s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=222 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1181 (json=835, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (344s) |
+| check-lang-mix | FAIL | routes=19 loads=57 findings=1 (145s) |
+| check-link-sheets | PASS | cases=4 failures=0 (15s) |
+| check-worker-relink | PASS | cases=5 failures=0 (8s) |
+
+<details><summary>check-lang-mix: first lines of the failure</summary>
+
+```
+  landing (/) | et | [alt] Demoobjekt. Rakenduse kuvatõmmis objektide nimekirjast: üleval „Vajab tähelepanu“ — 1 kiire probleem objektil „Tartu, Vaksali 12“ ja 2 avatud probleemi ob
+check-lang-mix: routes=19 loads=57 findings=1
+```
+</details>
+
+## 2026-12-04T12:21:04Z — demo-seeds-and-landing r1
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=0 errors=0 (2s) |
+| build | PASS | built in 994ms, VITE_SUPABASE_URL=fixture (15s) |
+| test | PASS | 24 passed (24); 181 passed (181) (10s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=222 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1181 (json=835, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (361s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (153s) |
+| check-link-sheets | PASS | cases=4 failures=0 (15s) |
+| check-worker-relink | PASS | cases=5 failures=0 (8s) |
