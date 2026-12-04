@@ -9,6 +9,8 @@
 //     ALLOW_PLACEHOLDERS=1 npx vite build --outDir <tmp>/dist-fixture
 //   npx vite preview --outDir <tmp>/dist-fixture --port 4330
 //   node docs/screens/capture.mjs http://localhost:4330 [chrome-path]
+//   node docs/screens/capture-demo-languages.mjs http://localhost:4330 [chrome-path]
+//   DEMO_LANG=ru|et|en selects the matching demo-owner fixture and saved-data language.
 //
 // Needs `playwright-core` (not a project dependency; run from a scratch folder
 // with `npm i playwright-core`) and a local Chrome.
@@ -20,14 +22,18 @@ import { PHOTO_SVG, installFixtures } from '../../scripts/lib/fixtures.mjs'
 const base = process.argv[2] ?? 'http://localhost:4330'
 const chrome = process.argv[3] ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const outDir = fileURLToPath(new URL('.', import.meta.url))
+const DEMO_LANG = process.env.DEMO_LANG ?? 'ru'
+if (!['ru', 'et', 'en'].includes(DEMO_LANG)) throw new Error('DEMO_LANG must be ru, et, or en')
+const browserLocale = { ru: 'ru-RU', et: 'et-EE', en: 'en-GB' }[DEMO_LANG]
+const demoEmail = `demo-${DEMO_LANG}@demo.buildproof.test`
 
 const browser = await chromium.launch({ executablePath: chrome })
 const errors = []
 const problems = []
 
 async function open(path, { as = null, width = 1440, height = 900, scheme = 'light' } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, locale: 'ru-RU', deviceScaleFactor: width < 500 ? 2 : 1 })
-  await installFixtures(ctx, { as })
+  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: scheme, locale: browserLocale, deviceScaleFactor: width < 500 ? 2 : 1 })
+  await installFixtures(ctx, { as, locale: DEMO_LANG })
   const page = await ctx.newPage()
   page.on('pageerror', (e) => errors.push(`${path}: ${e.message}`))
   await page.goto(`${base}${path}`)
@@ -53,8 +59,10 @@ async function checks(page, label) {
     for (const el of document.querySelectorAll('[aria-label],[title],[placeholder],[alt]')) parts.push(el.getAttribute('aria-label') ?? '', el.getAttribute('placeholder') ?? '', el.getAttribute('alt') ?? '')
     return parts.join(' ').match(/[A-Za-z][A-Za-z-]*/g) ?? []
   })
-  const stray = [...new Set(words.filter((w) => !LATIN_OK.has(w)))]
-  if (stray.length) problems.push(`${label}: latin words ${stray.join(', ')}`)
+  const stray = DEMO_LANG === 'ru'
+    ? [...new Set(words.filter((w) => !LATIN_OK.has(w)))]
+    : [...new Set(words.filter((w) => /[А-Яа-яЁё]/.test(w)))]
+  if (stray.length) problems.push(`${label}: unexpected words ${stray.join(', ')}`)
 }
 
 const SCREENS = [
@@ -75,8 +83,10 @@ const SCREENS = [
 //   for touch targets (≥ 48 px) and body text size (≥ 17 px).
 const WORKER_ONLY = process.env.SET === 'worker'
 const QUICKPASS = process.env.SET === 'quickpass'
-const PREFIX = process.env.PREFIX ?? ''
+const PREFIX = process.env.PREFIX ?? `${DEMO_LANG}-`
 const workerDir = `${outDir}worker/`
+
+console.log(`capturing ${DEMO_LANG} with demo owner ${demoEmail}`)
 
 if (QUICKPASS) {
   const screens = [
@@ -121,7 +131,7 @@ if (!WORKER_ONLY) {
     for (const [suffix, width, height] of [['390x844', 390, 844], ['1440x900', 1440, 900]]) {
       const page = await open(path, { as, width, height })
       await checks(page, `${name} ${suffix}`)
-      await page.screenshot({ path: `${outDir}${name}-${suffix}.png`, fullPage: true })
+      await page.screenshot({ path: `${outDir}${PREFIX}${name}-${suffix}.png`, fullPage: true })
       await page.context().close()
     }
   }
@@ -140,7 +150,7 @@ async function workerForm(path, button, name) {
       await page.waitForTimeout(400)
     } else problems.push(`${name}: no photo input`)
     await checks(page, `${name} 390x844`)
-    await page.screenshot({ path: WORKER_ONLY ? `${workerDir}${PREFIX}${name}.png` : `${outDir}${name}-390x844.png`, fullPage: true })
+    await page.screenshot({ path: WORKER_ONLY ? `${workerDir}${PREFIX}${name}.png` : `${outDir}${PREFIX}${name}-390x844.png`, fullPage: true })
   } else problems.push(`${name}: button ${button} not found`)
   await page.context().close()
 }
@@ -152,11 +162,12 @@ if (WORKER_ONLY) {
     await page.screenshot({ path: `${workerDir}${PREFIX}${name}.png`, fullPage: true })
     await page.context().close()
   }
-  // «Завершить» on a task opens the photo form a worker sees most.
-  await workerForm('/project/p1/today', /завершить/i, 'task-photo-form')
+  const finishLabel = { ru: /завершить/i, et: /lõpeta|valmis/i, en: /finish|complete|done/i }[DEMO_LANG]
+  await workerForm('/project/p1/today', finishLabel, 'task-photo-form')
 }
 // Phone: a worker raises an issue with a photo on the Issues screen.
-await workerForm('/project/p1/issues', /проблем|замечани/i, WORKER_ONLY ? 'issue-form' : '11-worker-issue-form')
+const issueLabel = { ru: /проблем|замечани/i, et: /probleem/i, en: /issue|problem/i }[DEMO_LANG]
+await workerForm('/project/p1/issues', issueLabel, WORKER_ONLY ? 'issue-form' : '11-worker-issue-form')
 
 console.log(`page errors: ${errors.length ? errors.join(' | ') : 'none'}`)
 console.log(problems.length ? `PROBLEMS:\n- ${problems.join('\n- ')}` : 'all checks passed')

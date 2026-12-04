@@ -1,9 +1,10 @@
-// Landing screenshots of the demo object «Võru, Jüri 8» / «Выру, Юри 8»
+// Landing screenshots of the demo object «Tartu, Vaksali 12» / «Тарту, Вокзали 12»
 // (public/landing/*.webp).
 //
 // The real app on fixture data (scripts/lib/fixtures-demo-voru.mjs): owner
-// overview on a desktop, the worker's «Сегодня» on a phone — in each landing
-// language (ET, EN, RU: UI and data in that language) and light and dark:
+// overview uses the matching seeded owner identity (demo-et / demo-en / demo-ru);
+// the worker phone screen uses a locale-matched link-role fixture. UI and data
+// stay in the same language, in light and dark:
 // public/landing/<view>-<lang>-<theme>.webp, 3 × 2 × 2 files.
 // The landing picks the file by its language (src/features/landing/shots.ts).
 // Saved as compressed WebP (encoded by Chrome itself, no extra tools).
@@ -89,7 +90,8 @@ for (const lang of DEMO_LANGS) for (const [name, path, as, viewport, scale, crop
     const webp = await toWebp(await page.screenshot(clip ? { clip } : {}), 0.8)
     if (clip) console.log(`${shot}: ${clip.width}×${clip.height} CSS px`)
     writeFileSync(`${outDir}${shot}.webp`, webp)
-    console.log(`${shot}.webp ${Math.round(webp.length / 1024)} KB`)
+    const account = as === 'gc' ? `demo-${lang}@demo.buildproof.test` : 'localized worker-link fixture'
+    console.log(`${shot}.webp ${Math.round(webp.length / 1024)} KB (${account})`)
     await ctx.close()
   }
 }
