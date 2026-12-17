@@ -21,7 +21,8 @@ const opt = (name, def) => { const i = args.indexOf(`--${name}`); return i >= 0 
 const only = opt('only', null)
 const langs = (opt('lang', 'en,et')).split(',')
 const deliver = opt('deliver', null)
-const VIDEOS = ['2'].filter((v) => !only || only.split(',').includes(v))
+const opts = { voice: opt('voice', 'tts') }
+const VIDEOS = ['1', '2', '3', '4'].filter((v) => !only || only.split(',').includes(v))
 
 const run = (cmd, a, o = {}) => execFileSync(cmd, a, { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28, shell: process.platform === 'win32' && cmd === 'npx', ...o }).toString()
 const ff = (a) => execFileSync('ffmpeg', ['-hide_banner', '-y', ...a], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1 << 28 })
@@ -59,15 +60,20 @@ for (const v of VIDEOS) {
       if (!existsSync(j)) throw new Error(`missing ${j}: run capture/${need}-path.mjs first (README)`)
       data[need] = JSON.parse(readFileSync(j, 'utf8'))
     }
-    const name = `${mod.NAME}-${lang}`
-    console.log(`\n▶ ${name}`)
+    const prep = mod.prepare ? mod.prepare(T, opts, lang) : null
+    const duration = prep?.duration ?? mod.DURATION
+    for (const variant of mod.VARIANTS ?? [null]) {
+    const name = `${mod.NAME}-${lang}${variant ? `-${variant}` : ''}`
+    console.log(`\n▶ ${name}${prep ? ` (${duration} s, voice: ${opts.voice})` : ''}`)
     const dir = join(ROOT, `out/build/${name}`)
     rmSync(dir, { recursive: true, force: true })
     mkdirSync(join(dir, 'assets'), { recursive: true })
     cpSync(join(ROOT, 'assets/fonts'), join(dir, 'assets/fonts'), { recursive: true })
     copyFileSync(join(ROOT, 'shared/hyperframes.json'), join(dir, 'hyperframes.json'))
-    if (data.worker) copyFileSync(join(ROOT, `rec/worker-${lang}.mp4`), join(dir, 'assets/rec.mp4'))
-    writeFileSync(join(dir, 'index.html'), mod.compose(T, data.worker ?? data))
+    const needs = mod.NEEDS ?? []
+    for (const need of needs) copyFileSync(join(ROOT, `rec/${need}-${lang}.mp4`), join(dir, `assets/${needs.length === 1 ? 'rec' : need}.mp4`))
+    const input = needs.length === 1 ? data[needs[0]] : data
+    writeFileSync(join(dir, 'index.html'), mod.compose(T, input, opts, variant, prep))
 
     // picture
     const silent = join(ROOT, `out/build/${name}.video.mp4`)
@@ -76,27 +82,31 @@ for (const v of VIDEOS) {
 
     // sound
     const raw = join(ROOT, `out/build/${name}.mix.wav`), mastered = join(ROOT, `out/build/${name}.master.wav`)
-    mix({ ...mod.sound(data.worker ?? data, T), out: raw })
+    mix({ ...mod.sound(input, T, opts, variant, prep), out: raw })
     master(raw, mastered)
 
     // mux
     mkdirSync(join(ROOT, 'out'), { recursive: true })
     const final = join(ROOT, `out/${name}.mp4`)
-    ff(['-i', silent, '-i', mastered, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', String(mod.DURATION), '-movflags', '+faststart', final])
+    ff(['-i', silent, '-i', mastered, '-map', '0:v:0', '-map', '1:a:0', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-t', String(duration), '-movflags', '+faststart', final])
 
     // checks
     const p = probe(final), l = ebur(final)
-    const ok = Math.abs(p.duration - mod.DURATION) <= 0.1 && p.sizeMB <= 40 && Math.abs(l.I + 14) <= 1 && l.TP <= -1
+    const ok = Math.abs(p.duration - duration) <= 0.1 && p.sizeMB <= 40 && Math.abs(l.I + 14) <= 1 && l.TP <= -1
     console.log(`  ${p.video} · ${p.audio} · ${p.duration.toFixed(3)} s · ${p.sizeMB} MB`)
     console.log(`  loudness I ${l.I} LUFS · true peak ${l.TP} dBTP · LRA ${l.LRA} LU ${ok ? '✓' : '✗ CHECK'}`)
-    report[name] = { file: `out/${name}.mp4`, ...p, loudness: l, ok }
+    report[name] = { file: `out/${name}.mp4`, ...p, loudness: l, ok, ...(prep ? { voice: opts.voice, srt: `out/4-day-${lang}.srt` } : {}) }
 
     // key frames
     const fdir = join(ROOT, `out/frames/${name}`)
     rmSync(fdir, { recursive: true, force: true })
     mkdirSync(fdir, { recursive: true })
-    for (const t of mod.KEYFRAMES) ff(['-ss', String(t), '-i', final, '-frames:v', '1', join(fdir, `t${t.toFixed(2).padStart(5, '0')}s.png`)])
-    if (deliver) { mkdirSync(deliver, { recursive: true }); copyFileSync(final, join(deliver, `${name}.mp4`)) }
+    for (const t of mod.keyframes ? mod.keyframes(prep) : mod.KEYFRAMES) ff(['-ss', String(t), '-i', final, '-frames:v', '1', join(fdir, `t${t.toFixed(2).padStart(5, '0')}s.png`)])
+    if (deliver) {
+      mkdirSync(deliver, { recursive: true }); copyFileSync(final, join(deliver, `${name}.mp4`))
+      if (prep) copyFileSync(join(ROOT, `out/4-day-${lang}.srt`), join(deliver, `4-day-${lang}.srt`))
+    }
+    }
   }
 }
 writeFileSync(join(ROOT, 'out/report.json'), JSON.stringify(report, null, 2))

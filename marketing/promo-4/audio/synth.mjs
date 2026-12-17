@@ -168,12 +168,13 @@ export function renderMusic(spec) {
   for (const sec of spec.sections) {
     if (sec.mood === 'silence') continue
     const prog = CHORDS[sec.mood]
-    for (let b = Math.floor(sec.from / beat); b * beat < sec.to - 1e-6; b++) {
-      const t = b * beat, barIdx = Math.floor(b / 4), inBar = b % 4
+    // beats count from the section start, so a section may begin off the grid (after a cut)
+    for (let b = 0; sec.from + b * beat < sec.to - 1e-6; b++) {
+      const t = sec.from + b * beat, barIdx = Math.floor(b / 4), inBar = b % 4
       const [root, notes] = prog[barIdx % prog.length]
-      const nextEdge = Math.min(sec.to, (barIdx + 1) * bar)
+      const nextEdge = Math.min(sec.to, sec.from + (barIdx + 1) * bar)
       const d = sec.drums ?? 0
-      if (inBar === 0 || t === sec.from) {
+      if (inBar === 0) {
         const chordDur = nextEdge - t
         if (sec.mood === 'tense') pad(wet, t, chordDur, notes, 0.22, 1100, seed++)
         else pad(wet, t, chordDur, notes, sec.mood === 'calm' ? 0.2 : 0.16, sec.mood === 'calm' ? 1400 : 2200, seed++)

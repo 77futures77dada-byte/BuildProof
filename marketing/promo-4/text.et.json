@@ -13,5 +13,151 @@
     "step2": "Lisa protsent. Saada.",
     "anyone": "Sellega saab hakkama igaüks.",
     "done": "Valmis {n} sekundiga."
+  },
+  "v1": {
+    "cap1": "Kui sul on 3 objekti",
+    "cap2": "ja aruanded tulevad vestlusesse",
+    "order": "Kõik sinu objektid. Üks ekraan.",
+    "stop": "Lõpeta vestlustest otsimine.",
+    "group": "Brigaad · kõik objektid",
+    "members": "14 liiget",
+    "back": "Vestlused",
+    "msgs": [
+      [
+        "Mart",
+        "voice",
+        "0:42"
+      ],
+      [
+        "Jaan",
+        "text",
+        "ok"
+      ],
+      [
+        "Toomas",
+        "photo"
+      ],
+      [
+        "Peeter",
+        "meme"
+      ],
+      [
+        "Andres",
+        "text",
+        "mis objekt see on?"
+      ],
+      [
+        "Mart",
+        "voice",
+        "1:15"
+      ],
+      [
+        "Jaan",
+        "text",
+        "ok"
+      ],
+      [
+        "Toomas",
+        "photo"
+      ],
+      [
+        "Andres",
+        "text",
+        "torud??"
+      ],
+      [
+        "Peeter",
+        "text",
+        "saatsin eile"
+      ],
+      [
+        "Mart",
+        "voice",
+        "0:09"
+      ],
+      [
+        "Jaan",
+        "text",
+        "ok"
+      ],
+      [
+        "Toomas",
+        "photo"
+      ],
+      [
+        "Peeter",
+        "meme"
+      ],
+      [
+        "Andres",
+        "text",
+        "Tartu või Elva?"
+      ],
+      [
+        "Mart",
+        "voice",
+        "2:03"
+      ],
+      [
+        "Jaan",
+        "text",
+        "ok"
+      ]
+    ],
+    "banners": [
+      [
+        "Jaan",
+        "foto"
+      ],
+      [
+        "Mart",
+        "häälsõnum"
+      ],
+      [
+        "Toomas",
+        "ok"
+      ],
+      [
+        "Peeter",
+        "foto"
+      ]
+    ]
+  },
+  "v3": {
+    "client": "Klient",
+    "q1": "Kuidas Võru katusega on?",
+    "q2": "Kas seinad on juba püsti?",
+    "send": "Saada tellijale tema oma link.",
+    "sees": "Tellija näeb ainult kinnitatud edenemist.",
+    "calls": "Vähem muretsevaid kõnesid.",
+    "trust": "Rohkem usaldust sinu firma vastu."
+  },
+  "v4": {
+    "lines": [
+      {
+        "text": "Ehitusfirma omaniku hommik Eestis. Avan ühe ekraani.",
+        "say": "Ehitusfirma omaniku hommik Eestis. Avan ühe ekraani."
+      },
+      {
+        "text": "Tartu — kõik korras.",
+        "say": "Tartu. Kõik korras."
+      },
+      {
+        "text": "Elva — torud pole kohale jõudnud. Helistan kohe tarnijale.",
+        "say": "Elva. Torud pole kohale jõudnud. Helistan kohe tarnijale."
+      },
+      {
+        "text": "Võru — kinnitan etapi kuupäevaga foto järgi.",
+        "say": "Võru. Kinnitan etapi kuupäevaga foto järgi."
+      },
+      {
+        "text": "Töölised saadavad fotod lingi kaudu. Tellijad näevad ainult seda, mille olen kinnitanud.",
+        "say": "Töölised saadavad fotod lingi kaudu. Tellijad näevad ainult seda, mille olen kinnitanud."
+      },
+      {
+        "text": "30 päeva tasuta, kaarti pole vaja. Edasi 29 € objekti kohta kuus — mitte kunagi üle 99 € + käibemaks.",
+        "say": "Kolmkümmend päeva tasuta, kaarti pole vaja. Edasi kakskümmend üheksa eurot objekti kohta kuus. Mitte kunagi üle üheksakümne üheksa euro, pluss käibemaks."
+      }
+    ]
   }
 }
