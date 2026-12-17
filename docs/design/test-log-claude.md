@@ -357,3 +357,28 @@ check-lang-mix: routes=19 loads=57 findings=1
 | check-lang-mix | PASS | routes=19 loads=57 findings=0 (153s) |
 | check-link-sheets | PASS | cases=4 failures=0 (15s) |
 | check-worker-relink | PASS | cases=5 failures=0 (8s) |
+
+## 2026-12-17T20:53:00Z — promo-videos (marketing/promo-4)
+
+Build: `node marketing/promo-4/build.mjs` (HyperFrames 0.10.46). Measured with ffprobe and `ffmpeg ebur128`; targets −14 LUFS ±1, true peak ≤ −1 dBTP, duration ±0.1 s, ≤ 40 MB.
+
+| file | duration | size | integrated | true peak | LRA | result |
+|---|---|---|---|---|---|---|
+| `1-chaos-en.mp4` | 20.000 s | 4.62 MB | -14.0 LUFS | -1.5 dBTP | 1.6 LU | PASS |
+| `1-chaos-et.mp4` | 20.000 s | 4.76 MB | -14.0 LUFS | -1.5 dBTP | 1.6 LU | PASS |
+| `2-worker-en.mp4` | 15.000 s | 2.13 MB | -13.9 LUFS | -2.5 dBTP | 1.1 LU | PASS |
+| `2-worker-et.mp4` | 15.000 s | 2.16 MB | -13.9 LUFS | -2.1 dBTP | 1.1 LU | PASS |
+| `3-client-en.mp4` | 20.000 s | 2.82 MB | -14.0 LUFS | -2.9 dBTP | 1.6 LU | PASS |
+| `3-client-et.mp4` | 20.000 s | 2.76 MB | -14.0 LUFS | -2.8 dBTP | 1.6 LU | PASS |
+| `4-day-en-16x9.mp4` | 46.367 s | 7.51 MB | -14.0 LUFS | -1.4 dBTP | 2 LU | PASS |
+| `4-day-en-9x16.mp4` | 46.367 s | 7.58 MB | -14.0 LUFS | -1.5 dBTP | 2 LU | PASS |
+| `4-day-et-16x9.mp4` | 50.300 s | 7.95 MB | -14.0 LUFS | -1.4 dBTP | 1.8 LU | PASS |
+| `4-day-et-9x16.mp4` | 50.300 s | 7.69 MB | -14.0 LUFS | -1.4 dBTP | 1.8 LU | PASS |
+
+| check | result | key numbers |
+|---|---|---|
+| leading silence (silencedetect −50 dB) | PASS | none in any file; video 1 has the planned 0.3 s silence at 8.5 s |
+| hyperframes check, video 1 | WARN | layout/contrast findings only inside the generic chat (banner fade over header, chat under dashboard at 10 s, chat timestamps 3.6:1) — intended |
+| hyperframes check, videos 3, 4 | PASS | errors=0; warnings: own TikTok safe zones, film_silent (sound is mixed outside HF) |
+| video 2 worker path (390×844 ×2) | PASS | 4 taps in the app; 7.77 s EN / 7.84 s ET from link open to «Sent ✓», with human pauses |
+| keyframes | PASS | 7–8 per file in marketing/promo-4/out/frames/, ET glyphs in Fira Sans |

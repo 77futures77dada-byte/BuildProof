@@ -1,0 +1,162 @@
+{
+  "lang": "en",
+  "site": "build-proof-three.vercel.app",
+  "common": {
+    "free30": "30 days free",
+    "freeWorkers": "Free for workers"
+  },
+  "v2": {
+    "title": "A few taps",
+    "noSignup": "No sign-up. No app to install.",
+    "step1": "Pick the stage. Take a photo.",
+    "step2": "Add progress. Send.",
+    "anyone": "Anyone on site can do it.",
+    "done": "Done in {n} seconds."
+  },
+  "v1": {
+    "cap1": "When you run 3 sites",
+    "cap2": "and reports land in group chats",
+    "order": "Everything from your sites. One screen.",
+    "stop": "Stop digging through chats.",
+    "group": "Crew · all sites",
+    "members": "14 members",
+    "back": "Chats",
+    "msgs": [
+      [
+        "Mart",
+        "voice",
+        "0:42"
+      ],
+      [
+        "Jaan",
+        "text",
+        "ok"
+      ],
+      [
+        "Toomas",
+        "photo"
+      ],
+      [
+        "Peeter",
+        "meme"
+      ],
+      [
+        "Andres",
+        "text",
+        "which site is this?"
+      ],
+      [
+        "Mart",
+        "voice",
+        "1:15"
+      ],
+      [
+        "Jaan",
+        "text",
+        "ok"
+      ],
+      [
+        "Toomas",
+        "photo"
+      ],
+      [
+        "Andres",
+        "text",
+        "pipes??"
+      ],
+      [
+        "Peeter",
+        "text",
+        "sent it yesterday"
+      ],
+      [
+        "Mart",
+        "voice",
+        "0:09"
+      ],
+      [
+        "Jaan",
+        "text",
+        "ok"
+      ],
+      [
+        "Toomas",
+        "photo"
+      ],
+      [
+        "Peeter",
+        "meme"
+      ],
+      [
+        "Andres",
+        "text",
+        "Tartu or Elva?"
+      ],
+      [
+        "Mart",
+        "voice",
+        "2:03"
+      ],
+      [
+        "Jaan",
+        "text",
+        "ok"
+      ]
+    ],
+    "banners": [
+      [
+        "Jaan",
+        "photo"
+      ],
+      [
+        "Mart",
+        "voice message"
+      ],
+      [
+        "Toomas",
+        "ok"
+      ],
+      [
+        "Peeter",
+        "photo"
+      ]
+    ]
+  },
+  "v3": {
+    "client": "Client",
+    "q1": "How’s the roof in Võru?",
+    "q2": "Are the walls up yet?",
+    "send": "Send your client their own link.",
+    "sees": "Your client sees only verified progress.",
+    "calls": "Fewer anxious calls.",
+    "trust": "More trust in your firm."
+  },
+  "v4": {
+    "lines": [
+      {
+        "text": "A construction firm owner’s morning in Estonia. I open one screen.",
+        "say": "A construction firm owner's morning in Estonia. I open one screen."
+      },
+      {
+        "text": "Tartu — all good.",
+        "say": "Tartu. All good."
+      },
+      {
+        "text": "Elva — the pipes haven’t arrived. I call the supplier right away.",
+        "say": "Elva. The pipes haven't arrived. I call the supplier right away."
+      },
+      {
+        "text": "Võru — I sign off the stage from a dated photo.",
+        "say": "Voru. I sign off the stage from a dated photo."
+      },
+      {
+        "text": "My workers send photos from a link. My clients see only what I’ve verified.",
+        "say": "My workers send photos from a link. My clients see only what I've verified."
+      },
+      {
+        "text": "30 days free, no card needed. Then €29 per site a month — never more than €99 plus VAT.",
+        "say": "Thirty days free, no card needed. Then twenty-nine euros per site a month. Never more than ninety-nine euros, plus VAT."
+      }
+    ]
+  }
+}

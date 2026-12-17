@@ -1,0 +1,140 @@
+{
+  "2-worker-en": {
+    "file": "out/2-worker-en.mp4",
+    "duration": 15,
+    "sizeMB": 2.13,
+    "video": "h264 1080x1920 30/1 (450 frames)",
+    "audio": "aac 48000 Hz 2 ch 207 kb/s",
+    "loudness": {
+      "I": -13.9,
+      "LRA": 1.1,
+      "TP": -2.5
+    },
+    "ok": true
+  },
+  "2-worker-et": {
+    "file": "out/2-worker-et.mp4",
+    "duration": 15,
+    "sizeMB": 2.16,
+    "video": "h264 1080x1920 30/1 (450 frames)",
+    "audio": "aac 48000 Hz 2 ch 207 kb/s",
+    "loudness": {
+      "I": -13.9,
+      "LRA": 1.1,
+      "TP": -2.1
+    },
+    "ok": true
+  },
+  "1-chaos-en": {
+    "file": "out/1-chaos-en.mp4",
+    "duration": 20,
+    "sizeMB": 4.62,
+    "video": "h264 1080x1920 30/1 (600 frames)",
+    "audio": "aac 48000 Hz 2 ch 212 kb/s",
+    "loudness": {
+      "I": -14,
+      "LRA": 1.6,
+      "TP": -1.5
+    },
+    "ok": true
+  },
+  "3-client-en": {
+    "file": "out/3-client-en.mp4",
+    "duration": 20,
+    "sizeMB": 2.82,
+    "video": "h264 1080x1920 30/1 (600 frames)",
+    "audio": "aac 48000 Hz 2 ch 209 kb/s",
+    "loudness": {
+      "I": -14,
+      "LRA": 1.6,
+      "TP": -2.9
+    },
+    "ok": true
+  },
+  "4-day-en-16x9": {
+    "file": "out/4-day-en-16x9.mp4",
+    "duration": 46.366667,
+    "sizeMB": 7.51,
+    "video": "h264 1920x1080 30/1 (1391 frames)",
+    "audio": "aac 48000 Hz 2 ch 195 kb/s",
+    "loudness": {
+      "I": -14,
+      "LRA": 2,
+      "TP": -1.4
+    },
+    "ok": true,
+    "voice": "tts",
+    "srt": "out/4-day-en.srt"
+  },
+  "4-day-en-9x16": {
+    "file": "out/4-day-en-9x16.mp4",
+    "duration": 46.366667,
+    "sizeMB": 7.58,
+    "video": "h264 1080x1920 30/1 (1391 frames)",
+    "audio": "aac 48000 Hz 2 ch 195 kb/s",
+    "loudness": {
+      "I": -14,
+      "LRA": 2,
+      "TP": -1.5
+    },
+    "ok": true,
+    "voice": "tts",
+    "srt": "out/4-day-en.srt"
+  },
+  "1-chaos-et": {
+    "file": "out/1-chaos-et.mp4",
+    "duration": 20,
+    "sizeMB": 4.76,
+    "video": "h264 1080x1920 30/1 (600 frames)",
+    "audio": "aac 48000 Hz 2 ch 212 kb/s",
+    "loudness": {
+      "I": -14,
+      "LRA": 1.6,
+      "TP": -1.5
+    },
+    "ok": true
+  },
+  "3-client-et": {
+    "file": "out/3-client-et.mp4",
+    "duration": 20,
+    "sizeMB": 2.76,
+    "video": "h264 1080x1920 30/1 (600 frames)",
+    "audio": "aac 48000 Hz 2 ch 209 kb/s",
+    "loudness": {
+      "I": -14,
+      "LRA": 1.6,
+      "TP": -2.8
+    },
+    "ok": true
+  },
+  "4-day-et-16x9": {
+    "file": "out/4-day-et-16x9.mp4",
+    "duration": 50.3,
+    "sizeMB": 7.95,
+    "video": "h264 1920x1080 30/1 (1509 frames)",
+    "audio": "aac 48000 Hz 2 ch 195 kb/s",
+    "loudness": {
+      "I": -14,
+      "LRA": 1.8,
+      "TP": -1.4
+    },
+    "ok": true,
+    "voice": "tts",
+    "srt": "out/4-day-et.srt"
+  },
+  "4-day-et-9x16": {
+    "file": "out/4-day-et-9x16.mp4",
+    "duration": 50.3,
+    "sizeMB": 7.69,
+    "video": "h264 1080x1920 30/1 (1509 frames)",
+    "audio": "aac 48000 Hz 2 ch 195 kb/s",
+    "loudness": {
+      "I": -14,
+      "LRA": 1.8,
+      "TP": -1.4
+    },
+    "ok": true,
+    "voice": "tts",
+    "srt": "out/4-day-et.srt"
+  }
+}
