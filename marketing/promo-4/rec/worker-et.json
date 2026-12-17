@@ -1,0 +1,49 @@
+{
+  "lang": "et",
+  "url": "/w#t=…",
+  "viewport": "390×844 @2x",
+  "firstFrameOffset": 0.121,
+  "loaded": 1.053,
+  "shutter": 5.458,
+  "sent": 7.838,
+  "taps": [
+    {
+      "label": "stage",
+      "t": 2.439,
+      "x": 195,
+      "y": 445.3
+    },
+    {
+      "label": "photo",
+      "t": 3.6,
+      "x": 75.3,
+      "y": 468.8
+    },
+    {
+      "label": "percent",
+      "t": 6.565,
+      "x": 71.7,
+      "y": 647
+    },
+    {
+      "label": "send",
+      "t": 7.568,
+      "x": 195,
+      "y": 804
+    }
+  ],
+  "appTaps": 4,
+  "cameraStep": "phone camera (outside BuildProof): shutter + accept, simulated as a pause of 1.8 s",
+  "pauses": {
+    "firstLook": 1.3,
+    "toPhoto": 1,
+    "camera": 1.8,
+    "toPercent": 1,
+    "toSend": 0.9,
+    "tail": 1.6
+  },
+  "frames": 40,
+  "errors": [
+    "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+  ]
+}
