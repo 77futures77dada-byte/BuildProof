@@ -1,0 +1,17 @@
+{
+  "_review": "TODO native ET review",
+  "lang": "et",
+  "site": "build-proof-three.vercel.app",
+  "common": {
+    "free30": "30 päeva tasuta",
+    "freeWorkers": "Töölistele tasuta"
+  },
+  "v2": {
+    "title": "Mõne puudutusega",
+    "noSignup": "Ilma registreerimiseta. Ilma äpita.",
+    "step1": "Vali etapp. Tee pilt.",
+    "step2": "Lisa protsent. Saada.",
+    "anyone": "Sellega saab hakkama igaüks.",
+    "done": "Valmis {n} sekundiga."
+  }
+}

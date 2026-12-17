@@ -1,0 +1,15 @@
+{
+  "2-worker-en": {
+    "file": "out/2-worker-en.mp4",
+    "duration": 15,
+    "sizeMB": 2.13,
+    "video": "h264 1080x1920 30/1 (450 frames)",
+    "audio": "aac 48000 Hz 2 ch 207 kb/s",
+    "loudness": {
+      "I": -13.9,
+      "LRA": 1.1,
+      "TP": -2.5
+    },
+    "ok": true
+  }
+}

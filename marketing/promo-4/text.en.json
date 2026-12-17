@@ -1,0 +1,16 @@
+{
+  "lang": "en",
+  "site": "build-proof-three.vercel.app",
+  "common": {
+    "free30": "30 days free",
+    "freeWorkers": "Free for workers"
+  },
+  "v2": {
+    "title": "A few taps",
+    "noSignup": "No sign-up. No app to install.",
+    "step1": "Pick the stage. Take a photo.",
+    "step2": "Add progress. Send.",
+    "anyone": "Anyone on site can do it.",
+    "done": "Done in {n} seconds."
+  }
+}

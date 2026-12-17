@@ -1,0 +1,4 @@
+out/build/
+out/tmp/
+rec/frames-*/
+node_modules/
