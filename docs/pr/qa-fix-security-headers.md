@@ -37,7 +37,7 @@ Run: `QA_DIST=dist node --test tests/e2e/qa-2027-01/r2-security-headers.test.mjs
 
 **After merge.** One `curl -I https://build-proof-three.vercel.app/w` to see the headers on prod; Vercel preview deployments add the `vercel.live` toolbar script, which this CSP blocks on previews only.
 
-**Merge note.** `vercel.json` also changes in `claude/qa-fix-meta-locale` (rewrites for `/en`, `/ru`, `/w`, `/c`). Keep both: its `rewrites` list and this `headers` list. If `index.html` inline scripts change in another branch, `src/lib/securityHeaders.test.ts` shows the new hash to put here.
+**Merge.** This branch contains `claude/qa-fix-meta-locale`: `vercel.json` has its rewrites and these headers together; the inline-script hashes still match. Every `claude/qa-fix-*` branch merges into main without conflicts in any order (checked: all 55 pairs with `git merge-tree`, and all branches merged forwards and backwards give the same tree; run-checks and all round 2 e2e pass on it). Merging the hubs first (`meta-locale`, `review-states`, `et-copy`) keeps the other PRs' diffs to their own theme.
 
 Not changed: SQL, RLS, `api/*`.
 
