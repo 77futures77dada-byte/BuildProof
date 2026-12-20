@@ -93,6 +93,13 @@
     "notUpdatedDays_many": "не обновлялось {{count}} дней",
     "notUpdatedDays_other": "не обновлялось {{count}} дня"
   },
+  "legal": {
+    "docs": "Документы",
+    "terms": "Условия",
+    "privacy": "Конфиденциальность",
+    "dpa": "Договор об обработке данных",
+    "contact": "Контакты"
+  },
   "nav": {
     "overview": "Обзор",
     "today": "Сегодня",

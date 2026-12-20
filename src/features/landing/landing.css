@@ -338,10 +338,10 @@ html:has(.lp) { scroll-behavior: smooth; }
 /* footer */
 .lp footer { background: var(--inverse-deep); color: var(--inverse-muted); padding-block: 36px calc(36px + env(safe-area-inset-bottom, 0px)); font-size: 17px; }
 .lp footer .in { display: grid; gap: 18px; }
-@media (min-width: 900px) { .lp footer .in { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .lp footer .in { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .lp footer b { color: var(--inverse-fg); font-weight: 500; }
 .lp footer mark { background: var(--warn-bg); color: var(--fg); }
-.lp footer a { color: var(--inverse-fg); display: inline-flex; align-items: center; min-height: 48px; }
+.lp footer a { color: var(--inverse-fg); display: inline-flex; align-items: center; min-height: 48px; min-width: 48px; }
 
 /* hero, desktop: the drawn house sits under the screenshot in the right column — drawing left,
    stage list and caption right — so both hero columns end at about the same height */

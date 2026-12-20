@@ -241,8 +241,8 @@ export const et: LandingCopy = {
     contact: 'Kontakt',
     reply: 'Vastan ühe tööpäeva jooksul',
     docs: 'Dokumendid',
-    privacy: 'Andmekaitsetingimused',
+    privacy: 'Privaatsus',
     terms: 'Tingimused',
-    dpa: 'DPA soovi korral',
+    dpa: 'Andmetöötluse leping',
   },
 }

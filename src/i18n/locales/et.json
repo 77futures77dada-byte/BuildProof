@@ -89,6 +89,13 @@
     "notUpdatedDays_one": "pole uuendatud {{count}} päev",
     "notUpdatedDays_other": "pole uuendatud {{count}} päeva"
   },
+  "legal": {
+    "docs": "Dokumendid",
+    "terms": "Tingimused",
+    "privacy": "Privaatsus",
+    "dpa": "Andmetöötluse leping",
+    "contact": "Kontakt"
+  },
   "nav": {
     "overview": "Ülevaade",
     "today": "Täna",

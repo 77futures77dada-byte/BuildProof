@@ -1,9 +1,11 @@
+import { Link } from 'react-router-dom'
 import { FOUNDER } from '../../config/founder'
 import { priceTable } from '../../config/pricing'
 import { isPlaceholder, LEGAL } from '../../config/legal'
 import type { LandingCopy } from './copy'
 import { CheckIcon, CrossIcon } from './parts'
 import { ThemeSwitcher } from '../../components/ThemeSwitcher'
+import { LEGAL_PATHS } from '../legal/paths'
 
 export function TrustSection({ copy }: { copy: LandingCopy }) {
   const t = copy.trust
@@ -167,6 +169,14 @@ export function Footer({ copy }: { copy: LandingCopy }) {
           {phone ? <><br />{phone}</> : null}
           {email ? <><br /><a href={`mailto:${email}`}>{email}</a></> : null}
         </div> : null}
+        {/* QA 2027-01 R1-2: terms, privacy, DPA and contact pages (src/features/legal) */}
+        <nav aria-label={f.docs} className="docs">
+          <b>{f.docs}</b>
+          <br /><Link to={LEGAL_PATHS.terms}>{f.terms}</Link>
+          <br /><Link to={LEGAL_PATHS.privacy}>{f.privacy}</Link>
+          <br /><Link to={LEGAL_PATHS.dpa}>{f.dpa}</Link>
+          <br /><Link to={LEGAL_PATHS.contact}>{f.contact}</Link>
+        </nav>
         {/* theme: moved here from the header so the header never cuts a word (owner 2026-12-02) */}
         <div className="theme"><ThemeSwitcher /></div>
       </div>
