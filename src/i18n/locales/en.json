@@ -112,16 +112,16 @@
     "backHome": "Back to home",
     "noAccount": "No account?",
     "startFree": "Start for free",
-    "emailNotConfirmed": "Your e-mail is not confirmed yet. Open the e-mail from BuildProof and confirm the address.",
+    "emailNotConfirmed": "Your email is not confirmed yet. Open the email from BuildProof and confirm the address.",
     "rateLimited": "Too many attempts. Wait a minute and try again.",
     "network": "Cannot reach the server. Check the connection and try again.",
     "signInFailed": "Could not sign in. Please try again a bit later.",
     "taglineOpen": "Photos and stage percentages from your workers. You see where work moves and where it stalls.",
-    "signupLater": "Right now we connect firms by invitation. Write to us:",
-    "signupLaterNoContact": "Right now we connect firms by invitation. If you were invited, sign in.",
+    "signupLater": "Right now we connect companies by invitation. Write to us:",
+    "signupLaterNoContact": "Right now we connect companies by invitation. If you were invited, sign in.",
     "forgotPassword": "Forgot your password?",
     "recoveryLater": "We reset passwords by hand: write to us.",
-    "recoveryOwner": "We reset passwords by hand: tell the owner of your firm.",
+    "recoveryOwner": "We reset passwords by hand: tell the owner of your company.",
     "madeBy": "Made by {{name}}, Estonia",
     "signInPassword": "Sign in with password",
     "linkExpiredClosed": "The link has expired. Sign in with your password.",
@@ -491,9 +491,9 @@
     "unknown": "We do not know if the report arrived. The photo is saved on the phone.",
     "unknownHintOwner": "Open “Overview” when you have signal and we will check.",
     "unknownAction": "Check again",
-    "queuedToday": "Saved on this phone, not sent. When you have a connection, tap «Send again».",
-    "unknownHintToday": "When you have a connection, tap «Check again».",
-    "retryStopped": "No longer sending by itself. Tap «Send again».",
+    "queuedToday": "Saved on this phone, not sent. When you have a connection, tap “Send again”.",
+    "unknownHintToday": "When you have a connection, tap “Check again”.",
+    "retryStopped": "No longer sending by itself. Tap “Send again”.",
     "stale": "Not accepted: the stage is already {{percent}}%",
     "staleResend": "Send with new %",
     "stageAhead": "The stage is already {{percent}}%. Your photo was added.",
@@ -511,7 +511,7 @@
     "reasonAuth": "sign in again",
     "reasonComment": "a reason for the decrease is needed",
     "reasonPaused": "The site is paused. Reports are accepted again once it is resumed.",
-    "reasonReadOnly": "The trial is over, the firm is read-only. The report is saved on the phone. Once access is extended, press “Send again”.",
+    "reasonReadOnly": "The trial is over, the company is read-only. The report is saved on the phone. Once access is extended, press “Send again”.",
     "reasonCompleted": "The site is completed, reports are not accepted. The report is saved on the phone.",
     "reasonPhotoMissing": "The photo did not reach the server. We will send it again.",
     "reasonPhotoInvalid": "The photo did not fit. Retake it and send again."
@@ -577,7 +577,7 @@
     "retake": "Retake",
     "photoAlt": "Report photo: {{stage}}",
     "backToGrowth": "Back to increase",
-    "offlineSaved": "The report will be saved on this phone. If it does not go by itself when you have a connection, tap «Send again» on «Today»."
+    "offlineSaved": "The report will be saved on this phone. If it does not go by itself when you have a connection, tap “Send again” on “Today”."
   },
   "stagePicker": {
     "title": "Choose a stage",
@@ -730,7 +730,7 @@
     "copyFailed": "Could not copy. Select the link and copy it by hand.",
     "worker": {
       "title": "Worker links",
-      "hint": "The worker opens the link on a phone and sends a report with photos. No e-mail or password needed. An expired link cannot be extended: create a new one.",
+      "hint": "The worker opens the link on a phone and sends a report with photos. No email or password needed. An expired link cannot be extended: create a new one.",
       "create": "Create a worker link",
       "empty": "No worker links yet.",
       "nameLabel": "Worker name",
@@ -768,7 +768,7 @@
     },
     "invite": {
       "title": "Invite a worker by link",
-      "hint": "Create a link and send it to the worker in any messenger. No e-mail needed.",
+      "hint": "Create a link and send it to the worker in any messenger. No email needed.",
       "action": "Send a link to a worker"
     },
     "error": {
@@ -787,7 +787,7 @@
       "project_paused": "The site is paused. Reports are accepted again once it is resumed.",
       "export_rate_limit": "Too many exports in a row. Try again in a few minutes.",
       "invalid_upload_size": "The file is too large or empty. Choose another one.",
-      "company_read_only": "The trial is over, the firm is read-only.",
+      "company_read_only": "The trial is over, the company is read-only.",
       "worker_link_upload_in_progress": "The previous upload is still running, please wait.",
       "project_completed": "The site is completed. Return it to work to issue a link."
     },
@@ -825,7 +825,7 @@
       "accepted": "Accepted",
       "pending": "Awaiting review",
       "confirmed": "Verified",
-      "rejected": "Rejected"
+      "rejected": "Sent back"
     },
     "photoTotal": "Photos: {{count}}",
     "photoAlt": "Report photo: {{stage}}",
@@ -868,7 +868,7 @@
       "timeout": "No answer. The report is saved on this phone; we will check again.",
       "generic": "Something went wrong. Try again.",
       "projectPaused": "The site is paused. Reports are accepted again once it is resumed.",
-      "readOnly": "The trial is over, the firm is read-only. The report is saved on the phone. Once access is extended, press “Send again”.",
+      "readOnly": "The trial is over, the company is read-only. The report is saved on the phone. Once access is extended, press “Send again”.",
       "inProgress": "The previous upload is still running, please wait.",
       "projectCompleted": "The site is completed, reports are not accepted. The report is saved on the phone.",
       "photoMissing": "The photo did not reach the server. We will send it again.",
@@ -877,21 +877,21 @@
     "dead": {
       "title": "This link no longer works",
       "expired": "This link has expired.",
-      "revoked": "Your manager turned this link off.",
+      "revoked": "The site owner turned this link off.",
       "not_found": "This link does not exist. Check that you copied all of it.",
-      "hint": "Ask your manager for a new link.",
-      "hintPhotos": "Ask your manager for a new link. Your photos are saved and will go out when you open the new one."
+      "hint": "Ask the site owner for a new link.",
+      "hintPhotos": "Ask the site owner for a new link. Your photos are saved and will go out when you open the new one."
     }
   },
   "clientView": {
     "title": "Work progress",
-    "empty": "Your contractor has not opened any stages yet",
+    "empty": "Your contractor has not opened any stages yet.",
     "emptyWho": "Your contractor decides which stages to show.",
     "confirmed": "Verified: {{percent}}%",
     "photoAlt": "Stage photo: {{stage}}",
     "photoFailed": "The photo did not load",
-    "confirmedOn": "Confirmed · {{date}}",
-    "confirmedPlain": "Confirmed",
+    "confirmedOn": "Verified · {{date}}",
+    "confirmedPlain": "Verified",
     "photoUnavailable": "Some photos are temporarily unavailable. Refresh the page.",
     "askContractor": "Ask your contractor about the progress of the work.",
     "invalidLink": "This link no longer works. Ask your contractor for a new one",
@@ -913,9 +913,9 @@
   },
   "account": {
     "readOnly": {
-      "title": "The trial is over, the firm is read-only.",
+      "title": "The trial is over, the company is read-only.",
       "owner": "Sites, photos and reports stay visible, but new reports, marks and changes are not saved. Contact us to continue.",
-      "team": "Sites, photos and reports stay visible, but new reports and changes are not saved. Ask the firm owner.",
+      "team": "Sites, photos and reports stay visible, but new reports and changes are not saved. Ask the company owner.",
       "phone": "Phone: {{phone}}"
     },
     "summary": {
@@ -929,7 +929,7 @@
       "trialLastDay": "The trial ends today"
     },
     "error": {
-      "company_read_only": "The trial is over, the firm is read-only. The change was not saved.",
+      "company_read_only": "The trial is over, the company is read-only. The change was not saved.",
       "project_completed": "The site is completed; reports and marks are not accepted. The owner can return it to work.",
       "project_paused": "The site is paused; reports and marks are not accepted. The owner can return it to work.",
       "active_project_limit": "10 sites are already active or paused. Complete one to return this one."
