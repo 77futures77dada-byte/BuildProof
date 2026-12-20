@@ -2,6 +2,8 @@ import { useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { WriteLockNote } from '../components/AccountBanners'
+import { useProjectWriteLock } from '../hooks/useWriteLock'
 import { stageLabel } from '../i18n/stageLabel'
 import { useAuth } from '../hooks/useAuth'
 import { usePhotos } from '../hooks/usePhotos'
@@ -20,6 +22,7 @@ export function Photos() {
   const { profile } = useAuth()
   const { t } = useTranslation()
   const canUpload = profile ? UPLOAD_ROLES.has(profile.role) : false
+  const lock = useProjectWriteLock()
 
   const [stageFilter, setStageFilter] = useState('all')
   const [picked, setPicked] = useState<File | null>(null)
@@ -49,10 +52,11 @@ export function Photos() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPick} />
           <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={onPick} />
-          <Button variant="primary" block onClick={() => cameraRef.current?.click()} className="sm:w-auto"><CameraIcon />{t('photos.takePhoto')}</Button>
-          <Button variant="secondary" onClick={() => galleryRef.current?.click()}><PhotoIcon />{t('today.fromGallery')}</Button>
+          <Button variant="primary" block disabled={!!lock} aria-describedby={lock ? 'photos-lock' : undefined} onClick={() => cameraRef.current?.click()} className="sm:w-auto"><CameraIcon />{t('photos.takePhoto')}</Button>
+          <Button variant="secondary" disabled={!!lock} aria-describedby={lock ? 'photos-lock' : undefined} onClick={() => galleryRef.current?.click()}><PhotoIcon />{t('today.fromGallery')}</Button>
         </div>
       ) : null}
+      {canUpload ? <WriteLockNote lock={lock} id="photos-lock" /> : null}
 
       {options.length > 0 ? (
         <FilterChips

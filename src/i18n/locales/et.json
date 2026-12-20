@@ -587,6 +587,11 @@
     "current": "Praegu valitud"
   },
   "review": {
+    "failure": {
+      "not_reviewable": "Kolleeg on selle aruande juba üle vaadanud.",
+      "network": "Ühendus katkes, otsust ei saadetud. Proovige uuesti.",
+      "auth": "Sessioon aegus, otsust ei saadetud. Laadige leht uuesti."
+    },
     "title": "Ootavad kontrolli",
     "allProjects": "Kõik objektid",
     "checkN": "Kontrolli {{count}}",
@@ -797,6 +802,7 @@
     "offline": "Linkide loomiseks, tühistamiseks ja nähtavuse muutmiseks on vaja võrku."
   },
   "workerLink": {
+    "readOnlyBanner": "Objekt ei võta ajutiselt aruandeid vastu. Aruanne jääb telefoni ja läheb teele, kui töö jätkub.",
     "title": "Aruanded lingi kaudu",
     "stagesTitle": "Etapid",
     "noStages": "Objektil pole veel etappe.",
@@ -919,6 +925,13 @@
       "title": "Prooviaeg lõpeb {{date}} kell {{time}} (Eesti aeg).",
       "titleNoDate": "Prooviaeg lõpeb peagi.",
       "invoice": "Pärast prooviperioodi saadame arve: {{price}} € objekti kohta kuus, kuni {{cap}} € + KM. Kuni arve on tasumata, jääb konto ainult vaatamiseks. Midagi ei kustutata."
+    },
+    "contactContinue": "Jätkamiseks võtke ühendust",
+    "contactSubject": "BuildProof: jätkamine pärast prooviaega",
+    "lock": {
+      "read_only": "Prooviaeg on läbi: muudatusi ei salvestata.",
+      "paused": "Objekt on pausil: muudatusi ei salvestata.",
+      "completed": "Objekt on lõpetatud: muudatusi ei salvestata."
     },
     "readOnly": {
       "title": "Prooviaeg on läbi, firma on ainult lugemisrežiimis.",

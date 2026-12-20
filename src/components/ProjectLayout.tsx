@@ -10,6 +10,7 @@ import { ProjectStatusBadge } from './ProjectStatusBadge'
 import { ProjectStatusConfirm } from './ProjectStatusConfirm'
 import type { ProjectStatusAction } from './ProjectStatusConfirm'
 import { ReadOnlyBanner } from './AccountBanners'
+import type { ProjectOutletContext } from '../hooks/useWriteLock'
 import { refreshAccount, useAccount } from '../hooks/useAccount'
 import { Button, Sheet, Skeleton, StatusIcon, Tabs, buttonClass } from './ui'
 import { ChevronLeftIcon } from './icons'
@@ -175,7 +176,7 @@ export function ProjectLayout() {
             </div>
           </section>
         ) : (
-          <Outlet />
+          <Outlet context={{ projectStatus: project?.status ?? null } satisfies ProjectOutletContext} />
         )}
       </main>
       {project && role === 'gc' ? (

@@ -587,6 +587,11 @@
     "current": "Selected now"
   },
   "review": {
+    "failure": {
+      "not_reviewable": "A colleague has already reviewed this report.",
+      "network": "The connection dropped, the decision was not sent. Try again.",
+      "auth": "The session expired, the decision was not sent. Reload the page."
+    },
     "title": "Reports to review",
     "allProjects": "All sites",
     "checkN": "Check {{count}}",
@@ -797,6 +802,7 @@
     "offline": "A connection is needed to create or revoke links and change what the client sees."
   },
   "workerLink": {
+    "readOnlyBanner": "This site is not accepting reports for now. Your report stays on the phone and goes out when work resumes.",
     "title": "Reports by link",
     "stagesTitle": "Stages",
     "noStages": "This site has no stages yet.",
@@ -919,6 +925,13 @@
       "title": "The trial ends {{date}} at {{time}} (Estonian time).",
       "titleNoDate": "The trial ends soon.",
       "invoice": "After the trial we send an invoice: {{price}} € per site per month, at most {{cap}} € + VAT. Until it is paid the account is read-only. Nothing is deleted."
+    },
+    "contactContinue": "Contact us to continue",
+    "contactSubject": "BuildProof: continuing after the trial",
+    "lock": {
+      "read_only": "The trial is over: changes are not saved.",
+      "paused": "The site is paused: changes are not saved.",
+      "completed": "The site is completed: changes are not saved."
     },
     "readOnly": {
       "title": "The trial is over, the firm is read-only.",

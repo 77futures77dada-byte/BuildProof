@@ -10,6 +10,8 @@ import type { ActiveIssue, FeedEntry, OverviewPhoto, ProjectOverview, StageProgr
 import { useProjectAccessSettings } from '../hooks/useProjectAccessSettings'
 import { usePendingReviewCount } from '../hooks/usePendingReviewCount'
 import { isReportReviewOn } from '../lib/reportReview'
+import { writeLockKey } from '../lib/writeLock'
+import { useProjectWriteLock } from '../hooks/useWriteLock'
 import type { AccessRow } from '../hooks/useProjectAccessSettings'
 import type { UserRole } from '../types'
 import { formatDate, formatDateTimeSmart, formatDayMonth, toErrorMessage } from '../lib/format'
@@ -158,6 +160,8 @@ export function ProjectDashboardView({
 
   const capabilities = capabilitiesFor(role)
   const pendingReviews = usePendingReviewCount(isManager && isReportReviewOn() ? projectId : null)
+  // trial over: marks and stage actions are off before a tap, the reason stands in the main slot (R1-9)
+  const lock = useProjectWriteLock()
   const urgentIssues = activeIssues.filter((i) => i.priority === 'high').length
   const [action, setAction] = useState<StageAction | null>(null)
   const [markStageId, setMarkStageId] = useState<string | null>(null)
@@ -193,6 +197,7 @@ export function ProjectDashboardView({
   function mainAction(): { main: MainAction; line?: string; secondary?: ReactNode } {
     const mark: MainAction = { kind: 'mark', label: t('overview.markStage') }
     if (status !== 'active' || !stagesExist || !isManager) return { main: { kind: 'none' } }
+    if (lock) return { main: { kind: 'none' }, line: t(writeLockKey(lock)) }
     if (urgentIssues > 0) return { main: { kind: 'link', label: t('overview.closeUrgent'), to: `/project/${projectId}/issues?focus=urgent` } }
     if (pendingReviews > 0) return { main: { kind: 'link', label: t('overview.reviewReports', { total: pendingReviews }), to: `/review?project=${projectId}` } }
     if (day0) {
@@ -324,7 +329,7 @@ export function ProjectDashboardView({
   // Same colour as the stage's lines in the 3D model: on desktop the list beside the model is its legend.
   const partByStage = new Map(stagesToParts(stages.map((stage) => ({ key: stage.id, name: stage.name, percent: stage.progressPercent, sortOrder: stage.sortOrder }))).map((m) => [m.key, m.part]))
   const stageActions = (stage: StageProgress) =>
-    status === 'active' && (capabilities.photo || capabilities.task || capabilities.issue) && isManager ? (
+    status === 'active' && !lock && (capabilities.photo || capabilities.task || capabilities.issue) && isManager ? (
       <StageActionButtons stageName={stageLabel(stage.name)} capabilities={capabilities} onAction={(kind) => onStageAction(stage, kind)} />
     ) : undefined
   const stagesList = (
@@ -349,7 +354,7 @@ export function ProjectDashboardView({
               title: stage.lastChangeAt ? formatDateTimeSmart(stage.lastChangeAt) : undefined,
               fullName: stageLabel(stage.name),
             }}
-            onPress={isManager && status === 'active' ? () => setMarkStageId(stage.id) : undefined}
+            onPress={isManager && status === 'active' && !lock ? () => setMarkStageId(stage.id) : undefined}
             actions={stageActions(stage)}
           />
         ) : (
@@ -358,7 +363,7 @@ export function ProjectDashboardView({
             variant={isManager ? 'overview' : 'readonly'}
             name={stageLabel(stage.name)}
             percent={stage.progressPercent}
-            onPress={isManager && status === 'active' ? () => setMarkStageId(stage.id) : undefined}
+            onPress={isManager && status === 'active' && !lock ? () => setMarkStageId(stage.id) : undefined}
             meta={stage.lastChangeAt ? formatDateTimeSmart(stage.lastChangeAt) : undefined}
             actions={stageActions(stage)}
           >
