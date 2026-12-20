@@ -6,6 +6,7 @@ import { useAuth } from '../hooks/useAuth'
 import { useProjectAccessSettings } from '../hooks/useProjectAccessSettings'
 import type { AccessRow } from '../hooks/useProjectAccessSettings'
 import { supabase } from '../lib/supabaseClient'
+import { withAccessToken } from '../lib/authToken'
 import { hasLegalContact, isEmailGateOpen } from '../lib/emailGate'
 import { RESEND_SECONDS, codeSendError, isValidEmail, secondsLeft } from '../lib/authCode'
 import { ContactLines } from '../components/ContactLines'
@@ -304,18 +305,16 @@ function InviteForm({ projectId, known, onAddKnown, onInvited }: {
     e.preventDefault()
     if (!filled.length || blocked) return
     setBusy(true)
-    const { data } = await supabase.auth.getSession()
-    const token = data.session?.access_token
     for (const r of filled) {
       const email = r.email.trim().toLowerCase()
       if (!isValidEmail(email)) { patch(r.key, { result: t('invite.invalidEmail') }); continue }
       if (r.name.trim().length > 80) { patch(r.key, { result: t('invite.invalidName') }); continue }
       try {
-        const res = await fetch('/api/invite', {
+        const res = await withAccessToken((token) => fetch('/api/invite', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token ?? ''}` },
           body: JSON.stringify({ email, full_name: r.name.trim(), role, project_ids: [projectId], locale: i18n.language.slice(0, 2) }),
-        })
+        }))
         const body = (await res.json().catch(() => ({}))) as { error?: string }
         if (res.ok) patch(r.key, { ok: true, result: t('invite.sent', { email }) })
         else if (res.status === 409) patch(r.key, { result: t('invite.emailTaken') })

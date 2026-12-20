@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { RefObject } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { stageLabel } from '../i18n/stageLabel'
@@ -8,6 +7,7 @@ import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { supabase } from '../lib/supabaseClient'
 import { resolvePhotoUrls } from '../lib/storage'
 import { withTimeout } from '../lib/withTimeout'
+import { latestAccessToken, withAccessToken } from '../lib/authToken'
 import { UNDO_WINDOW_MS, isReportReviewOn, queuePercents } from '../lib/reportReview'
 import { listLinks } from '../lib/linksApi'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
@@ -89,9 +89,12 @@ async function loadQueue(): Promise<QueueItem[]> {
   }))
 }
 
-/** `review_stage_report(p_report_id, p_confirm, p_note)` (migration 007) over fetch, so it also works with `keepalive` on pagehide. */
-function sendDecision(token: string | null, id: string, decision: 'confirm' | 'reject', note: string | null, keepalive = false) {
-  return fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/review_stage_report`, {
+/**
+ * `review_stage_report(p_report_id, p_confirm, p_note)` (migration 007) over fetch, so it also works with `keepalive` on pagehide.
+ * The token is read per send (and refreshed / retried on 401): a token kept from mount expires after an hour (QA R1-7).
+ */
+function sendDecision(id: string, decision: 'confirm' | 'reject', note: string | null, keepalive = false) {
+  const send = (token: string | null) => fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/review_stage_report`, {
     method: 'POST',
     keepalive,
     headers: {
@@ -100,7 +103,10 @@ function sendDecision(token: string | null, id: string, decision: 'confirm' | 'r
       Authorization: `Bearer ${token ?? import.meta.env.VITE_SUPABASE_ANON_KEY}`,
     },
     body: JSON.stringify({ p_report_id: id, p_confirm: decision === 'confirm', p_note: note }),
-  }).then((res) => { if (!res.ok) throw new Error(`review ${res.status}`) })
+  })
+  // The page is closing: no time to wait for a refresh, use the last token the auth client handed out.
+  const res = keepalive ? send(latestAccessToken()) : withAccessToken(send)
+  return res.then((r) => { if (!r.ok) throw new Error(`review ${r.status}`) })
 }
 
 function waitedHours(iso: string, now: number): number {
@@ -132,17 +138,12 @@ function ReviewQueue({ myId }: { myId: string | null }) {
   const [viewing, setViewing] = useState<QueueItem | null>(null)
   const [now, setNow] = useState(() => Date.now())
 
-  const token = useRef<string | null>(null)
   const touching = useRef(false)
   const statesRef = useRef(states)
   useEffect(() => { statesRef.current = states })
   // N on the undo bar updates only after the finger leaves the screen (03 §4.7, r2-Q7).
   const [shownCount, setShownCount] = useState(0)
   const [touchDown, setTouchDown] = useState(false)
-
-  useEffect(() => {
-    void supabase.auth.getSession().then(({ data }) => { token.current = data.session?.access_token ?? null })
-  }, [])
 
   useEffect(() => {
     let active = true
@@ -170,7 +171,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
 
   // After its 7 s window a confirmation is sent; the row then leaves (animated only when no finger is down).
   const finish = useCallback((id: string) => {
-    sendDecision(token.current, id, 'confirm', null)
+    sendDecision(id, 'confirm', null)
       .then(() => {
         const leave = () => {
           if (touching.current) { setTimeout(leave, 150); return }
@@ -212,7 +213,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
       setStates((cur) => ({ ...cur, ...sendingNow }))
       for (const id of ids) {
         early.add(id)
-        void sendDecision(token.current, id, 'confirm', null, true).then(() => {
+        void sendDecision(id, 'confirm', null, true).then(() => {
           const cur = readClosedEarly(); cur.delete(id); writeClosedEarly(cur)
           remove(id)
         }).catch(() => setStates((cur) => ({ ...cur, [id]: { kind: 'failed' } })))
@@ -375,7 +376,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
         )}
       </main>
 
-      <ReturnSheet item={returning} onClose={() => setReturning(null)} onSent={(id) => { setReturning(null); remove(id) }} token={token} />
+      <ReturnSheet item={returning} onClose={() => setReturning(null)} onSent={(id) => { setReturning(null); remove(id) }} />
 
       <PhotoViewer
         open={viewing !== null}
@@ -391,11 +392,10 @@ function ReviewQueue({ myId }: { myId: string | null }) {
 }
 
 /** review-return-reason (03 §4.8): reasons by one tap, main «Вернуть с этой причиной», «Отмена». */
-function ReturnSheet({ item, onClose, onSent, token }: {
+function ReturnSheet({ item, onClose, onSent }: {
   item: QueueItem | null
   onClose: () => void
   onSent: (id: string) => void
-  token: RefObject<string | null>
 }) {
   const { t } = useTranslation()
   const [reason, setReason] = useState<(typeof REASONS)[number] | null>(null)
@@ -413,7 +413,7 @@ function ReturnSheet({ item, onClose, onSent, token }: {
     setBusy(true)
     setFailed(false)
     try {
-      await sendDecision(token.current, item.id, 'reject', t(`review.returnReason.${reason}`))
+      await sendDecision(item.id, 'reject', t(`review.returnReason.${reason}`))
       onSent(item.id)
     } catch {
       setFailed(true)
