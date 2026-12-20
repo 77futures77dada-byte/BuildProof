@@ -7,7 +7,11 @@ import en from './locales/en.json'
 export const LOCALES = ['et', 'ru', 'en'] as const
 export type Locale = (typeof LOCALES)[number]
 
-export const FALLBACK_LOCALE: Locale = 'ru'
+/**
+ * Language for a browser that prefers none of ours (de, fi, …) and for missing
+ * keys. Estonian: the product is sold to Estonian firms (QA 2027-01 R1-28).
+ */
+export const FALLBACK_LOCALE: Locale = 'et'
 
 /** localStorage key holding the user's explicit language choice. */
 const STORAGE_KEY = 'buildproof.locale'
@@ -51,8 +55,19 @@ function detectBrowserLocale(): Locale | null {
   return null
 }
 
+/**
+ * Language fixed by the address: /en and /ru are the English and Russian
+ * landing pages (their link previews come from scripts/lib/meta-pages.mjs), so
+ * they open in that language whatever was stored or detected.
+ */
+export function pathLocale(pathname: string): Locale | null {
+  const m = /^\/(en|ru)\/?$/.exec(pathname)
+  return m && isLocale(m[1]) ? m[1] : null
+}
+
 function initialLocale(): Locale {
-  return getStoredLocale() ?? detectBrowserLocale() ?? FALLBACK_LOCALE
+  const fromPath = typeof location !== 'undefined' ? pathLocale(location.pathname) : null
+  return fromPath ?? getStoredLocale() ?? detectBrowserLocale() ?? FALLBACK_LOCALE
 }
 
 export function currentLocale(): Locale {
