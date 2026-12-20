@@ -39,7 +39,7 @@
 - `src/config/legal.ts`: company name, registry code, KMKR, address, phone, e-mail, founder name, hosting (Supabase region), e-mail provider, analytics («ei»), DPA date, deletion period in days. `src/config/founder.ts`.
 - The lawyer reads the four texts (list of points to check: liability cap, 48 h breach notice, retention periods, jurisdiction, transfers). Then `LEGAL_REVIEWED = true`.
 
-**Merge note.** `src/App.tsx` also changes in `claude/qa-fix-landing-truth` and `claude/qa-fix-meta-locale`; `src/pages/Login.tsx` also in landing-truth (footer). Lines are added side by side; keep both.
+**Merge.** This branch contains `claude/qa-fix-meta-locale` (imports and routes in `src/App.tsx`), merged in and resolved once; the legal pages also got their own tab title there (`src/lib/pageTitle.ts`). Every `claude/qa-fix-*` branch merges into main without conflicts in any order (checked: all 55 pairs with `git merge-tree`, and all branches merged forwards and backwards give the same tree; run-checks and all round 2 e2e pass on it). Merging the hubs first (`meta-locale`, `review-states`, `et-copy`) keeps the other PRs' diffs to their own theme.
 
 Not changed: SQL, RLS, `api/*`.
 
