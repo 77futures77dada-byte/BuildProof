@@ -934,5 +934,24 @@
       "project_paused": "Objekt on pausil, aruandeid ja märkeid vastu ei võeta. Omanik saab selle töösse tagasi võtta.",
       "active_project_limit": "Töös või pausil on juba 10 objekti. Lõpetage üks, et see tagasi võtta."
     }
+  },
+  "pageTitle": {
+    "landing": "BuildProof — ehitusobjekti käik fotode ja aruannetega",
+    "login": "Sisselogimine",
+    "dashboard": "Objektid",
+    "tariff": "Hind",
+    "review": "Ootavad kontrolli",
+    "overview": "Ülevaade",
+    "today": "Täna",
+    "stages": "Etapid",
+    "photos": "Fotod",
+    "tasks": "Ülesanded",
+    "issues": "Probleemid",
+    "settings": "Seaded",
+    "links": "Lingid",
+    "worker": "Aruande saatmine",
+    "client": "Objekti käik",
+    "access": "Ligipääsu taotlus",
+    "notFound": "Lehte ei leitud"
   }
 }
