@@ -54,6 +54,7 @@ If time is short, read these screens first:
 | Q5 | «(levi puudus)» for a report sent later because there was no signal: is it clear? | «levi puudus» |
 | Q6 | «Autor: {{name}}, Eesti» (the maker of the app) at the bottom of the sign-in and tariff pages: does it sound right? | «Autor: …» |
 | Q7 | «Mida me ei garanteeri» (what we do not promise): *garanteeri* or *luba*? *lubama* also means «allow». | *garanteeri* |
+| Q8 | Three labels were unclear to test readers: «Hind» (the tariff page; it shows the price and the trial), «Objekti mudel» (the 3D house on the overview), «Võta kõik tagasi ({{count}})» (undo all confirmations just made on the review page). Better words? | unchanged |
 
 ## 5. How to send changes back
 
