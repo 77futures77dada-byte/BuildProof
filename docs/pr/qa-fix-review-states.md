@@ -39,9 +39,7 @@
 
 **Waits for Codex** (`docs/qa/2027-01/codex-tasks.md`, C15): `company_can_write` in `worker_link_stages`; decision whether review and link revoke are allowed in read-only (now the triggers refuse both, so the UI keeps them off).
 
-**Merge notes.**
-- `src/pages/Review.tsx` also changes in `claude/qa-fix-review-token` (token per send). Keep its `withAccessToken` call inside `sendDecision` and this branch's `ReviewError` handling around it.
-- `src/components/links/LinkSection.tsx` changes in `claude/qa-fix-owner-first-10min` too; `src/pages/WorkerLink.tsx` in `claude/qa-fix-worker-send`; `src/pages/Dashboard.tsx` in `claude/qa-fix-owner-first-10min` and `claude/qa-fix-dashboard-states`; i18n files in all branches. Keep both sides.
+**Merge.** `claude/qa-fix-review-token`, `claude/qa-fix-worker-send`, `claude/qa-fix-owner-first-10min` and `claude/qa-fix-dashboard-states` contain this branch: the shared lines (`Review.tsx`, `WorkerLink.tsx`, `LinkSection.tsx`, `Dashboard.tsx`, `AccountBanners.tsx`, i18n) were resolved there once. Every `claude/qa-fix-*` branch merges into main without conflicts in any order (checked: all 55 pairs with `git merge-tree`, and all branches merged forwards and backwards give the same tree; run-checks and all round 2 e2e pass on it). Merging the hubs first (`meta-locale`, `review-states`, `et-copy`) keeps the other PRs' diffs to their own theme.
 
 Not changed: SQL, RLS, `api/*`.
 
