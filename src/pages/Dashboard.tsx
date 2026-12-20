@@ -17,6 +17,8 @@ import { FullPageSpinner } from '../components/Spinner'
 import { CreateProjectForm } from '../components/CreateProjectForm'
 import { ProjectListCard } from '../components/ProjectListCard'
 import { AttentionSummary } from '../components/AttentionSummary'
+import { usePendingReviews } from '../hooks/usePendingReviews'
+import { isReportReviewOn } from '../lib/reportReview'
 import { attentionItems, isoDay } from '../lib/attention'
 import { WorkerProjectCard } from '../components/WorkerProjectCard'
 import { ProfileNotConfigured } from './ProfileNotConfigured'
@@ -39,6 +41,14 @@ function groupProjects(projects: DashboardProject[]) {
   }
 }
 
+/** One line for the review queue: total, and the object when only one has waiting reports. */
+function reviewLine(pending: Map<string, number> | null, projects: DashboardProject[]) {
+  if (!pending || pending.size === 0) return null
+  const total = [...pending.values()].reduce((a, b) => a + b, 0)
+  const only = pending.size === 1 ? [...pending.keys()][0] : null
+  return { total, projectId: only, projectName: only ? projects.find((p) => p.id === only)?.name ?? null : null }
+}
+
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
@@ -55,6 +65,9 @@ export function Dashboard() {
   const navigate = useNavigate()
   const [creating, setCreating] = useState(false)
   const guard = useSignOutGuard(profile?.id, signOut)
+  // reports waiting for review, shown first in «Vajab tähelepanu» (R1-16)
+  const reviewer = isReportReviewOn() && (profile?.role === 'gc' || profile?.role === 'foreman')
+  const pending = usePendingReviews(reviewer)
 
   if (authLoading) return <FullPageSpinner />
 
@@ -154,7 +167,7 @@ export function Dashboard() {
         ) : (
           <>
             {/* «что горит» first: owner and foreman act on problems, not on percentages (review 2026-12) */}
-            {role === 'gc' || role === 'foreman' ? <AttentionSummary items={attentionItems(projects, isoDay(new Date()))} /> : null}
+            {role === 'gc' || role === 'foreman' ? <AttentionSummary items={attentionItems(projects, isoDay(new Date()))} review={reviewLine(pending, projects)} /> : null}
             {groups.active.length ? (
               <Group title={t('dashboard.groupActive')}>
                 {groups.active.map((p) => <li key={p.id}><ProjectListCard project={p} /></li>)}

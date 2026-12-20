@@ -343,6 +343,8 @@
     "choose": "Vali foto"
   },
   "attention": {
+    "review_one": "{{count}} aruanne ootab kontrolli",
+    "review_other": "{{count}} aruannet ootab kontrolli",
     "title": "Vajab tähelepanu",
     "allClear": "Kõik on korras: kiireid probleeme ja hilinenud töid pole.",
     "urgent_one": "{{count}} kiire probleem",
@@ -704,6 +706,11 @@
     }
   },
   "links": {
+    "showAgain": "Näita linki uuesti",
+    "whatsapp": "WhatsApp",
+    "sms": "SMS",
+    "closeAnyway": "Sulge ikkagi",
+    "notHanded": "Linki pole veel kopeeritud ega saadetud. Pärast lehe sulgemist seda enam ei näe.",
     "loading": "Laadime linke…",
     "state": {
       "active": "Kehtib",
@@ -721,7 +728,7 @@
     "daysLabel": "Kehtivus, päeva",
     "daysHint": "1 kuni {{max}}. Tavaliselt {{def}}.",
     "createdTitle": "Link on valmis",
-    "onceWarning": "Linki näidatakse üks kord. Kopeerige see kohe: hiljem seda enam ei näe, saab ainult uue luua.",
+    "onceWarning": "Linki ei salvestata. Kopeerige või saatke see kohe: pärast lehe sulgemist seda enam ei näe, saab ainult uue luua.",
     "linkLabel": "Link",
     "copy": "Kopeeri link",
     "share": "Jaga",
@@ -729,6 +736,7 @@
     "copied": "Link kopeeritud.",
     "copyFailed": "Kopeerimine ei õnnestunud. Valige link ja kopeerige käsitsi.",
     "worker": {
+      "shareText": "Tere, {{name}}! Selle lingiga saate saata objektilt fotoaruandeid. Kontot ega parooli pole vaja:",
       "title": "Tööliste lingid",
       "hint": "Tööline avab lingi telefonis ja saadab fotodega aruande. E-posti ega parooli pole vaja. Aegunud linki pikendada ei saa: looge uus.",
       "create": "Loo töölisele link",
@@ -740,6 +748,9 @@
       "revokeConfirm": "Link „{{name}}“ lakkab kohe töötamast. Juba saabunud aruanded jäävad alles."
     },
     "client": {
+      "shareText": "Tere! Selle lingiga näete objekti kinnitatud edenemist:",
+      "emptyWarning": "Tellija näeb ainult etappe, mille avate plokis „Mida tellija näeb“. Praegu pole ühtki avatud: tellija näeks tühja lehte.",
+      "chooseStages": "Vali, mida tellija näeb",
       "title": "Tellija lingid",
       "hint": "Tellija näeb ainult kinnitatud edenemist nende etappide kohta, mille allpool avad. Aegunud linki pikendada ei saa: looge uus.",
       "create": "Loo tellijale link",

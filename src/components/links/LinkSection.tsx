@@ -3,15 +3,40 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatDate, formatDateTimeSmart } from '../../lib/format'
 import {
-  DEFAULT_DAYS, LinksApiError, MAX_DAYS, clampDays, createLink, errorKey, linkState, linkUrl, listLinks, revokeLink,
+  DEFAULT_DAYS, LinksApiError, MAX_DAYS, clampDays, createLink, errorKey, linkState, linkUrl, listLinks, ownerClientView, revokeLink,
 } from '../../lib/linksApi'
 import type { CreatedLink, LinkKind, LinkRecord } from '../../lib/linksApi'
-import { Button, ConfirmDialog, Sheet, SkeletonRows, StatusChip, TextField, useOnline, MonoNums } from '../ui'
+import { Button, ConfirmDialog, Sheet, SkeletonRows, StatusChip, TextField, buttonClass, useOnline, MonoNums } from '../ui'
 import type { StatusKind } from '../ui'
 import { ErrorMessage } from '../ErrorMessage'
 
 const STATE_KIND: Record<ReturnType<typeof linkState>, StatusKind> = { active: 'accepted', expired: 'outdated', revoked: 'paused' }
 const codeOf = (err: unknown) => (err instanceof LinksApiError ? err.code : 'generic')
+
+/**
+ * Links made in this tab, by link id (QA 2027-01 R1-17): «Näita linki uuesti» until
+ * the page is closed or reloaded. Memory only — the token is never written to storage.
+ */
+const madeHere = new Map<string, CreatedLink>()
+
+/** Stages the client sees now (owner preview), so a client link is not sent to an empty page (R1-18). null = unknown. */
+function useClientVisibleCount(projectId: string, enabled: boolean): number | null {
+  const [count, setCount] = useState<number | null>(null)
+  useEffect(() => {
+    if (!enabled) return
+    let active = true
+    ownerClientView(projectId)
+      .then((d) => { if (active) setCount(d.stages.length) })
+      .catch(() => { if (active) setCount(null) })
+    return () => { active = false }
+  }, [projectId, enabled])
+  return enabled ? count : null
+}
+
+/** Scroll to «Mida tellija näeb» on the links page. */
+function goToVisibility() {
+  setTimeout(() => document.getElementById('client-visibility-title')?.scrollIntoView({ block: 'start' }), 0)
+}
 
 /** One link kind on the object: list, create (token shown once), revoke with confirmation. */
 export function LinkSection({ kind, projectId }: { kind: LinkKind; projectId: string }) {
@@ -34,6 +59,8 @@ export function LinkSection({ kind, projectId }: { kind: LinkKind; projectId: st
   }, [])
 
   const reload = useCallback(() => { setNow(Date.now()); setNonce((n) => n + 1) }, [])
+  // client link: how many stages the client would see — asked when a sheet opens, fresh each time
+  const clientVisible = useClientVisibleCount(projectId, kind === 'client' && (creating || created !== null))
 
   useEffect(() => {
     let active = true
@@ -96,9 +123,16 @@ export function LinkSection({ kind, projectId }: { kind: LinkKind; projectId: st
                   </p>
                 </div>
                 {state === 'active' ? (
-                  <Button variant="secondary" className="self-start lg:self-center" disabled={!online} onClick={() => { setRevokeError(null); setRevoking(link) }}>
-                    {t('links.revoke')}
-                  </Button>
+                  <div className="flex flex-wrap gap-3 lg:self-center">
+                    {madeHere.has(link.id) ? (
+                      <Button variant="secondary" data-link-show-again onClick={() => setCreated(madeHere.get(link.id) ?? null)}>
+                        {t('links.showAgain')}
+                      </Button>
+                    ) : null}
+                    <Button variant="secondary" disabled={!online} onClick={() => { setRevokeError(null); setRevoking(link) }}>
+                      {t('links.revoke')}
+                    </Button>
+                  </div>
                 ) : null}
               </li>
             )
@@ -110,10 +144,11 @@ export function LinkSection({ kind, projectId }: { kind: LinkKind; projectId: st
         kind={kind}
         projectId={projectId}
         open={creating}
+        clientVisible={clientVisible}
         onClose={() => setCreating(false)}
-        onCreated={(c) => { setCreating(false); setCreated(c); reload() }}
+        onCreated={(c) => { madeHere.set(c.link_id, c); setCreating(false); setCreated(c); reload() }}
       />
-      <CreatedLinkSheet kind={kind} created={created} onClose={() => setCreated(null)} />
+      <CreatedLinkSheet kind={kind} created={created} clientVisible={clientVisible} onClose={() => setCreated(null)} />
 
       <ConfirmDialog
         open={revoking !== null}
@@ -133,10 +168,11 @@ export function LinkSection({ kind, projectId }: { kind: LinkKind; projectId: st
   )
 }
 
-function CreateLinkSheet({ kind, projectId, open, onClose, onCreated }: {
+function CreateLinkSheet({ kind, projectId, open, clientVisible, onClose, onCreated }: {
   kind: LinkKind
   projectId: string
   open: boolean
+  clientVisible: number | null
   onClose: () => void
   onCreated: (c: CreatedLink) => void
 }) {
@@ -211,6 +247,7 @@ function CreateLinkSheet({ kind, projectId, open, onClose, onCreated }: {
           error={daysError ? t('links.error.invalid_expiry') : undefined}
           onChange={(e) => { setDays(e.target.value); setDaysError(false) }}
         />
+        {kind === 'client' && clientVisible === 0 ? <ClientEmptyWarning /> : null}
         {!online ? <p className="m-0 text-body font-medium text-fg" data-offline-hint>{t('links.offline')}</p> : null}
         {failed ? <p role="alert" className="m-0 text-body font-medium text-fg">{failed}</p> : null}
       </form>
@@ -218,23 +255,49 @@ function CreateLinkSheet({ kind, projectId, open, onClose, onCreated }: {
   )
 }
 
-/** The only time the token is on screen: copy or share, then it is gone (kept in memory only). */
-function CreatedLinkSheet({ kind, created, onClose }: { kind: LinkKind; created: CreatedLink | null; onClose: () => void }) {
+/** No stage is open to the client yet: the link would show an empty page (R1-18). */
+function ClientEmptyWarning() {
+  const { t } = useTranslation()
+  return (
+    <p data-client-empty-warning role="status" className="m-0 rounded-card border border-warn-border bg-warn-bg p-3 text-body font-medium text-fg">
+      {t('links.client.emptyWarning')}
+    </p>
+  )
+}
+
+/**
+ * The token on screen: copy, share (with a ready text), WhatsApp or SMS. Kept in this
+ * tab's memory for «Näita linki uuesti». Before the link was handed on, every way out
+ * shows a warning and only «Sulge ikkagi» closes (R1-17): «Back» on Android included.
+ */
+function CreatedLinkSheet({ kind, created, clientVisible, onClose }: {
+  kind: LinkKind
+  created: CreatedLink | null
+  clientVisible: number | null
+  onClose: () => void
+}) {
   const { t } = useTranslation()
   const [copied, setCopied] = useState<'ok' | 'failed' | null>(null)
+  const [handed, setHanded] = useState(false)
+  const [asked, setAsked] = useState(false)
   const [openFor, setOpenFor] = useState<string | null>(null)
   const key = created?.link_id ?? null
   if (key !== openFor) {
     setOpenFor(key)
     setCopied(null)
+    setHanded(false)
+    setAsked(false)
   }
   const url = created ? linkUrl(kind, created.token, window.location.origin) : ''
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+  const text = t(`links.${kind}.shareText`, { name: created?.display_name ?? '' })
+  const message = `${text} ${url}`
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(url)
       setCopied('ok')
+      setHanded(true)
     } catch {
       setCopied('failed')
     }
@@ -242,14 +305,26 @@ function CreatedLinkSheet({ kind, created, onClose }: { kind: LinkKind; created:
 
   async function share() {
     try {
-      await navigator.share({ title: t(`links.${kind}.shareTitle`), url })
+      await navigator.share({ title: t(`links.${kind}.shareTitle`), text, url })
+      setHanded(true)
     } catch { /* cancelled */ }
+  }
+
+  /**
+   * Every way out of the sheet. Before the link was copied or sent, only «Sulge ikkagi»
+   * (`force`) closes; «Valmis», «Sulge», Esc, backdrop and «Back» show the warning.
+   */
+  function requestClose(force = false, then?: () => void): boolean {
+    if (!handed && !force) { setAsked(true); return false }
+    onClose()
+    then?.()
+    return true
   }
 
   return (
     <Sheet
       open={created !== null}
-      onClose={onClose}
+      onClose={() => requestClose()}
       title={t('links.createdTitle')}
       history
       name={`created-${kind}-link`}
@@ -257,7 +332,22 @@ function CreatedLinkSheet({ kind, created, onClose }: { kind: LinkKind; created:
         <div className="flex flex-col gap-3">
           <Button variant="primary" block onClick={() => void copy()}>{t('links.copy')}</Button>
           {canShare ? <Button variant="secondary" block onClick={() => void share()}>{t('links.share')}</Button> : null}
-          <Button variant="secondary" block onClick={onClose}>{t('links.done')}</Button>
+          <div className="grid grid-cols-2 gap-3">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-link-whatsapp
+              onClick={() => setHanded(true)}
+              className={buttonClass({ variant: 'secondary', block: true })}
+            >
+              {t('links.whatsapp')}
+            </a>
+            <a href={`sms:?&body=${encodeURIComponent(message)}`} data-link-sms onClick={() => setHanded(true)} className={buttonClass({ variant: 'secondary', block: true })}>
+              {t('links.sms')}
+            </a>
+          </div>
+          <Button variant="secondary" block onClick={() => requestClose(asked)}>{asked && !handed ? t('links.closeAnyway') : t('links.done')}</Button>
         </div>
       }
     >
@@ -275,6 +365,19 @@ function CreatedLinkSheet({ kind, created, onClose }: { kind: LinkKind; created:
         </label>
         {copied ? (
           <p role="status" className="m-0 text-body font-medium text-fg">{t(copied === 'ok' ? 'links.copied' : 'links.copyFailed')}</p>
+        ) : null}
+        {asked && !handed ? (
+          <p role="alert" data-link-not-copied className="m-0 rounded-card border border-warn-border bg-warn-bg p-3 text-body font-medium text-fg">
+            {t('links.notHanded')}
+          </p>
+        ) : null}
+        {kind === 'client' && clientVisible === 0 ? (
+          <>
+            <ClientEmptyWarning />
+            <Button variant="secondary" className="self-start" data-link-to-visibility onClick={() => requestClose(false, goToVisibility)}>
+              {t('links.client.chooseStages')}
+            </Button>
+          </>
         ) : null}
       </div>
     </Sheet>

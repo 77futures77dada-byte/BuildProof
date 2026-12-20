@@ -2,8 +2,9 @@
 // sheet (src/components/links/LinkSection.tsx). This check creates a worker
 // and a client link on the fixture stand and fails if that sheet does not
 // open, does not show the token, or closes by itself. It also checks that the
-// sheet then closes with «Готово» and with the system Back, leaving no stale
-// history entry behind (one Back = one sheet).
+// sheet, once the link is copied, closes with «Готово» and with the system Back,
+// leaving no stale history entry behind (one Back = one sheet). Before the copy
+// both only warn (QA 2027-01 R1-17; tests/e2e/qa-2027-01/r2-owner-first-10min.test.mjs).
 //
 // Regression: the create sheet closed in the same render as the token sheet
 // opened; its deferred history.back() popped the token sheet's new history
@@ -49,6 +50,7 @@ for (const [kind, width, close] of CASES) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch, locale: 'ru-RU' })
   await installFixtures(ctx, { as: 'gc' })
   await installLinksOwnerMocks(ctx)
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base })
   const page = await ctx.newPage()
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -74,6 +76,9 @@ for (const [kind, width, close] of CASES) {
     const url = await created.locator('input[readonly]').inputValue()
     if (!url.includes(`fixture-token-${kind}-`)) failures.push(`${where}: no token in the link field («${url}»)`)
 
+    // QA 2027-01 R1-17: before the link is copied or sent, «Готово» and Back only warn; copy it first
+    await created.locator('footer button').first().click()
+    await created.locator('[role="status"]').first().waitFor({ timeout: 3000 }).catch(() => {})
     if (close === 'done') await created.locator('footer button').last().click()
     else await page.goBack({ waitUntil: 'commit' }).catch(() => {})
     await page.waitForTimeout(500)
