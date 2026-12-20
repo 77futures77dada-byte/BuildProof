@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { WriteLockNote } from '../components/AccountBanners'
+import { useProjectWriteLock } from '../hooks/useWriteLock'
+import type { WriteLock } from '../lib/writeLock'
 import { useAuth } from '../hooks/useAuth'
 import { useIssues } from '../hooks/useIssues'
 import type { IssueItem } from '../hooks/useIssues'
@@ -35,6 +38,7 @@ export function Issues() {
   const canManage = profile ? MANAGER_ROLES.has(profile.role) : false
 
   const { issues, loading, error, reload, updateStatus } = useIssues(id)
+  const lock = useProjectWriteLock()
   // ?focus=urgent: opened from the project list / «что горит» summary
   const [params, setParams] = useSearchParams()
 
@@ -48,6 +52,7 @@ export function Issues() {
       updateStatus={updateStatus}
       canCreate={canCreate}
       canManage={canManage}
+      lock={lock}
       focusUrgent={params.get('focus') === 'urgent'}
       onShowAll={() => setParams({}, { replace: true })}
     />
@@ -62,7 +67,8 @@ export function IssuesView({
   reload,
   updateStatus,
   canCreate,
-  canManage,
+  canManage: canManageRole,
+  lock = null,
   focusUrgent = false,
   onShowAll,
 }: {
@@ -74,12 +80,15 @@ export function IssuesView({
   updateStatus: (id: string, status: IssueStatus) => Promise<void>
   canCreate: boolean
   canManage: boolean
+  /** Trial over / object paused or completed: nothing can be saved, say so before any tap (R1-9). */
+  lock?: WriteLock | null
   /** Show only urgent open issues (when there are any), with a way back to all. */
   focusUrgent?: boolean
   onShowAll?: () => void
 }) {
   const { t } = useTranslation()
   const [showForm, setShowForm] = useState(false)
+  const canManage = canManageRole && !lock
 
   const allActive = issues
     .filter((i) => i.status !== 'resolved')
@@ -96,7 +105,10 @@ export function IssuesView({
       <NetBar />
       <h2 className="m-0 text-h2 font-medium text-fg">{t('issues.title')}</h2>
       {canCreate ? (
-        <Button variant="primary" block onClick={() => setShowForm(true)} className="sm:w-auto sm:self-start"><WarningIcon />{t('issues.create')}</Button>
+        <>
+          <Button variant="primary" block disabled={!!lock} aria-describedby={lock ? 'issues-lock' : undefined} onClick={() => setShowForm(true)} className="sm:w-auto sm:self-start"><WarningIcon />{t('issues.create')}</Button>
+          <WriteLockNote lock={lock} id="issues-lock" />
+        </>
       ) : null}
 
       {loading ? (
@@ -136,7 +148,7 @@ export function IssuesView({
         </>
       )}
 
-      <Sheet open={canCreate && showForm} onClose={() => setShowForm(false)} title={t('issues.formHeading')} history name="issue-form">
+      <Sheet open={canCreate && !lock && showForm} onClose={() => setShowForm(false)} title={t('issues.formHeading')} history name="issue-form">
         {projectId ? (
           <IssueForm projectId={projectId} onCancel={() => setShowForm(false)} onCreated={() => { setShowForm(false); reload() }} />
         ) : null}

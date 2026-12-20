@@ -112,7 +112,9 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   const status = load.state === 'ready' ? load.data.project_status : null
   // The link check says the link no longer works: nothing is sent with it.
   const loadDead = load.state === 'error' && isDeadLinkCode(load.code)
-  const blocked = loadDead ? 'dead' : status === 'paused' || status === 'completed' ? status : null
+  // Trial over (owner decision 2): known from the link check (Codex C15) — reports wait on the phone, nothing uploads.
+  const readOnlyKnown = load.state === 'ready' && load.data.company_can_write === false
+  const blocked = loadDead ? 'dead' : status === 'paused' || status === 'completed' ? status : readOnlyKnown ? 'read_only' : null
   const q = useLinkDrafts(token, owner, projectId, load.state === 'ready' ? load.data.worker_name : null, load.state === 'ready', blocked)
 
   const stagesInFlight = useRef(false)
@@ -192,6 +194,8 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   }, [notice])
 
   const data = load.state === 'ready' ? load.data : null
+  // …or from a send the server refused as `company_read_only` (before C15): same screen, the queue keeps retrying.
+  const readOnly = blocked === 'read_only' || q.drafts.some((d) => d.state !== 'sent' && d.lastError === 'read_only')
   const authAnswer = q.drafts.some((d) => d.lastError === 'auth')
   const invalid = loadDead || authAnswer
   // A send was refused as «link no longer works» while the page showed the link as fine: ask the link check,
@@ -258,6 +262,11 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
         </section>
       ) : null}
       {/* paused / completed only: a dead link says so in its own message, the object state is unknown then */}
+      {!invalid && readOnly && blocked !== 'paused' && blocked !== 'completed' ? (
+        <p data-link-project-state="read_only" role="status" className="m-0 flex items-start gap-2 rounded-card border border-warn-border bg-warn-bg p-4 text-field font-medium text-fg">
+          <StatusIcon kind="paused" className="mt-0.5" />{t('workerLink.readOnlyBanner')}
+        </p>
+      ) : null}
       {!invalid && (blocked === 'paused' || blocked === 'completed') ? (
         <p data-link-project-state={blocked} role="status" className="m-0 flex items-start gap-2 rounded-card border border-warn-border bg-warn-bg p-4 text-field font-medium text-fg">
           <StatusIcon kind="paused" className="mt-0.5" />{t(blocked === 'paused' ? 'workerLink.pausedBanner' : 'workerLink.completedBanner')}

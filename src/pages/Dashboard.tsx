@@ -9,7 +9,8 @@ import { isProfileConfigured } from '../lib/profile'
 import { isGateOpen, staleness } from '../lib/freshness'
 import { useSignOutGuard } from '../components/report/SignOutDraftsConfirm'
 import { AppHeader } from '../components/AppHeader'
-import { AccountSummary, ReadOnlyBanner } from '../components/AccountBanners'
+import { AccountSummary, ReadOnlyBanner, WriteLockNote } from '../components/AccountBanners'
+import { useWriteLock } from '../hooks/useWriteLock'
 import { ContactLines } from '../components/ContactLines'
 import { Button, EmptyState, Skeleton } from '../components/ui'
 import { ErrorMessage } from '../components/ErrorMessage'
@@ -68,6 +69,8 @@ export function Dashboard() {
   // reports waiting for review, shown first in «Vajab tähelepanu» (R1-16)
   const reviewer = isReportReviewOn() && (profile?.role === 'gc' || profile?.role === 'foreman')
   const pending = usePendingReviews(reviewer)
+  // trial over: a new object cannot be saved — the button is off with the reason (R1-9)
+  const lock = useWriteLock()
 
   if (authLoading) return <FullPageSpinner />
 
@@ -99,7 +102,12 @@ export function Dashboard() {
           title={t('dashboard.empty.title')}
           text={t('dashboard.empty.step1')}
           who={gateOpen ? t('dashboard.empty.step2Open') : t('dashboard.empty.step2')}
-          action={<Button onClick={() => setCreating(true)}>{t('dashboard.empty.action')}</Button>}
+          action={(
+            <div className="flex flex-col gap-2">
+              <Button disabled={!!lock} aria-describedby={lock ? 'dashboard-lock' : undefined} onClick={() => setCreating(true)}>{t('dashboard.empty.action')}</Button>
+              <WriteLockNote lock={lock} id="dashboard-lock" />
+            </div>
+          )}
         />
       )
     }
@@ -131,13 +139,14 @@ export function Dashboard() {
             {isWorker ? t('dashboard.pickProject') : t('dashboard.title')}
           </h1>
           {isGc && !creating && !empty ? (
-            <Button variant="secondary" onClick={() => setCreating(true)}>
+            <Button variant="secondary" disabled={!!lock} aria-describedby={lock ? 'dashboard-lock' : undefined} onClick={() => setCreating(true)}>
               {t('dashboard.createProject')}
             </Button>
           ) : null}
         </div>
+        {isGc && !creating && !empty ? <WriteLockNote lock={lock} id="dashboard-lock" /> : null}
 
-        {isGc && creating ? (
+        {isGc && creating && !lock ? (
           <CreateProjectForm
             companyId={profile.company_id ?? ''}
             onCancel={() => setCreating(false)}
