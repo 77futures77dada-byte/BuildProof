@@ -1,0 +1,37 @@
+# Раунд 2 · прогресс (для продолжения после обрыва)
+
+Рабочие каталоги:
+- docs: `scratchpad/qa` на ветке `claude/qa-docs-r1` (отчёты r1, e2e, этот файл); сервер origin/main с фикстурами :4317.
+- fixes: `scratchpad/r2` (node_modules — junction на qa), ветки `claude/qa-fix-*` от origin/main 72fc486; сборка `sh scratchpad/dbg/build.sh` → `scratchpad/dist-r2`, сервер :4318 (`node scratchpad/dbg/serve.mjs 4318` читает диск — после сборки не перезапускать).
+- Начало каждой ветки: `git checkout -q -b claude/qa-fix-<тема> origin/main` (один раз правки легли на чужую ветку — проверять `git branch --show-current` до первой правки).
+- Тест «до»: QA_BASE=http://127.0.0.1:4317, «после»: QA_BASE=http://127.0.0.1:4318.
+- Регрессия каждой ветки: `tests/e2e/qa-2027-01/r2-<тема>.test.mjs` (самодостаточный, без _setup.mjs) + unit в src.
+- Скриншоты: `docs/qa/2027-01/r2/shots/<тема>/` в самой ветке, ссылки в PR по SHA. PR body: `docs/pr/qa-fix-<тема>.md`.
+- test-log-claude.md в ветках НЕ меняем (иначе 13 конфликтов): таблица run-checks идёт в PR body, разделы собираются в `scratchpad/dbg/log-<тема>.md` и в конце дописываются в test-log одним коммитом в `claude/qa-docs-r1`.
+
+## Решения владельца (2026-12-20, раунд 2)
+1. Регистрация закрыта; все «Alusta» → экран «Taotle ligipääsu» с формой (имя, фирма, телефон, e-mail, число объектов) + контакты founder.ts; заявка не теряется (без бэкенда: mailto/tel + копирование + черновик; Codex — таблица заявок).
+2. После триала read-only: действия отключены заранее с причиной и «Jätkamiseks võtke ühendust»; рабочему — экран «объект временно не принимает отчёты».
+3. Оплата: месячный arve, перевод. Текст «Pärast prooviperioodi saadame arve: 29 € objekti kohta kuus, kuni 99 € + KM». Триал до 23:59 Europe/Tallinn 30-го дня, показать дату и время.
+4. Заказчику только проверенный (взвешенный) %; фронт не использует иное. Сервер — Codex (R1-21).
+5. Роль client-аккаунта убрать из фронта; сервер — Codex C1.
+6. Прораб не управляет ссылками; приглашение прораба по e-mail.
+7. С лендинга убрать всё, чего нет (push, письма, прогноз, отказ одной кнопкой, экспорт); таблица docs/qa/2027-01/r2-landing-claims.md.
+
+## Ветки
+| # | ветка | статус | PR |
+|---|---|---|---|
+| 0 | claude/qa-docs-r1 | pushed (d80eec4, 3d8d6fd: e2e стабилен, run.mjs; полный прогон 175/166/0/9 todo) | /pull/new/claude/qa-docs-r1 |
+| 1 | claude/qa-fix-review-token | pushed (R1-7; e2e 2/2 fail→pass; checks PASS) | /pull/new/claude/qa-fix-review-token |
+| 2 | claude/qa-fix-landing-truth | commit 2d8be48; ждёт run-checks, PR-текст, push | |
+| 3 | claude/qa-fix-meta-locale | | |
+| 4 | claude/qa-fix-legal-pages | | |
+| 5 | claude/qa-fix-security-headers | | |
+| 6 | claude/qa-fix-worker-send | | |
+| 7 | claude/qa-fix-review-states | | |
+| 8 | claude/qa-fix-owner-first-10min | | |
+| 9 | claude/qa-fix-dashboard-states | | |
+| 10 | claude/qa-fix-client-page | | |
+| 11 | claude/qa-fix-et-copy | | |
+| 12 | claude/qa-fix-perf-a11y | | |
+| 13 | claude/qa-fix-export-ui | ждёт Codex C10 | |
