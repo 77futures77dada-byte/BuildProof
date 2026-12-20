@@ -148,14 +148,19 @@ async function queueOneThenRetry(page, ctx) {
   await sheet(page).getByRole('button', { name: '+10' }).click()
   await sheet(page).locator('footer button').last().click()
   await page.getByText(tr('et', 'workerLink.queueTitle', { count: 1 })).waitFor({ timeout: 8000 })
+  // The app saves the draft first and retries on its own right after a failure, so keep the
+  // "network" down until the retry button is on screen; otherwise the auto-retry delivers it first.
+  const retry = page.getByRole('button', { name: /Saada uuesti/ }).first()
+  await retry.waitFor({ timeout: 15000 })
   down = false
-  await page.getByRole('button', { name: /Saada uuesti/ }).first().click()
+  await retry.click()
   await page.getByText(tr('et', 'workerLink.queueTitle', { count: 1 })).waitFor({ state: 'detached', timeout: 15000 })
   return () => calls
 }
 test('/w report: network failure queues the report on the phone; "Send again" delivers it (queue empties, 2nd request sent)', () => withPage({ device: 'pixel7', locale: 'et', links: {} }, async ({ page, ctx }) => {
   const calls = await queueOneThenRetry(page, ctx)
-  assert.equal(calls(), 2)
+  // 1 failed send + any automatic retries while offline + the delivered one
+  assert.ok(calls() >= 2, `submit calls ${calls()}`)
 }))
 test('/w report: after a successful retry the "saved on phone, not sent" notice goes away', { todo: 'QA-05-7 stale "Salvestatud telefoni, saatmata" after the queued report was delivered' }, () => withPage({ device: 'pixel7', locale: 'et', links: {} }, async ({ page, ctx }) => {
   await queueOneThenRetry(page, ctx)

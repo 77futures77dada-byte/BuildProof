@@ -8,7 +8,8 @@ plus per-test `context.route(...)` overrides. Nothing touches production.
 
 ```
 # fixture build must already be served (default http://127.0.0.1:4317)
-node --test "tests/e2e/qa-2027-01/*.test.mjs"        # all files (Node 24 does not accept a bare directory)
+node tests/e2e/qa-2027-01/run.mjs                    # all files, at most 2 at a time (QA_CONCURRENCY=1 for a busy machine)
+node --test "tests/e2e/qa-2027-01/*.test.mjs"        # all files, one per CPU core (Node 24 does not accept a bare directory)
 node --test tests/e2e/qa-2027-01/worker-link.test.mjs   # one area
 QA_BASE=http://127.0.0.1:4400 CHROME_PATH=... node --test --test-concurrency=3 "tests/e2e/qa-2027-01/*.test.mjs"
 ```

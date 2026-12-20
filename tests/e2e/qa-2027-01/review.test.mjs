@@ -75,8 +75,8 @@ test('review: queue load error (500) is reported, not shown as empty queue', () 
 
 test('review: loading state (3 s) shows something while waiting', () => withPage({ locale: 'et', as: 'gc', owner: {}, setup: (ctx) => delaySupabase(ctx, 3000) }, async ({ page }) => {
   await go(page, '/review', { wait: 'commit' })
-  await page.waitForTimeout(1500)
-  assert.ok(await page.locator('[role="status"], [aria-busy="true"]').count() > 0, 'blank while loading')
+  // the REST answer is held for 3 s, so a busy/status marker must show up well before that
+  await page.locator('[role="status"], [aria-busy="true"]').first().waitFor({ timeout: 2500 })
 }))
 
 test('review: long project and stage names (130 chars) do not overflow on pixel7', async () => {
