@@ -3,6 +3,7 @@ import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { stageLabel } from '../i18n/stageLabel'
 import { useAuth } from '../hooks/useAuth'
+import { markReadOnly, useAccount } from '../hooks/useAccount'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion'
 import { supabase } from '../lib/supabaseClient'
 import { resolvePhotoUrls } from '../lib/storage'
@@ -10,11 +11,13 @@ import { withTimeout } from '../lib/withTimeout'
 import { latestAccessToken, withAccessToken } from '../lib/authToken'
 import { UNDO_WINDOW_MS, isReportReviewOn, queuePercents } from '../lib/reportReview'
 import { listLinks } from '../lib/linksApi'
+import { ReviewError, reviewFailureFrom, reviewFailureOf, writeLockOf } from '../lib/writeLock'
+import type { ReviewFailure, WriteLock } from '../lib/writeLock'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { SettingsMenu } from '../components/SettingsMenu'
 import { Spinner } from '../components/Spinner'
 import { ErrorMessage } from '../components/ErrorMessage'
-import { ReadOnlyBanner } from '../components/AccountBanners'
+import { ReadOnlyBanner, WriteLockNote } from '../components/AccountBanners'
 import { SmallReportsConfirm } from '../components/review/SmallReportsConfirm'
 import { Button, FilterChips, NetBar, PhotoViewer, Sheet, StatusChip, UndoBar, buttonClass, cx, useOnline, MonoNums } from '../components/ui'
 
@@ -23,6 +26,8 @@ interface QueueItem {
   id: string
   projectId: string
   projectName: string
+  /** active / paused / completed: a paused or completed object takes no decisions (R1-9). */
+  projectStatus: string | null
   stageName: string
   /** null for a worker-link report (no account behind it). */
   reporterId: string | null
@@ -35,11 +40,16 @@ interface QueueItem {
   photoUrl: string | null
 }
 
-type RowState = { kind: 'ready' } | { kind: 'confirmed'; at: number } | { kind: 'sending' } | { kind: 'collapsing' } | { kind: 'failed' }
+type RowState = { kind: 'ready' } | { kind: 'confirmed'; at: number } | { kind: 'sending' } | { kind: 'collapsing' }
+  | { kind: 'failed'; failure: ReviewFailure }
+  /** Somebody else decided first (`report_not_reviewable`): say so, then the row leaves. */
+  | { kind: 'gone' }
 
 const REASONS = ['tooHigh', 'unclear', 'wrongStage'] as const
 const CLOSED_EARLY_KEY = 'buildproof.review.closedEarly'
 const COLLAPSE_MS = 250
+/** How long «a colleague already reviewed it» stays before the row leaves. */
+const GONE_MS = 4000
 
 function readClosedEarly(): Set<string> {
   try { return new Set(JSON.parse(sessionStorage.getItem(CLOSED_EARLY_KEY) ?? '[]') as string[]) } catch { return new Set() }
@@ -51,14 +61,14 @@ function writeClosedEarly(ids: Set<string>) {
 async function loadQueue(): Promise<QueueItem[]> {
   const { data, error } = await supabase
     .from('stage_reports')
-    .select('id, project_id, reporter_id, worker_link_id, old_percent, new_percent, previous_confirmed_percent, claimed_percent, created_at, projects(name), project_stages(stage_templates(name)), photos(storage_path)')
+    .select('id, project_id, reporter_id, worker_link_id, old_percent, new_percent, previous_confirmed_percent, claimed_percent, created_at, projects(name, status), project_stages(stage_templates(name)), photos(storage_path)')
     .eq('status', 'pending')
     .order('created_at', { ascending: true })
   if (error) throw error
   type Row = {
     id: string; project_id: string; reporter_id: string | null; worker_link_id?: string | null; created_at: string
     old_percent?: number | null; new_percent?: number | null; previous_confirmed_percent?: number | null; claimed_percent?: number | null
-    projects: { name: string } | null
+    projects: { name: string; status?: string | null } | null
     project_stages: { stage_templates: { name: string } | null } | null
     photos: { storage_path: string }[] | null
   }
@@ -79,6 +89,7 @@ async function loadQueue(): Promise<QueueItem[]> {
     id: r.id,
     projectId: r.project_id,
     projectName: r.projects?.name ?? '',
+    projectStatus: r.projects?.status ?? null,
     stageName: r.project_stages?.stage_templates?.name ?? '',
     reporterId: r.reporter_id,
     fromLink: !!r.worker_link_id,
@@ -93,7 +104,7 @@ async function loadQueue(): Promise<QueueItem[]> {
  * `review_stage_report(p_report_id, p_confirm, p_note)` (migration 007) over fetch, so it also works with `keepalive` on pagehide.
  * The token is read per send (and refreshed / retried on 401): a token kept from mount expires after an hour (QA R1-7).
  */
-function sendDecision(id: string, decision: 'confirm' | 'reject', note: string | null, keepalive = false) {
+async function sendDecision(id: string, decision: 'confirm' | 'reject', note: string | null, keepalive = false): Promise<void> {
   const send = (token: string | null) => fetch(`${import.meta.env.VITE_SUPABASE_URL}/rest/v1/rpc/review_stage_report`, {
     method: 'POST',
     keepalive,
@@ -104,9 +115,15 @@ function sendDecision(id: string, decision: 'confirm' | 'reject', note: string |
     },
     body: JSON.stringify({ p_report_id: id, p_confirm: decision === 'confirm', p_note: note }),
   })
-  // The page is closing: no time to wait for a refresh, use the last token the auth client handed out.
-  const res = keepalive ? send(latestAccessToken()) : withAccessToken(send)
-  return res.then((r) => { if (!r.ok) throw new Error(`review ${r.status}`) })
+  let res: Response
+  try {
+    // The page is closing: no time to wait for a refresh, use the last token the auth client handed out.
+    res = await (keepalive ? send(latestAccessToken()) : withAccessToken(send))
+  } catch {
+    throw new ReviewError('network')
+  }
+  // the RPC names why (company_read_only, project_paused, report_not_reviewable …): keep it for the words on screen
+  if (!res.ok) throw new ReviewError(reviewFailureOf(res.status, await res.text().catch(() => '')))
 }
 
 function waitedHours(iso: string, now: number): number {
@@ -137,6 +154,11 @@ function ReviewQueue({ myId }: { myId: string | null }) {
   const [returning, setReturning] = useState<QueueItem | null>(null)
   const [viewing, setViewing] = useState<QueueItem | null>(null)
   const [now, setNow] = useState(() => Date.now())
+  const { canWrite } = useAccount()
+  // Objects the server reported as paused / completed in this session (state changed after the queue loaded).
+  const [lockedProjects, setLockedProjects] = useState<Record<string, WriteLock>>({})
+  const itemsRef = useRef(items)
+  useEffect(() => { itemsRef.current = items })
 
   const touching = useRef(false)
   const statesRef = useRef(states)
@@ -169,6 +191,26 @@ function ReviewQueue({ myId }: { myId: string | null }) {
     setItems((list) => list.filter((x) => x.id !== id))
   }, [])
 
+  // A refused decision says why (R1-9): trial over / object paused or completed → the row is locked with the
+  // reason, nothing to retry; a colleague decided first → say so, the row leaves; anything else → retry.
+  const refused = useCallback((id: string, err: unknown) => {
+    const failure = reviewFailureFrom(err)
+    const back = () => setStates((s) => { const n = { ...s }; delete n[id]; return n })
+    if (failure === 'read_only') { markReadOnly(); back(); return }
+    if (failure === 'paused' || failure === 'completed') {
+      const projectId = itemsRef.current.find((x) => x.id === id)?.projectId
+      if (projectId) setLockedProjects((m) => ({ ...m, [projectId]: failure }))
+      back()
+      return
+    }
+    if (failure === 'not_reviewable') {
+      setStates((s) => ({ ...s, [id]: { kind: 'gone' } }))
+      setTimeout(() => remove(id), GONE_MS)
+      return
+    }
+    setStates((s) => ({ ...s, [id]: { kind: 'failed', failure } }))
+  }, [remove])
+
   // After its 7 s window a confirmation is sent; the row then leaves (animated only when no finger is down).
   const finish = useCallback((id: string) => {
     sendDecision(id, 'confirm', null)
@@ -181,8 +223,8 @@ function ReviewQueue({ myId }: { myId: string | null }) {
         }
         leave()
       })
-      .catch(() => setStates((s) => ({ ...s, [id]: { kind: 'failed' } })))
-  }, [reduced, remove])
+      .catch((err: unknown) => refused(id, err))
+  }, [reduced, remove, refused])
 
   useEffect(() => {
     const confirmed = Object.entries(states).filter(([, s]) => s.kind === 'confirmed') as [string, { kind: 'confirmed'; at: number }][]
@@ -216,7 +258,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
         void sendDecision(id, 'confirm', null, true).then(() => {
           const cur = readClosedEarly(); cur.delete(id); writeClosedEarly(cur)
           remove(id)
-        }).catch(() => setStates((cur) => ({ ...cur, [id]: { kind: 'failed' } })))
+        }).catch((err: unknown) => refused(id, err))
       }
       writeClosedEarly(early)
     }
@@ -228,7 +270,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
       window.removeEventListener('pagehide', flush)
       flush()
     }
-  }, [pendingIds, remove])
+  }, [pendingIds, remove, refused])
 
   useEffect(() => {
     const down = () => { touching.current = true; setTouchDown(true) }
@@ -258,7 +300,9 @@ function ReviewQueue({ myId }: { myId: string | null }) {
   const filter = params.get('project') ?? 'all'
   const visible = items.filter((i) => filter === 'all' || i.projectId === filter)
   const isOwn = (i: QueueItem) => i.reporterId !== null && i.reporterId === myId
-  const topId = visible.find((i) => (states[i.id]?.kind ?? 'ready') === 'ready' && !isOwn(i))?.id
+  // Known before any tap (owner decision 2): no write → «Kinnita» / «Saada tagasi» off, with the reason.
+  const lockOf = (i: QueueItem) => writeLockOf(canWrite, lockedProjects[i.projectId] ?? i.projectStatus)
+  const topId = visible.find((i) => (states[i.id]?.kind ?? 'ready') === 'ready' && !isOwn(i) && !lockOf(i))?.id
 
   return (
     <div className="min-h-dvh bg-page text-fg">
@@ -303,6 +347,8 @@ function ReviewQueue({ myId }: { myId: string | null }) {
               const state = states[item.id] ?? { kind: 'ready' }
               const own = isOwn(item)
               const ready = loaded.has(item.id) || !item.photoUrl
+              const lock = lockOf(item)
+              const lockId = `review-lock-${item.id}`
               return (
                 <li
                   key={item.id}
@@ -349,21 +395,29 @@ function ReviewQueue({ myId }: { myId: string | null }) {
                       ) : null}
                       {own ? (
                         <p className="m-0 text-body font-medium">{t('review.ownJump')}</p>
+                      ) : state.kind === 'gone' ? (
+                        <p role="status" data-review-gone className="m-0 text-body font-medium">{t('review.failure.not_reviewable')}</p>
                       ) : state.kind === 'confirmed' || state.kind === 'sending' || state.kind === 'collapsing' ? (
                         <StatusChip kind="verified" className="self-start">{t('review.confirmedRow')}</StatusChip>
                       ) : (
                         <>
-                          {state.kind === 'failed' ? <p role="alert" className="m-0 text-body font-medium">{t('common.unexpectedError')}</p> : null}
+                          {state.kind === 'failed' ? (
+                            <p role="alert" data-review-failure={state.failure} className="m-0 text-body font-medium">
+                              {t(state.failure === 'network' || state.failure === 'auth' ? `review.failure.${state.failure}` : 'common.unexpectedError')}
+                            </p>
+                          ) : null}
+                          <WriteLockNote lock={lock} id={lockId} />
                           <div className="flex justify-between gap-4">
                             <Button
                               variant={item.id === topId ? 'primary' : 'secondary'}
                               size="md"
-                              disabled={!ready || !online}
+                              disabled={!ready || !online || !!lock}
+                              aria-describedby={lock ? lockId : undefined}
                               onClick={() => confirm(item)}
                             >
                               {t('review.confirm')}
                             </Button>
-                            <Button variant="secondary" disabled={!online} onClick={() => setReturning(item)}>{t('review.return')}</Button>
+                            <Button variant="secondary" disabled={!online || !!lock} aria-describedby={lock ? lockId : undefined} onClick={() => setReturning(item)}>{t('review.return')}</Button>
                           </div>
                         </>
                       )}
@@ -376,7 +430,12 @@ function ReviewQueue({ myId }: { myId: string | null }) {
         )}
       </main>
 
-      <ReturnSheet item={returning} onClose={() => setReturning(null)} onSent={(id) => { setReturning(null); remove(id) }} />
+      <ReturnSheet
+        item={returning}
+        onClose={() => setReturning(null)}
+        onSent={(id) => { setReturning(null); remove(id) }}
+        onRefused={(id, err) => { setReturning(null); refused(id, err) }}
+      />
 
       <PhotoViewer
         open={viewing !== null}
@@ -392,31 +451,35 @@ function ReviewQueue({ myId }: { myId: string | null }) {
 }
 
 /** review-return-reason (03 §4.8): reasons by one tap, main «Вернуть с этой причиной», «Отмена». */
-function ReturnSheet({ item, onClose, onSent }: {
+function ReturnSheet({ item, onClose, onSent, onRefused }: {
   item: QueueItem | null
   onClose: () => void
   onSent: (id: string) => void
+  /** Refused for a reason the row shows (trial over, object paused / completed, decided by a colleague). */
+  onRefused: (id: string, err: unknown) => void
 }) {
   const { t } = useTranslation()
   const [reason, setReason] = useState<(typeof REASONS)[number] | null>(null)
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failed, setFailed] = useState<ReviewFailure | null>(null)
   const [openFor, setOpenFor] = useState<string | null>(null)
   if ((item?.id ?? null) !== openFor) {
     setOpenFor(item?.id ?? null)
     setReason(null)
-    setFailed(false)
+    setFailed(null)
   }
 
   async function send() {
     if (!item || !reason) return
     setBusy(true)
-    setFailed(false)
+    setFailed(null)
     try {
       await sendDecision(item.id, 'reject', t(`review.returnReason.${reason}`))
       onSent(item.id)
-    } catch {
-      setFailed(true)
+    } catch (err) {
+      const failure = reviewFailureFrom(err)
+      if (failure === 'network' || failure === 'auth' || failure === 'other') setFailed(failure)
+      else onRefused(item.id, err)
     } finally {
       setBusy(false)
     }
@@ -454,7 +517,11 @@ function ReturnSheet({ item, onClose, onSent }: {
             {t(`review.returnReason.${r}`)}
           </button>
         ))}
-        {failed ? <p role="alert" className="m-0 text-body font-medium">{t('common.unexpectedError')}</p> : null}
+        {failed ? (
+          <p role="alert" data-review-failure={failed} className="m-0 text-body font-medium">
+            {t(failed === 'other' ? 'common.unexpectedError' : `review.failure.${failed}`)}
+          </p>
+        ) : null}
       </div>
     </Sheet>
   )

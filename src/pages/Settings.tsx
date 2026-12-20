@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { WriteLockNote } from '../components/AccountBanners'
+import { useProjectWriteLock } from '../hooks/useWriteLock'
 import { useAuth } from '../hooks/useAuth'
 import { useProjectAccessSettings } from '../hooks/useProjectAccessSettings'
 import type { AccessRow } from '../hooks/useProjectAccessSettings'
@@ -40,6 +42,8 @@ export function Settings() {
   const [notice, setNotice] = useState<string | null>(null)
   const [codeFor, setCodeFor] = useState<AccessRow | null>(null)
   const [now] = useState(() => Date.now())
+  // trial over / object paused or completed: access changes are refused by the server — hide them, say why (R1-9)
+  const lock = useProjectWriteLock()
 
   useEffect(() => {
     if (hash === '#invite' && !loading) document.getElementById('invite')?.scrollIntoView()
@@ -87,6 +91,7 @@ export function Settings() {
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-3">
             <h2 className="m-0 text-h2 font-medium text-fg">{t('people.title')}</h2>
+            <WriteLockNote lock={lock} />
             {people.length === 0 ? (
               <p className="m-0 rounded-card border border-dashed border-line p-5 text-body text-fg">
                 {gateOpen ? t('people.emptyOpen') : hasLegalContact() ? t('people.emptyClosed') : t('people.emptyClosedNoContact')}
@@ -99,7 +104,7 @@ export function Settings() {
                     row={row}
                     variant="on-project"
                     silent={focusSilent && isSilent(row, now)}
-                    onRemove={(r) => { setRemoveError(false); setRemoving(r) }}
+                    onRemove={lock ? undefined : (r) => { setRemoveError(false); setRemoving(r) }}
                     onSendCode={gateOpen ? setCodeFor : undefined}
                     sendCodeLabel={focusSilent && isSilent(row, now) ? t('people.sendCodeAgain') : undefined}
                   />
@@ -115,7 +120,7 @@ export function Settings() {
                 <p className="m-0 text-body text-fg">{t('known.hint')}</p>
                 <ul className="m-0 flex flex-col p-0">
                   {known.map((row) => (
-                    <MemberAccessRow key={row.userId} row={row} variant="in-company" onAdd={add} />
+                    <MemberAccessRow key={row.userId} row={row} variant="in-company" onAdd={lock ? undefined : add} />
                   ))}
                 </ul>
               </div>
@@ -281,6 +286,7 @@ function InviteForm({ projectId, known, onAddKnown, onInvited }: {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const online = useOnline()
+  const lock = useProjectWriteLock()
   const [role, setRole] = useState<'worker' | 'foreman'>('worker')
   const [rows, setRows] = useState<InviteRow[]>([{ key: 0, name: '', email: '' }])
   const [busy, setBusy] = useState(false)
@@ -303,7 +309,7 @@ function InviteForm({ projectId, known, onAddKnown, onInvited }: {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
-    if (!filled.length || blocked) return
+    if (!filled.length || blocked || lock) return
     setBusy(true)
     for (const r of filled) {
       const email = r.email.trim().toLowerCase()
@@ -399,7 +405,8 @@ function InviteForm({ projectId, known, onAddKnown, onInvited }: {
           {done ? t('people.inviteMore') : t('invite.addRow')}
         </Button>
       ) : null}
-      <Button type="submit" variant="primary" block loading={busy} disabled={!online || !filled.length || blocked}>
+      <WriteLockNote lock={lock} id="invite-lock" />
+      <Button type="submit" variant="primary" block loading={busy} disabled={!online || !filled.length || blocked || !!lock} aria-describedby={lock ? 'invite-lock' : undefined}>
         {filled.length > 1
           ? t(role === 'foreman' ? 'invite.submitForemen' : 'invite.submitWorkers', { count: filled.length })
           : t(role === 'foreman' ? 'invite.submitForeman' : 'invite.submitWorker')}
