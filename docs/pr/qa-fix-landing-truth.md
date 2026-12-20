@@ -45,7 +45,7 @@ Run: fixture build served at `QA_BASE`, then `node --test tests/e2e/qa-2027-01/r
 
 **Waits for Codex.** C14 in `docs/qa/2027-01/codex-tasks.md`: `access_requests` table and `POST /api/access-request`. Until then the request lives in the visitor's browser until they send it.
 
-**Merge note.** `src/App.tsx` also changes in `claude/qa-fix-meta-locale` (routes `/en`, `/ru`); both add lines next to each other, the conflict is two route lines to keep.
+**Merge.** This branch contains `claude/qa-fix-meta-locale` (routes in `src/App.tsx`) and `claude/qa-fix-et-copy` (sign-up texts in `en.json`), merged in and resolved once. Every `claude/qa-fix-*` branch merges into main without conflicts in any order (checked: all 55 pairs with `git merge-tree`, and all branches merged forwards and backwards give the same tree; run-checks and all round 2 e2e pass on it). Merging the hubs first (`meta-locale`, `review-states`, `et-copy`) keeps the other PRs' diffs to their own theme.
 
 Not changed: SQL, RLS, `api/*`.
 
