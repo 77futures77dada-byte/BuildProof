@@ -14,6 +14,8 @@ import { TaskForm } from '../components/TaskForm'
 import { TaskCard } from '../components/TaskCard'
 import { StageMarkSheet } from '../components/report/StageMarkSheet'
 import { TaskIcon } from '../components/icons'
+import { WriteLockNote } from '../components/AccountBanners'
+import { useProjectWriteLock } from '../hooks/useWriteLock'
 
 const MANAGER_ROLES = new Set(['gc', 'foreman'])
 
@@ -40,13 +42,15 @@ function TasksView({ projectId, manager }: { projectId: string | undefined; mana
   const { options: stageOptions } = useStageOptions(manager ? projectId : undefined)
   const { stages, commitPercent } = useProjectStages(manager ? projectId : undefined)
 
+  const lock = useProjectWriteLock()
   const [showForm, setShowForm] = useState(false)
   const [markStageId, setMarkStageId] = useState<string | null>(null)
   const marking = stages.find((s) => s.id === markStageId) ?? null
 
   const active = tasks.filter((x) => x.status !== 'done').sort(byDeadline)
   const done = tasks.filter((x) => x.status === 'done')
-  const variant = manager ? 'manager' : 'readonly'
+  // trial over / object paused or completed: cards read-only, «new task» off with the reason (R1-9)
+  const variant = manager && !lock ? 'manager' : 'readonly'
 
   const card = (task: TaskItem) => (
     <TaskCard
@@ -65,7 +69,10 @@ function TasksView({ projectId, manager }: { projectId: string | undefined; mana
       <NetBar />
       <h2 className="m-0 text-h2 font-medium text-fg">{t('tasks.title')}</h2>
       {manager ? (
-        <Button variant="primary" block onClick={() => setShowForm(true)} className="sm:w-auto sm:self-start"><TaskIcon />{t('tasks.create')}</Button>
+        <>
+          <Button variant="primary" block disabled={!!lock} aria-describedby={lock ? 'tasks-lock' : undefined} onClick={() => setShowForm(true)} className="sm:w-auto sm:self-start"><TaskIcon />{t('tasks.create')}</Button>
+          <WriteLockNote lock={lock} id="tasks-lock" />
+        </>
       ) : null}
 
       {loading ? (
@@ -91,7 +98,7 @@ function TasksView({ projectId, manager }: { projectId: string | undefined; mana
         </>
       )}
 
-      <Sheet open={manager && showForm} onClose={() => setShowForm(false)} title={t('tasks.formHeading')} history name="task-form">
+      <Sheet open={manager && !lock && showForm} onClose={() => setShowForm(false)} title={t('tasks.formHeading')} history name="task-form">
         {projectId ? (
           <TaskForm projectId={projectId} onCancel={() => setShowForm(false)} onCreated={() => { setShowForm(false); reload() }} />
         ) : null}

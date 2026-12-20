@@ -584,6 +584,11 @@
     "current": "Praegu valitud"
   },
   "review": {
+    "failure": {
+      "not_reviewable": "Kolleeg on selle aruande juba üle vaadanud.",
+      "network": "Ühendus katkes, otsust ei saadetud. Proovige uuesti.",
+      "auth": "Sessioon aegus, otsust ei saadetud. Laadige leht uuesti."
+    },
     "title": "Ootavad kontrolli",
     "allProjects": "Kõik objektid",
     "checkN": "Kontrolli {{count}}",
@@ -799,6 +804,7 @@
     "halfDoneContinue": "Jätka aruannet",
     "notImage": "See fail ei ole foto. Valige foto.",
     "sendingPercent": "Saadame… {{percent}}%",
+    "readOnlyBanner": "Objekt ei võta ajutiselt aruandeid vastu. Aruanne jääb telefoni ja läheb teele, kui töö jätkub.",
     "title": "Aruanded lingi kaudu",
     "stagesTitle": "Etapid",
     "noStages": "Objektil pole veel etappe.",
@@ -919,6 +925,13 @@
     }
   },
   "account": {
+    "contactContinue": "Jätkamiseks võtke ühendust",
+    "contactSubject": "BuildProof: jätkamine pärast prooviaega",
+    "lock": {
+      "read_only": "Prooviaeg on läbi: muudatusi ei salvestata.",
+      "paused": "Objekt on pausil: muudatusi ei salvestata.",
+      "completed": "Objekt on lõpetatud: muudatusi ei salvestata."
+    },
     "readOnly": {
       "title": "Prooviaeg on läbi, firma on ainult lugemisrežiimis.",
       "owner": "Objektid, fotod ja aruanded on nähtavad, kuid uusi aruandeid, märkeid ja muudatusi ei salvestata. Jätkamiseks võtke meiega ühendust.",

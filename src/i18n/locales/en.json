@@ -584,6 +584,11 @@
     "current": "Selected now"
   },
   "review": {
+    "failure": {
+      "not_reviewable": "A colleague has already reviewed this report.",
+      "network": "The connection dropped, the decision was not sent. Try again.",
+      "auth": "The session expired, the decision was not sent. Reload the page."
+    },
     "title": "Reports to review",
     "allProjects": "All sites",
     "checkN": "Check {{count}}",
@@ -799,6 +804,7 @@
     "halfDoneContinue": "Continue the report",
     "notImage": "This file is not a photo. Choose a photo.",
     "sendingPercent": "Sending… {{percent}}%",
+    "readOnlyBanner": "This site is not accepting reports for now. Your report stays on the phone and goes out when work resumes.",
     "title": "Reports by link",
     "stagesTitle": "Stages",
     "noStages": "This site has no stages yet.",
@@ -919,6 +925,13 @@
     }
   },
   "account": {
+    "contactContinue": "Contact us to continue",
+    "contactSubject": "BuildProof: continuing after the trial",
+    "lock": {
+      "read_only": "The trial is over: changes are not saved.",
+      "paused": "The site is paused: changes are not saved.",
+      "completed": "The site is completed: changes are not saved."
+    },
     "readOnly": {
       "title": "The trial is over, the firm is read-only.",
       "owner": "Sites, photos and reports stay visible, but new reports, marks and changes are not saved. Contact us to continue.",

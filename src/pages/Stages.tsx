@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { WriteLockNote } from '../components/AccountBanners'
+import { useProjectWriteLock } from '../hooks/useWriteLock'
 import type { TFunction } from 'i18next'
 import { stageLabel } from '../i18n/stageLabel'
 import { useAuth } from '../hooks/useAuth'
@@ -31,6 +33,7 @@ export function Stages() {
   const { stages, loading, error, reload, commitPercent, historyToken } = useProjectStages(id)
   const marks = useLastMarks(id, historyToken)
   const [marking, setMarking] = useState<EditableStage | null>(null)
+  const lock = useProjectWriteLock()
 
   const role = profile?.role
   const manager = role === 'gc' || role === 'foreman'
@@ -43,6 +46,7 @@ export function Stages() {
     <section className="flex flex-col gap-4">
       <NetBar />
       <h2 className="m-0 text-h2 font-medium text-fg">{t('stages.title')}</h2>
+      {manager || worker ? <WriteLockNote lock={lock} id="stages-lock" /> : null}
 
       {stages.length === 0 ? (
         <p className="m-0 rounded-card border border-dashed border-line p-5 text-body text-fg">
@@ -58,6 +62,8 @@ export function Stages() {
               <Button
                 data-stage-mark=""
                 variant="secondary"
+                disabled={!!lock}
+                aria-describedby={lock ? 'stages-lock' : undefined}
                 aria-label={t('stages.markFor', { stage: name })}
                 onClick={() => (manager ? setMarking(stage) : navigate(`/project/${id}/today?stage=${stage.id}`))}
               >

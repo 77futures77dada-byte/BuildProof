@@ -3,13 +3,17 @@ import { useAccount } from '../hooks/useAccount'
 import { useAuth } from '../hooks/useAuth'
 import { formatGb } from '../lib/account'
 import { legalContact } from '../lib/emailGate'
+import { writeLockKey } from '../lib/writeLock'
+import type { WriteLock } from '../lib/writeLock'
+import { ContactLines } from './ContactLines'
 import { buttonClass, MonoNums, StatusIcon } from './ui'
 
 /**
  * «Только чтение» (persona audit 1.5): the trial is over, nothing new is saved.
  * Shown on every screen where people write (dashboard, project tabs, review).
- * The owner gets «Написать о продолжении» when legal.ts has an e-mail; others
- * are told to ask the owner. DOM hook: `[data-read-only]`.
+ * Every role gets «Jätkamiseks võtke ühendust» with the BuildProof contact
+ * (owner decision 2, QA 2027-01): e-mail first, then phone, else the contact
+ * page. DOM hook: `[data-read-only]`.
  */
 export function ReadOnlyBanner() {
   const { t } = useTranslation()
@@ -17,20 +21,47 @@ export function ReadOnlyBanner() {
   const { canWrite } = useAccount()
   if (canWrite !== false) return null
   const owner = profile?.role === 'gc'
-  const { email, phone } = legalContact()
   return (
     <section data-read-only role="status" className="flex flex-col gap-3 rounded-card border border-warn-border bg-warn-bg p-4 text-fg">
       <p className="m-0 flex items-start gap-2 text-field font-medium">
         <StatusIcon kind="paused" className="mt-0.5" />{t('account.readOnly.title')}
       </p>
       <p className="m-0 text-body">{t(owner ? 'account.readOnly.owner' : 'account.readOnly.team')}</p>
-      {owner && email ? (
-        <a href={`mailto:${email}`} className={buttonClass({ variant: 'secondary' }, 'self-start')}>{t('tariff.contact')}</a>
-      ) : owner && phone ? (
-        <p className="m-0 text-body"><MonoNums text={t('account.readOnly.phone', { phone })} /></p>
-      ) : null}
+      <ContactToContinue />
     </section>
   )
+}
+
+/**
+ * «Jätkamiseks võtke ühendust»: one main button (mailto with a subject, or
+ * tel:, or the contact page) and the contact lines from src/config/legal.ts.
+ * A production build fails while legal.ts is empty (check-placeholders), so
+ * the contact page fallback is only reached in fixture builds.
+ * DOM hook: `[data-contact-continue]`.
+ */
+export function ContactToContinue() {
+  const { t } = useTranslation()
+  const { email, phone } = legalContact()
+  const href = email
+    ? `mailto:${email}?subject=${encodeURIComponent(t('account.contactSubject'))}`
+    : phone ? `tel:${phone.replace(/\s+/g, '')}` : '/kontakt'
+  return (
+    <div data-contact-continue className="flex flex-col gap-2">
+      <a href={href} className={buttonClass({ variant: 'primary' }, 'self-start')}>{t('account.contactContinue')}</a>
+      <ContactLines />
+    </div>
+  )
+}
+
+/**
+ * One line next to a disabled action: why it cannot be saved now (trial over,
+ * object paused or completed). `id` lets the button point at it with
+ * aria-describedby. DOM hook: `[data-write-lock]`.
+ */
+export function WriteLockNote({ lock, id, className = '' }: { lock: WriteLock | null; id?: string; className?: string }) {
+  const { t } = useTranslation()
+  if (!lock) return null
+  return <p id={id} data-write-lock={lock} className={`m-0 text-body font-medium text-fg ${className}`}>{t(writeLockKey(lock))}</p>
 }
 
 /**

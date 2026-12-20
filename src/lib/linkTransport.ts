@@ -18,6 +18,8 @@ export interface WorkerLinkStages {
   project_status?: LinkProjectStatus | string | null
   /** Migration 014: when this link stops working (ISO). */
   expires_at?: string | null
+  /** Codex C15: false = the firm's trial is over (read-only); the page says so before any photo is sent. */
+  company_can_write?: boolean | null
 }
 export interface LinkPhoto { path: string; url: string | null }
 export type WorkerReportStatus = 'accepted' | 'pending' | 'confirmed' | 'rejected' | 'returned' | string
