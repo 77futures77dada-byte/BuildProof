@@ -44,7 +44,7 @@ Run: fixture build served at `QA_BASE` as static files (vite preview), then `nod
 
 **Waits for Codex.** R1-28 server side: an invite without `locale` writes `ru` into the profile (`api/invite.ts`, C11).
 
-**Merge note.** `src/App.tsx` also changes in `claude/qa-fix-landing-truth` (route `/access`) and `claude/qa-fix-legal-pages` (legal routes); `vercel.json` also changes in `claude/qa-fix-security-headers` (headers). Each conflict is lines added side by side: keep both. `pageTitle` already has a title for `/access`.
+**Merge.** `claude/qa-fix-landing-truth`, `claude/qa-fix-legal-pages` and `claude/qa-fix-security-headers` contain this branch: the shared lines in `src/App.tsx` and `vercel.json` were resolved there once. Every `claude/qa-fix-*` branch merges into main without conflicts in any order (checked: all 55 pairs with `git merge-tree`, and all branches merged forwards and backwards give the same tree; run-checks and all round 2 e2e pass on it). Merging the hubs first (`meta-locale`, `review-states`, `et-copy`) keeps the other PRs' diffs to their own theme.
 
 Not changed: SQL, RLS, `api/*`.
 
