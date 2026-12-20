@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ThemeRoot } from './components/ui/ThemeRoot'
 import { AppLoading } from './components/AppLoading'
+import { PageTitle } from './components/PageTitle'
 import { LEGAL_ALIASES, LEGAL_DOC_IDS, LEGAL_PATHS } from './features/legal/paths'
 
 // The public landing and the signed-in app are separate chunks: visitors on `/`
@@ -17,9 +18,13 @@ const LegalPage = lazy(() => import('./features/legal/LegalPage'))
 export default function App() {
   return <BrowserRouter>
     <ThemeRoot>
+      <PageTitle />
       <Suspense fallback={<AppLoading />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          {/* English and Russian landing: own link preview (vercel.json → dist/meta), language from the path (i18n pathLocale) */}
+          <Route path="/en" element={<LandingPage />} />
+          <Route path="/ru" element={<LandingPage />} />
           <Route path="/w" element={<WorkerLinkPage />} />
           <Route path="/c" element={<ClientViewPage />} />
           {LEGAL_DOC_IDS.flatMap((doc) => [LEGAL_PATHS[doc], LEGAL_ALIASES[doc]].map((path) => (
