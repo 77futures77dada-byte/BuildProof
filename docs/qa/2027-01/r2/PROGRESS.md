@@ -23,8 +23,8 @@
 |---|---|---|---|
 | 0 | claude/qa-docs-r1 | pushed (d80eec4, 3d8d6fd: e2e стабилен, run.mjs; полный прогон 175/166/0/9 todo) | /pull/new/claude/qa-docs-r1 |
 | 1 | claude/qa-fix-review-token | pushed (R1-7; e2e 2/2 fail→pass; checks PASS) | /pull/new/claude/qa-fix-review-token |
-| 2 | claude/qa-fix-landing-truth | commit 2d8be48; ждёт run-checks, PR-текст, push | |
-| 3 | claude/qa-fix-meta-locale | | |
+| 2 | claude/qa-fix-landing-truth | pushed (R1-1, R1-4, R1-5, R1-32; e2e 0/7→7/7, unit 5; checks PASS) | /pull/new/claude/qa-fix-landing-truth |
+| 3 | claude/qa-fix-meta-locale | в работе: worktree `scratchpad/r3` | |
 | 4 | claude/qa-fix-legal-pages | | |
 | 5 | claude/qa-fix-security-headers | | |
 | 6 | claude/qa-fix-worker-send | | |
