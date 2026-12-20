@@ -26,7 +26,8 @@ describe('error codes → draft errors and texts', () => {
     expect(linkDraftErrorKey('project_paused')).toBe('linkPage.error.projectPaused')
     expect(classifyLinkError(new LinkApiError('total_photo_size_exceeded', 413))).toBe('photo_invalid')
     expect(classifyLinkError(new LinkApiError('decrease_reason_required', 400))).toBe('comment_required')
-    expect(classifyLinkError(new LinkApiError('photo_upload_failed', 500))).toBe('network')
+    // QA 2027-01 R1-14: a 5xx is the server, not the phone's network
+    expect(classifyLinkError(new LinkApiError('photo_upload_failed', 500))).toBe('server')
     expect(classifyLinkError(new LinkApiError('request_failed', 400))).toBe('other')
   })
   it('invalid link → «ask the owner for a new one» text', () => {

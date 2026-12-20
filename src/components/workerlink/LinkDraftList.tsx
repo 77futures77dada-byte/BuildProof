@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { isUnsent, manualRetryable, needsWorker, resolveStale } from '../../lib/drafts'
 import type { Draft, SendOutcome } from '../../lib/drafts'
 import { linkDraftErrorKey } from '../../lib/linkTransport'
+import { useUploadProgress } from './useUploadProgress'
 import { stageLabel } from '../../i18n/stageLabel'
 import { Button, StatusIcon } from '../ui'
 import { removeLinkDraft, saveLinkDraft } from './useLinkDrafts'
@@ -66,7 +67,7 @@ export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow, can
                   <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">{stageLabel(d.stageName)} · {d.newPercent}%</p>
                   <p aria-live="polite" className="m-0 flex items-center gap-2 text-body font-medium">
                     <StatusIcon kind={sending ? 'sending' : d.state === 'stale' ? 'stale' : d.state === 'unknown' ? 'unknown' : 'queued'} />
-                    {sending ? t('workerLink.state.sending')
+                    {sending ? <SendingLabel draftId={d.draftId} />
                       : d.state === 'stale' ? t('send.stale', { percent: d.stalePercent ?? 0 })
                       : t('workerLink.state.queued')}
                   </p>
@@ -147,4 +148,11 @@ export function OtherObjectDrafts({ drafts }: { drafts: Draft[] }) {
       </ul>
     </section>
   )
+}
+
+/** «Saadan… 40%» while the photos go up; plain «Saadan…» before the first byte. */
+function SendingLabel({ draftId }: { draftId: string }) {
+  const { t } = useTranslation()
+  const percent = useUploadProgress(draftId)
+  return <>{percent === null ? t('workerLink.state.sending') : t('workerLink.sendingPercent', { percent })}</>
 }

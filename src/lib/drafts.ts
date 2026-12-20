@@ -44,6 +44,10 @@ export type DraftError =
   | 'photo_missing'
   /** Worker link: this report id already belongs to another object (client_request_id_conflict); never sent with this link. */
   | 'other_project'
+  /** The server failed (5xx): not the phone's network. Retried on the usual schedule (QA 2027-01 R1-14). */
+  | 'server'
+  /** The firm's photo storage is full (storage_limit_exceeded / company_storage_limit_exceeded): the owner has to act; retried every 10 min. */
+  | 'storage_full'
   | 'other'
 
 export interface Draft {
@@ -97,9 +101,20 @@ export function draftStoragePath(projectId: string, stageId: string, draftId: st
   return `${projectId}/${stageId}/${draftId}.jpg`
 }
 
+/**
+ * Report id = client_request_id, which the server checks as a UUID. Phones
+ * without crypto.randomUUID (iOS < 15.4, plain http) get a v4 UUID built from
+ * getRandomValues, or Math.random as a last resort (QA 2027-01 R1-36).
+ */
 export function newDraftId(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
-  return `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  const b = new Uint8Array(16)
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') crypto.getRandomValues(b)
+  else for (let i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256)
+  b[6] = (b[6] & 0x0f) | 0x40 // version 4
+  b[8] = (b[8] & 0x3f) | 0x80 // variant 10xx
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
 }
 
 export function isPhotoOnly(d: Pick<Draft, 'seenPercent' | 'newPercent'>): boolean {
@@ -315,9 +330,16 @@ export function manualRetryable(d: Draft): boolean {
   return !needsWorker(d) || (d.state !== 'stale' && (d.lastError === 'read_only' || d.lastError === 'project_completed'))
 }
 
-/** A paused-object draft tried less than PAUSED_RETRY_MS ago: wait, do not upload its photos again yet. */
+/**
+ * Answers that a retry in 15 s cannot change: a paused object, the hourly report
+ * limit, a full photo storage. Such a draft waits PAUSED_RETRY_MS between tries
+ * instead of uploading its photos again every few seconds (QA 2027-01 R1-14).
+ */
+const HOLD_ERRORS: ReadonlySet<DraftError> = new Set<DraftError>(['project_paused', 'rate_limit', 'storage_full'])
+
+/** A held draft (paused object, rate limit, full storage) tried less than PAUSED_RETRY_MS ago: wait, do not upload its photos again yet. */
 export function pausedHold(d: Draft, now: number): boolean {
-  return d.lastError === 'project_paused' && d.lastAttemptAt !== null && now - d.lastAttemptAt < PAUSED_RETRY_MS
+  return d.lastError !== null && HOLD_ERRORS.has(d.lastError) && d.lastAttemptAt !== null && now - d.lastAttemptAt < PAUSED_RETRY_MS
 }
 
 export interface SendableOptions {
@@ -359,6 +381,8 @@ export async function flushQueue(
     // Read-only firm: every other draft would be refused the same way (a link and a
     // signed-in user both belong to one firm, so one answer covers the whole queue).
     if (r.result === 'failed' && r.error === 'read_only') break
+    // hourly limit or full storage: the same answer waits for every other draft; do not upload their photos now
+    if (r.result === 'failed' && (r.error === 'rate_limit' || r.error === 'storage_full')) break
     // paused or completed object: its other drafts wait without uploading their photos
     if (r.result === 'failed' && (r.error === 'project_paused' || r.error === 'project_completed')) paused.add(d.projectId)
   }

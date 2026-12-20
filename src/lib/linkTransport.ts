@@ -86,6 +86,18 @@ export const DECREASE_REASONS: readonly DecreaseReason[] = ['rework', 'count_err
 
 /** No answer within 20 s = `unknown` (01 §3.4), same as the app transport. */
 const ANSWER_MS = 20_000
+/** Upload speed assumed for the report timeout: a weak 3G uplink (QA 2027-01 R1-11). */
+const SLOW_UPLINK_BYTES_PER_S = 20_000
+const MAX_ANSWER_MS = 5 * 60_000
+
+/**
+ * Time to wait for an answer to a request with `bytes` of body: 20 s plus the
+ * upload at a weak 3G speed, at most 5 min. Three photos (~1.5 MB as base64)
+ * get ~95 s instead of the 20 s that never let them through on a slow network.
+ */
+export function answerMsFor(bytes: number): number {
+  return Math.min(MAX_ANSWER_MS, ANSWER_MS + Math.ceil((Math.max(0, bytes) / SLOW_UPLINK_BYTES_PER_S) * 1000))
+}
 
 export class LinkApiError extends Error {
   readonly code: string
@@ -100,9 +112,9 @@ export class LinkApiError extends Error {
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 
-async function call<T>(path: string, token: string, init: RequestInit = {}, f: FetchLike = fetch): Promise<T> {
+async function call<T>(path: string, token: string, init: RequestInit = {}, f: FetchLike = fetch, answerMs = ANSWER_MS): Promise<T> {
   const ctrl = typeof AbortController === 'undefined' ? null : new AbortController()
-  const timer = setTimeout(() => ctrl?.abort(), ANSWER_MS)
+  const timer = setTimeout(() => ctrl?.abort(), answerMs)
   let res: Response
   try {
     res = await f(path, {
@@ -149,8 +161,36 @@ export interface SubmitBody {
   photos: { content_type: string; base64: string }[]
 }
 
-export function submitWorkerReport(token: string, body: SubmitBody, f?: FetchLike): Promise<WorkerLinkSubmitResult> {
-  return call<WorkerLinkSubmitResult>('/api/worker-link-submit', token, { method: 'POST', body: JSON.stringify(body) }, f)
+/** Upload progress of the report being sent: bytes sent of total. */
+export type UploadProgress = (sent: number, total: number) => void
+
+export function submitWorkerReport(token: string, body: SubmitBody, f?: FetchLike, onProgress?: UploadProgress): Promise<WorkerLinkSubmitResult> {
+  const json = JSON.stringify(body)
+  // Real upload progress needs XMLHttpRequest (fetch has none); tests pass their own fetch.
+  if (!f && onProgress && typeof XMLHttpRequest !== 'undefined') return xhrPost<WorkerLinkSubmitResult>('/api/worker-link-submit', token, json, onProgress)
+  return call<WorkerLinkSubmitResult>('/api/worker-link-submit', token, { method: 'POST', body: json }, f, answerMsFor(json.length))
+}
+
+/** POST with upload progress; same errors as `call` (timeout by body size, network, API code). */
+function xhrPost<T>(path: string, token: string, json: string, onProgress: UploadProgress): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', path)
+    xhr.setRequestHeader('Content-Type', 'application/json')
+    xhr.setRequestHeader('Authorization', `Bearer ${token}`)
+    xhr.timeout = answerMsFor(json.length)
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded, e.total) }
+    xhr.ontimeout = () => reject(new LinkApiError('timeout', 0))
+    xhr.onerror = () => reject(new LinkApiError('network', 0))
+    xhr.onabort = () => reject(new LinkApiError('network', 0))
+    xhr.onload = () => {
+      let data: (T & { error?: string }) | null = null
+      try { data = JSON.parse(xhr.responseText) as T & { error?: string } } catch { data = null }
+      if (xhr.status >= 200 && xhr.status < 300) resolve((data ?? {}) as T)
+      else reject(new LinkApiError(typeof data?.error === 'string' ? data.error : `http_${xhr.status}`, xhr.status))
+    }
+    xhr.send(json)
+  })
 }
 
 export async function blobToBase64(b: Blob): Promise<string> {
@@ -195,6 +235,10 @@ const DRAFT_CODES: Record<string, DraftError> = {
   invalid_photo: 'photo_invalid',
   photo_size_or_type_invalid: 'photo_invalid',
   total_photo_size_exceeded: 'photo_invalid',
+  invalid_upload_size: 'photo_invalid',
+  // the firm's photo storage is full: the owner frees space or extends it; waits 10 min between tries (R1-14)
+  storage_limit_exceeded: 'storage_full',
+  company_storage_limit_exceeded: 'storage_full',
   stage_not_found: 'stage_not_found',
   project_paused: 'project_paused',
   company_read_only: 'read_only',
@@ -212,7 +256,9 @@ const DRAFT_CODES: Record<string, DraftError> = {
 export function classifyLinkError(err: unknown): DraftError {
   if (err instanceof LinkApiError) {
     if (err.code in DRAFT_CODES) return DRAFT_CODES[err.code]
-    return err.status >= 500 ? 'network' : 'other'
+    // a 5xx is the server, not the phone's network: say so (R1-14); a 429 without a code is the rate limit
+    if (err.status === 429) return 'rate_limit'
+    return err.status >= 500 ? 'server' : 'other'
   }
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'network'
   if (err instanceof TypeError) return 'network'
@@ -237,6 +283,8 @@ export function linkDraftErrorKey(e: DraftError | null): string | null {
     case 'other_project': return 'linkPage.error.otherProject'
     case 'comment_required': return 'linkPage.error.reasonRequired'
     case 'invalid_percent': return 'linkPage.error.percent'
+    case 'server': return 'linkPage.error.server'
+    case 'storage_full': return 'linkPage.error.storageFull'
     default: return 'linkPage.error.generic'
   }
 }
@@ -247,6 +295,24 @@ export function linkLoadErrorKey(code: string): string {
   if (code === 'network') return 'linkPage.error.loadNetwork'
   if (code === 'timeout') return 'linkPage.error.timeout'
   return 'linkPage.error.generic'
+}
+
+/** Upload progress of the report on its way: draft id → share sent (0…1). Read with useUploadProgress. */
+type ProgressListener = () => void
+const progress = new Map<string, number>()
+const listeners = new Set<ProgressListener>()
+function reportUploadProgress(draftId: string, sent: number | null, total: number | null): void {
+  if (sent === null || !total) progress.delete(draftId)
+  else progress.set(draftId, Math.min(1, sent / total))
+  for (const l of listeners) l()
+}
+export function subscribeUploadProgress(l: ProgressListener): () => void {
+  listeners.add(l)
+  return () => { listeners.delete(l) }
+}
+/** Share of the report already uploaded (0…1), or null when it is not being sent. */
+export function uploadProgressOf(draftId: string): number | null {
+  return progress.get(draftId) ?? null
 }
 
 /** Draft queue transport for a worker link (one POST with photos; server dedupes by client_request_id). */
@@ -263,7 +329,13 @@ export function workerLinkTransport(token: string, f?: FetchLike, compressRaw?: 
     async submit() { throw new Error('use submitDraft') },
     classify: classifyLinkError,
     async submitDraft(d, percent, reason) {
-      await submitWorkerReport(token, await submitBodyFor(d, percent, reason, compressRaw), f)
+      const body = await submitBodyFor(d, percent, reason, compressRaw)
+      reportUploadProgress(d.draftId, 0, 1)
+      try {
+        await submitWorkerReport(token, body, f, (sent, total) => reportUploadProgress(d.draftId, sent, total))
+      } finally {
+        reportUploadProgress(d.draftId, null, null)
+      }
     },
   }
 }

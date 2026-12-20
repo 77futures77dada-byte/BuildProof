@@ -69,3 +69,20 @@ export async function preparePhotos(
     return { blobs: files, raw: true }
   }
 }
+
+/**
+ * Whether the phone can open the file as a picture. Checked when it is chosen,
+ * so a PDF or a broken file is refused at once with a clear message instead of
+ * a broken thumbnail and an error only after «Saada» (QA 2027-01 R1-40).
+ * Without createImageBitmap the answer is «yes» (compression still checks later).
+ */
+export async function canDecode(file: Blob): Promise<boolean> {
+  if (typeof createImageBitmap !== 'function') return true
+  try {
+    const bitmap = await createImageBitmap(file)
+    bitmap.close()
+    return true
+  } catch {
+    return false
+  }
+}

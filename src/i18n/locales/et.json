@@ -794,6 +794,11 @@
     "offline": "Linkide loomiseks, tühistamiseks ja nähtavuse muutmiseks on vaja võrku."
   },
   "workerLink": {
+    "halfDone_one": "Pooleli aruanne: {{stage}}, {{count}} foto. Foto on telefonis.",
+    "halfDone_other": "Pooleli aruanne: {{stage}}, {{count}} fotot. Fotod on telefonis.",
+    "halfDoneContinue": "Jätka aruannet",
+    "notImage": "See fail ei ole foto. Valige foto.",
+    "sendingPercent": "Saadame… {{percent}}%",
     "title": "Aruanded lingi kaudu",
     "stagesTitle": "Etapid",
     "noStages": "Objektil pole veel etappe.",
@@ -857,8 +862,10 @@
       "who": "Uue lingi annab objekti omanik."
     },
     "error": {
+      "server": "Server ei vastanud. Aruanne on telefonis, proovime uuesti.",
+      "storageFull": "Firma fotode ruum on täis. Aruanne on telefonis. Teatage omanikule; proovime iga 10 minuti järel uuesti.",
       "invalidLink": "Link ei kehti enam, küsi omanikult uus",
-      "rateLimit": "Selle tunni jooksul on liiga palju aruandeid. Aruanne on telefonis, vajuta hiljem „Saada uuesti“.",
+      "rateLimit": "Selle tunni jooksul on liiga palju aruandeid. Aruanne on telefonis; proovime 10 minuti pärast uuesti.",
       "photo": "Foto ei sobinud. Pildista uuesti ja saada.",
       "stageNotFound": "Seda etappi objektil enam pole. Vali teine etapp.",
       "reasonRequired": "Vähendamiseks on vaja põhjust.",
