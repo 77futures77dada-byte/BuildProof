@@ -119,6 +119,8 @@
     "taglineOpen": "Fotod ja etappide protsendid teie töölistelt. Näete, kus töö käib ja kus seisab.",
     "signupLater": "Praegu liidame firmasid kutse alusel. Kirjutage meile:",
     "signupLaterNoContact": "Praegu liidame firmasid kutse alusel. Kui teid kutsuti, logige sisse.",
+    "signupClosed": "Praegu liidame firmasid ükshaaval: taotlege ligipääsu ja me loome teile konto.",
+    "requestAccess": "Taotle ligipääsu",
     "forgotPassword": "Unustasite parooli?",
     "recoveryLater": "Parooli lähtestame käsitsi: kirjutage meile.",
     "recoveryOwner": "Parooli lähtestame käsitsi: öelge oma firma omanikule.",

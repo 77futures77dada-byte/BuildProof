@@ -205,10 +205,6 @@ export function DemoObjectSection({ copy }: { copy: LandingCopy }) {
                   </dd>
                 </div>
                 <div>
-                  <dt>{d.fields.taken}</dt>
-                  <dd>{currentText.taken}</dd>
-                </div>
-                <div>
                   <dt>{d.fields.sent}</dt>
                   <dd>{currentText.sent}</dd>
                 </div>

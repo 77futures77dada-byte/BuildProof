@@ -187,7 +187,8 @@ function LoginFooter({ gateOpen }: { gateOpen: boolean }) {
         <Link to="/#start" className={buttonClass({ variant: 'ghost', block: true })}>{t('auth.startFree')}</Link>
       ) : (
         <div className="flex flex-col gap-1">
-          <p className="m-0 text-body text-fg">{hasLegalContact() ? t('auth.signupLater') : t('auth.signupLaterNoContact')}</p>
+          <p className="m-0 text-body text-fg">{t('auth.signupClosed')}</p>
+          <Link to="/access" className={buttonClass({ variant: 'ghost', block: true })}>{t('auth.requestAccess')}</Link>
           <ContactLines label={t('common.supportLabel')} />
         </div>
       )}
