@@ -3,6 +3,7 @@
 Рабочие каталоги:
 - docs: `scratchpad/qa` на ветке `claude/qa-docs-r1` (отчёты r1, e2e, этот файл); сервер origin/main с фикстурами :4317.
 - fixes: `scratchpad/r2` (node_modules — junction на qa), ветки `claude/qa-fix-*` от origin/main 72fc486; сборка `sh scratchpad/dbg/build.sh` → `scratchpad/dist-r2`, сервер :4318 (`node scratchpad/dbg/serve.mjs 4318` читает диск — после сборки не перезапускать).
+- Worktree: r2 и r3 (оба от qa/node_modules); сборка `sh dbg/build.sh r2|r3` → dist-r2 (:4318); security-тест сам поднимает сервер по `QA_DIST`.
 - Начало каждой ветки: `git checkout -q -b claude/qa-fix-<тема> origin/main` (один раз правки легли на чужую ветку — проверять `git branch --show-current` до первой правки).
 - Тест «до»: QA_BASE=http://127.0.0.1:4317, «после»: QA_BASE=http://127.0.0.1:4318.
 - Регрессия каждой ветки: `tests/e2e/qa-2027-01/r2-<тема>.test.mjs` (самодостаточный, без _setup.mjs) + unit в src.
@@ -24,9 +25,9 @@
 | 0 | claude/qa-docs-r1 | pushed (d80eec4, 3d8d6fd: e2e стабилен, run.mjs; полный прогон 175/166/0/9 todo) | /pull/new/claude/qa-docs-r1 |
 | 1 | claude/qa-fix-review-token | pushed (R1-7; e2e 2/2 fail→pass; checks PASS) | /pull/new/claude/qa-fix-review-token |
 | 2 | claude/qa-fix-landing-truth | pushed (R1-1, R1-4, R1-5, R1-32; e2e 0/7→7/7, unit 5; checks PASS) | /pull/new/claude/qa-fix-landing-truth |
-| 3 | claude/qa-fix-meta-locale | в работе: worktree `scratchpad/r3` | |
-| 4 | claude/qa-fix-legal-pages | | |
-| 5 | claude/qa-fix-security-headers | | |
+| 3 | claude/qa-fix-meta-locale | pushed (R1-8, R1-28 фронт, R1-39 title; e2e main 1/10 → 10/10; checks PASS) | /pull/new/claude/qa-fix-meta-locale |
+| 4 | claude/qa-fix-legal-pages | pushed (R1-2 фронт; e2e 0/11 → 11/11, unit 5; checks PASS) | /pull/new/claude/qa-fix-legal-pages |
+| 5 | claude/qa-fix-security-headers | в работе (scratchpad/r3): код+тесты готовы, run-checks | |
 | 6 | claude/qa-fix-worker-send | | |
 | 7 | claude/qa-fix-review-states | | |
 | 8 | claude/qa-fix-owner-first-10min | | |
