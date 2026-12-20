@@ -39,10 +39,7 @@
 | check-link-sheets | PASS | cases=4 failures=0 (18s) |
 | check-worker-relink | PASS | cases=5 failures=0 (10s) |
 
-**Merge notes.** These files also change in other branches; keep both sides:
-- `src/components/links/LinkSection.tsx`: `claude/qa-fix-review-states` (write lock on create / revoke).
-- `src/pages/Dashboard.tsx`: `claude/qa-fix-review-states` and `claude/qa-fix-dashboard-states`.
-- i18n files: every branch.
+**Merge.** This branch contains `claude/qa-fix-review-states`: «Näita linki uuesti» next to «Tühista», which is off while the account is read-only. Every `claude/qa-fix-*` branch merges into main without conflicts in any order (checked: all 55 pairs with `git merge-tree`, and all branches merged forwards and backwards give the same tree; run-checks and all round 2 e2e pass on it). Merging the hubs first (`meta-locale`, `review-states`, `et-copy`) keeps the other PRs' diffs to their own theme.
 
 Not changed: SQL, RLS, `api/*`.
 
