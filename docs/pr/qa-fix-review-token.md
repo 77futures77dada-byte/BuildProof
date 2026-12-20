@@ -33,6 +33,8 @@ Run: fixture build served at `QA_BASE`, then `node --test tests/e2e/qa-2027-01/r
 | check-link-sheets | PASS | cases=4 failures=0 (16s) |
 | check-worker-relink | PASS | cases=5 failures=0 (9s) |
 
+**Merge.** This branch contains `claude/qa-fix-review-states`: `sendDecision()` reads the token per send (this branch) and keeps the refusal reason (review-states). Every `claude/qa-fix-*` branch merges into main without conflicts in any order (checked: all 55 pairs with `git merge-tree`, and all branches merged forwards and backwards give the same tree; run-checks and all round 2 e2e pass on it). Merging the hubs first (`meta-locale`, `review-states`, `et-copy`) keeps the other PRs' diffs to their own theme.
+
 Not changed: SQL, RLS, `api/*`.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
