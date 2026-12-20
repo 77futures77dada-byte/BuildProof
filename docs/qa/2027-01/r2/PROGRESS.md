@@ -28,8 +28,8 @@
 | 3 | claude/qa-fix-meta-locale | pushed (R1-8, R1-28 фронт, R1-39 title; e2e main 1/10 → 10/10; checks PASS) | /pull/new/claude/qa-fix-meta-locale |
 | 4 | claude/qa-fix-legal-pages | pushed (R1-2 фронт; e2e 0/11 → 11/11, unit 5; checks PASS) | /pull/new/claude/qa-fix-legal-pages |
 | 5 | claude/qa-fix-security-headers | pushed (R1-27; e2e main 8/12 → 12/12, unit 4; checks PASS) | /pull/new/claude/qa-fix-security-headers |
-| 6 | claude/qa-fix-worker-send | в работе (scratchpad/r2): код, e2e main 0/8 → 8/8, run-checks идут | |
-| 7 | claude/qa-fix-review-states | | |
+| 6 | claude/qa-fix-worker-send | запушена (16c2c00 fix, f56a667 PR doc). R1-10, 11, 12, 13, 14, 36, 40 (часть). e2e main 0/8 → 8/8, unit 8, checks PASS (test 189) | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-worker-send |
+| 7 | claude/qa-fix-review-states | в работе (scratchpad/r3): writeLock, /review, вкладки объекта, баннер с контактом; дальше экран рабочего, тесты | |
 | 8 | claude/qa-fix-owner-first-10min | | |
 | 9 | claude/qa-fix-dashboard-states | | |
 | 10 | claude/qa-fix-client-page | | |
