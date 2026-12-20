@@ -16,7 +16,7 @@ import { formatDate, formatDateTimeSmart, formatDayMonth, toErrorMessage } from 
 import { daysSince, freshnessView, isGateOpen, lastActivityAt, STALE_DAYS } from '../lib/freshness'
 import { updateStageProgress } from '../lib/stages'
 import { issueBorder } from '../lib/issues'
-import { Button, Disclosure, FreshnessChip, LG_QUERY, MonoNums, ProgressBar, Sheet, Skeleton, StageRow, buttonClass, useMediaQuery } from '../components/ui'
+import { Button, Disclosure, FreshnessChip, LG_QUERY, MonoNums, NetBar, ProgressBar, Sheet, Skeleton, StageRow, buttonClass, useMediaQuery } from '../components/ui'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { Modal } from '../components/Modal'
 import { PhotoUploadForm } from '../components/PhotoUploadForm'
@@ -61,18 +61,27 @@ export function ProjectDashboard() {
   }
 
   if (error || !data) {
-    return <ErrorMessage message={error ?? t('overview.loadFailed')} onRetry={reload} />
+    return (
+      <div className="flex flex-col gap-4">
+        <NetBar />
+        <ErrorMessage message={error ?? t('overview.loadFailed')} onRetry={reload} />
+      </div>
+    )
   }
 
+  // «no network» strip on the overview too, like every other tab (R1-39, QA-05-8)
   return (
-    <ProjectDashboardView
-      data={data}
-      projectId={id ?? ''}
-      role={profile?.role}
-      userId={user?.id}
-      companyId={profile?.company_id ?? undefined}
-      onChanged={reload}
-    />
+    <>
+      <NetBar />
+      <ProjectDashboardView
+        data={data}
+        projectId={id ?? ''}
+        role={profile?.role}
+        userId={user?.id}
+        companyId={profile?.company_id ?? undefined}
+        onChanged={reload}
+      />
+    </>
   )
 }
 

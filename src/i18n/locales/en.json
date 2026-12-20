@@ -196,6 +196,7 @@
     "noIssues": "no issues"
   },
   "createProject": {
+    "limit": "{{max}} sites are already in work or paused. To create a new one, complete one of them.",
     "heading": "New site",
     "name": "Name",
     "namePlaceholder": "Family house, Viimsi",
@@ -217,6 +218,7 @@
     },
     "loading": "Loading site…",
     "loadFailed": "Could not load the site.",
+    "notFound": "This site was not found, or you have no access to it.",
     "readiness": "Progress",
     "stages": "Stages",
     "stagesCompleted": "done",
@@ -411,6 +413,7 @@
     "accessFor": "Site access: {{name}}"
   },
   "tariff": {
+    "invoiceAfterTrial": "After the trial we send an invoice: {{price}} € per site per month, at most {{cap}} € + VAT. It is paid by bank transfer; there is no payment in the app.",
     "title": "Plan",
     "link": "Plan",
     "lead": "{{price}}\u00a0€ per site per month, + VAT. Workers are free.",
@@ -912,6 +915,11 @@
     }
   },
   "account": {
+    "trialEnding": {
+      "title": "The trial ends {{date}} at {{time}} (Estonian time).",
+      "titleNoDate": "The trial ends soon.",
+      "invoice": "After the trial we send an invoice: {{price}} € per site per month, at most {{cap}} € + VAT. Until it is paid the account is read-only. Nothing is deleted."
+    },
     "readOnly": {
       "title": "The trial is over, the firm is read-only.",
       "owner": "Sites, photos and reports stay visible, but new reports, marks and changes are not saved. Contact us to continue.",
@@ -919,6 +927,7 @@
       "phone": "Phone: {{phone}}"
     },
     "summary": {
+      "trialEnds": "Ends {{date}} at {{time}} (Estonian time)",
       "label": "Your account",
       "trialDays_one": "{{count}} trial day left",
       "trialDays_other": "{{count}} trial days left",

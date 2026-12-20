@@ -372,7 +372,7 @@ export function Today() {
 
       {lastReport ? (
         <section className="flex flex-col items-start gap-2">
-          <p className="m-0 text-field font-medium">
+          <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">
             {t('today.lastReport', {
               stage: stageLabel(stages.stages.find((s) => s.id === lastReport.project_stage_id)?.name ?? ''),
               date: formatDate(lastReport.created_at),

@@ -8,7 +8,18 @@ interface UseProjectResult {
   project: Project | null
   loading: boolean
   error: string | null
+  /** No such object for this person (unknown id, another firm's, or no access) — not a network failure (R1-39). */
+  notFound: boolean
   reload: () => void
+}
+
+/**
+ * `.single()` found no row (PGRST116) or the id is not a UUID (22P02): RLS hides
+ * other firms' objects, so both read as «not found» to the person.
+ */
+export function isNoRow(err: unknown): boolean {
+  const code = (err as { code?: unknown } | null)?.code
+  return code === 'PGRST116' || code === '22P02'
 }
 
 /**
@@ -19,6 +30,7 @@ export function useProject(projectId: string | undefined): UseProjectResult {
   const [project, setProject] = useState<Project | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [notFound, setNotFound] = useState(false)
   const [nonce, setNonce] = useState(0)
 
   useEffect(() => {
@@ -38,6 +50,7 @@ export function useProject(projectId: string | undefined): UseProjectResult {
     // oxlint-disable-next-line react/set-state-in-effect
     setLoading(true)
     setError(null)
+    setNotFound(false)
     withTimeout(load())
       .then((row) => {
         if (active) setProject(row)
@@ -45,6 +58,7 @@ export function useProject(projectId: string | undefined): UseProjectResult {
       .catch((err) => {
         if (!active) return
         setProject(null)
+        setNotFound(isNoRow(err))
         setError(toErrorMessage(err))
       })
       .finally(() => {
@@ -56,5 +70,5 @@ export function useProject(projectId: string | undefined): UseProjectResult {
     }
   }, [projectId, nonce])
 
-  return { project, loading, error, reload: () => setNonce((n) => n + 1) }
+  return { project, loading, error, notFound, reload: () => setNonce((n) => n + 1) }
 }

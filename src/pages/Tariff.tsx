@@ -2,11 +2,11 @@ import { Link, Navigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { AppHeader } from '../components/AppHeader'
 import { AppLoading } from '../components/AppLoading'
-import { buttonClass, cx, MonoNums } from '../components/ui'
+import { buttonClass, cx, MonoNums, NetBar } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
 import { founderName, legalContact } from '../lib/emailGate'
 import { PRICING, priceTable, proratedPriceEur } from '../config/pricing'
-import { AccountSummary, ReadOnlyBanner } from '../components/AccountBanners'
+import { AccountSummary, ReadOnlyBanner, TrialEndingBanner } from '../components/AccountBanners'
 
 /**
  * 03 §4.6 «Тариф» (gc only): only the owner's decisions — price, the table with
@@ -36,9 +36,11 @@ export function Tariff() {
 
       <main className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-6 lg:grid lg:grid-cols-[560px_1fr] lg:items-start lg:gap-10">
         <div className="flex flex-col gap-4 lg:col-span-2">
+          <NetBar />
           <h1 className="m-0 text-h1 text-fg">{t('tariff.title')}</h1>
           <p className="m-0 text-field text-fg">{t('tariff.lead', { price: p.perObjectEur })}</p>
           <ReadOnlyBanner />
+          <TrialEndingBanner />
           <AccountSummary />
         </div>
 
@@ -77,7 +79,10 @@ export function Tariff() {
             </p>
             <p className="m-0 text-body text-fg">{t('tariff.dayNote')}</p>
           </div>
-          <p className="m-0 rounded-card bg-surface p-4 text-body text-fg">{t('tariff.noBilling')}</p>
+          {/* owner decision 3: a monthly invoice, paid by bank transfer; no payment in the app */}
+          <p data-tariff-invoice className="m-0 rounded-card bg-surface p-4 text-body text-fg">
+            <MonoNums text={t('tariff.invoiceAfterTrial', { price: p.perObjectEur, cap: p.capEur })} />
+          </p>
           {founderName() ? <p className="m-0 text-body text-fg">{t('auth.madeBy', { name: founderName() })}</p> : null}
           {email ? (
             <a href={`mailto:${email}`} data-main="" className={buttonClass({ variant: 'primary', block: true })}>
