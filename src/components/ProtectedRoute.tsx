@@ -11,6 +11,7 @@ import { AuthScreen } from './AuthScreen'
 import { OnboardingName } from './OnboardingName'
 import { Button } from './ui'
 import { ErrorMessage } from './ErrorMessage'
+import { ContactLines } from './ContactLines'
 
 type Onboarding = 'idle' | 'creating' | 'failed' | 'askName' | 'done'
 
@@ -75,6 +76,18 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (!isProfileConfigured(profile)) {
     return <ProfileNotConfigured />
+  }
+
+  // Owner decision 5 (QA 2027-01 R1-6): no client accounts. A client follows the object by the
+  // link the contractor sends; an old client account sees nothing inside the app.
+  if (profile.role === 'client') {
+    return (
+      <AuthScreen>
+        <p data-client-account-closed className="m-0 text-field font-medium text-fg">{t('auth.clientAccountClosed')}</p>
+        <ContactLines label={t('common.supportLabel')} />
+        <Button variant="secondary" block onClick={() => void signOut()}>{t('common.signOut')}</Button>
+      </AuthScreen>
+    )
   }
 
   if (onboarding === 'askName' && !profile.full_name) {

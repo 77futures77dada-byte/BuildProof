@@ -59,13 +59,19 @@ export interface ClientViewStage {
   updated_at: string | null
   photos: LinkPhoto[]
 }
+export interface ContractorContact {
+  name: string | null
+  company_name?: string | null
+  phone?: string | null
+  email?: string | null
+}
 export interface ClientViewData {
   project_id: string
   project_name: string
   disclaimer: string
   stages: ClientViewStage[]
-  /** api/client-view: the firm owner's name (migration 014 era: name only, no e-mail/phone). */
-  contractor_contact?: { name: string | null } | null
+  /** api/client-view: who builds (the owner's name now; firm name, phone and e-mail after Codex C8). */
+  contractor_contact?: ContractorContact | null
 }
 
 /**

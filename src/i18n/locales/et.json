@@ -102,6 +102,7 @@
     "links": "Lingid"
   },
   "auth": {
+    "clientAccountClosed": "Tellija kontot enam ei kasutata. Objekti edenemist näete lingiga, mille töövõtja teile saadab.",
     "subtitle": "Logige sisse, et näha oma objekte",
     "email": "E-post",
     "password": "Parool",
