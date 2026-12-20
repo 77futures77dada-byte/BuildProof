@@ -863,7 +863,7 @@
     },
     "error": {
       "server": "The server did not answer. The report is saved on this phone; we will try again.",
-      "storageFull": "The firm’s photo storage is full. The report is saved on this phone. Tell the owner; we try again every 10 minutes.",
+      "storageFull": "The company’s photo storage is full. The report is saved on this phone. Tell the owner; we try again every 10 minutes.",
       "invalidLink": "This link no longer works. Ask the owner for a new one",
       "rateLimit": "Too many reports this hour. The report is saved on this phone; we will try again in 10 minutes.",
       "photo": "The photo was not accepted. Retake it and send again.",

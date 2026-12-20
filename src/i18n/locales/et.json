@@ -864,10 +864,10 @@
     "error": {
       "server": "Server ei vastanud. Aruanne on telefonis, proovime uuesti.",
       "storageFull": "Firma fotode ruum on täis. Aruanne on telefonis. Teatage omanikule; proovime iga 10 minuti järel uuesti.",
-      "invalidLink": "Link ei kehti enam, küsi omanikult uus",
+      "invalidLink": "Link ei kehti enam. Küsige omanikult uus.",
       "rateLimit": "Selle tunni jooksul on liiga palju aruandeid. Aruanne on telefonis; proovime 10 minuti pärast uuesti.",
-      "photo": "Foto ei sobinud. Pildista uuesti ja saada.",
-      "stageNotFound": "Seda etappi objektil enam pole. Vali teine etapp.",
+      "photo": "Foto ei sobinud. Pildistage uuesti ja saatke.",
+      "stageNotFound": "Seda etappi objektil enam pole. Valige teine etapp.",
       "reasonRequired": "Vähendamiseks on vaja põhjust.",
       "percent": "Protsenti ei võetud vastu. Vali see uuesti.",
       "network": "Võrku pole. Aruanne on telefonis.",
