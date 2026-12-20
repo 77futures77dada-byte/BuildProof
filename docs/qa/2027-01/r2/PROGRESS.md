@@ -32,10 +32,18 @@
 | 7 | claude/qa-fix-review-states | запушена (551253b fix, b9f411d PR doc). R1-9, R1-3 UI, решение 2. e2e main 0/8 → 8/8, unit 7, checks PASS (test 188). Codex C15 | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-review-states |
 | 8 | claude/qa-fix-owner-first-10min | запушена (8979f10 fix, cc32d5e PR doc). R1-16, 17, 18, 34. e2e main 1/5 → 5/5, checks PASS (test 181) | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-owner-first-10min |
 | 9 | claude/qa-fix-dashboard-states | запушена: ac956a1 fix, aa6201c PR doc. R1-15, R1-24 (UI), R1-35, часть R1-39 (QA-05-1/3/4/8/9), решение 3 (текст счёта). e2e main 0/9 → 9/9, unit trial 4, checks PASS (test 185). Ждёт Codex C11 | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-dashboard-states |
-| 10 | claude/qa-fix-client-page | в работе (scratchpad/r3): R1-20, R1-22, решение 5 (R1-6 UI). e2e main 0/5 → 5/5, скриншоты готовы, run-checks идут | |
-| 11 | claude/qa-fix-et-copy | в работе (scratchpad/r5): R1-29, R1-42. «Teie» везде, edits.md A–E; src/i18n/copyRules.test.ts main 0/6 → 6/6 | |
-| 12 | claude/qa-fix-perf-a11y | | |
+| 10 | claude/qa-fix-client-page | запушена: fd87394 fix, 4b3194a PR doc. R1-20, R1-22 (UI), решение 5 (R1-6 UI). e2e main 0/5 → 5/5, checks PASS (test 181). Ждёт Codex C1, C7, C8, C10 | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-client-page |
+| 11 | claude/qa-fix-et-copy | запушена: 9979fcf fix, ac2ad05 et-review Q8, 95324ac PR doc. R1-29, R1-42. copyRules.test.ts main 0/6 → 6/6, checks PASS. Ждёт владельца: вычитка носителем (docs/qa/2027-01/r2/et-review.md) | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-et-copy |
+| 12 | claude/qa-fix-perf-a11y | в работе (scratchpad/r6): Hero eager+fetchpriority, резерв строки шапки /w (CLS). Дальше: three.js на десктопе, check JS-бюджета + «ничего лишнего в бандле», a11y лендинга, замеры LCP (dbg/perf-serve.mjs + dbg/perf-measure.mjs, Fast 4G, CPU 4×) | |
 | 13 | claude/qa-fix-export-ui | ждёт Codex C10 | |
+
+## Слияние без конфликтов (2026-12-21)
+Попарно 9 пар веток конфликтовали (App.tsx, vercel.json, Review.tsx, WorkerLink.tsx, LinkSection.tsx, Dashboard.tsx, AccountBanners.tsx, i18n). Решено «хабами»: ветка-хаб влита merge-коммитом (без force-push) в зависящие ветки, конфликт решён один раз.
+- хаб `meta-locale` → влит в `landing-truth`, `legal-pages` (+ заголовки вкладок юр.страниц), `security-headers` (vercel.json: rewrites + headers).
+- хаб `review-states` → влит в `review-token` (sendDecision: токен на каждую отправку + причина отказа), `worker-send`, `owner-first-10min`, `dashboard-states`.
+- хаб `et-copy` → влит в `landing-truth`, `worker-send`. Плюс правки строк по правилам copyRules в `landing-truth`, `worker-send`, `owner-first-10min`.
+- Проверка: `git merge-tree` всех 55 пар — 0 конфликтов; полное слияние всех веток в прямом и обратном порядке — без конфликтов, одинаковое дерево. На каждом слиянии: tsc, unit, e2e обеих тем зелёные. Полный run-checks на интеграции всех веток: PASS (test 33 файла / 245, check-overflow 640 загрузок, 0 ошибок); все r2-e2e на ней: 77/77. После этого в PR-доках раздел «Merge.» переписан, merge-tree по origin: 0 конфликтов.
+- Удобнее сливать хабы первыми (meta-locale, review-states, et-copy): тогда PR остальных показывают только свою тему.
 
 ## Заметки
 - Серый PNG 1×1 в `fixtures-links-public.mjs` и в старых e2e битый (CRC): браузер его не декодирует. После worker-send (R1-40) шторка отказывает таким файлам сразу. В docs-ветке тесты переведены на валидный PNG (`worker-link.test.mjs`, `project.test.mjs`).
