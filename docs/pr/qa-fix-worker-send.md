@@ -46,7 +46,7 @@
 
 **Not in this PR** (R1-40 rest): silence after the camera is denied; 1.46:1 border of secondary buttons.
 
-**Merge note.** `src/i18n/locales/*.json` change in other `claude/qa-fix-*` branches too; keep both sides.
+**Merge.** This branch contains `claude/qa-fix-review-states` and `claude/qa-fix-et-copy`, merged in and resolved once. Every `claude/qa-fix-*` branch merges into main without conflicts in any order (checked: all 55 pairs with `git merge-tree`, and all branches merged forwards and backwards give the same tree; run-checks and all round 2 e2e pass on it). Merging the hubs first (`meta-locale`, `review-states`, `et-copy`) keeps the other PRs' diffs to their own theme.
 
 Not changed: SQL, RLS, `api/*`.
 
