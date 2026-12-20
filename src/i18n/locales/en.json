@@ -749,7 +749,7 @@
     },
     "client": {
       "shareText": "Hello! With this link you can see the confirmed progress of the site:",
-      "emptyWarning": "The client sees only the stages you open in «What the client sees». None is open yet: the client would see an empty page.",
+      "emptyWarning": "The client sees only the stages you open in “What the client sees”. None is open yet: the client would see an empty page.",
       "chooseStages": "Choose what the client sees",
       "title": "Client links",
       "hint": "The client sees only confirmed progress for the stages you open below. An expired link cannot be extended: create a new one.",
