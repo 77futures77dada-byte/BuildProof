@@ -29,10 +29,10 @@
 | 4 | claude/qa-fix-legal-pages | pushed (R1-2 фронт; e2e 0/11 → 11/11, unit 5; checks PASS) | /pull/new/claude/qa-fix-legal-pages |
 | 5 | claude/qa-fix-security-headers | pushed (R1-27; e2e main 8/12 → 12/12, unit 4; checks PASS) | /pull/new/claude/qa-fix-security-headers |
 | 6 | claude/qa-fix-worker-send | запушена (16c2c00 fix, f56a667 PR doc). R1-10, 11, 12, 13, 14, 36, 40 (часть). e2e main 0/8 → 8/8, unit 8, checks PASS (test 189) | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-worker-send |
-| 7 | claude/qa-fix-review-states | в работе (scratchpad/r3): writeLock, /review, вкладки объекта, баннер с контактом; дальше экран рабочего, тесты | |
-| 8 | claude/qa-fix-owner-first-10min | | |
-| 9 | claude/qa-fix-dashboard-states | | |
-| 10 | claude/qa-fix-client-page | | |
+| 7 | claude/qa-fix-review-states | запушена (551253b fix, b9f411d PR doc). R1-9, R1-3 UI, решение 2. e2e main 0/8 → 8/8, unit 7, checks PASS (test 188). Codex C15 | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-review-states |
+| 8 | claude/qa-fix-owner-first-10min | запушена (8979f10 fix, cc32d5e PR doc). R1-16, 17, 18, 34. e2e main 1/5 → 5/5, checks PASS (test 181) | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-owner-first-10min |
+| 9 | claude/qa-fix-dashboard-states | в работе (scratchpad/r4): R1-15, 24, 35, часть 39 (QA-05-1/3/4/8/9). e2e main 0/9 → 9/9, unit trial 4, run-checks идут | |
+| 10 | claude/qa-fix-client-page | в работе (scratchpad/r3): R1-20, R1-22, решение 5 (R1-6 UI). e2e main 0/5 → 5/5; дальше скриншоты, checks | |
 | 11 | claude/qa-fix-et-copy | | |
 | 12 | claude/qa-fix-perf-a11y | | |
 | 13 | claude/qa-fix-export-ui | ждёт Codex C10 | |
