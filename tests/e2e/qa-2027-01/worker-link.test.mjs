@@ -4,7 +4,8 @@ import { withPage, open, go, text, pathOf, tr, pub, json, overflowX, wideThings,
 after(closeBrowser)
 
 const W = `/w#t=${WORKER_TOKEN}`
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mOMrAcAAU0A5bZr9cMAAAAASUVORK5CYII=', 'base64')
+// a valid 1×1 PNG: the grey one used before has a broken CRC; after claude/qa-fix-worker-send (R1-40) the sheet refuses files the phone cannot decode
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 const file = (n = 'a.png') => ({ name: n, mimeType: 'image/png', buffer: PNG })
 const sheet = (page) => page.locator('[data-sheet="link-report"]')
 async function openReport(page, locale, stagePrefix) {

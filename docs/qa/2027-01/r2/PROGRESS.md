@@ -27,8 +27,8 @@
 | 2 | claude/qa-fix-landing-truth | pushed (R1-1, R1-4, R1-5, R1-32; e2e 0/7→7/7, unit 5; checks PASS) | /pull/new/claude/qa-fix-landing-truth |
 | 3 | claude/qa-fix-meta-locale | pushed (R1-8, R1-28 фронт, R1-39 title; e2e main 1/10 → 10/10; checks PASS) | /pull/new/claude/qa-fix-meta-locale |
 | 4 | claude/qa-fix-legal-pages | pushed (R1-2 фронт; e2e 0/11 → 11/11, unit 5; checks PASS) | /pull/new/claude/qa-fix-legal-pages |
-| 5 | claude/qa-fix-security-headers | в работе (scratchpad/r3): код+тесты готовы, run-checks | |
-| 6 | claude/qa-fix-worker-send | | |
+| 5 | claude/qa-fix-security-headers | pushed (R1-27; e2e main 8/12 → 12/12, unit 4; checks PASS) | /pull/new/claude/qa-fix-security-headers |
+| 6 | claude/qa-fix-worker-send | в работе (scratchpad/r2): код, e2e main 0/8 → 8/8, run-checks идут | |
 | 7 | claude/qa-fix-review-states | | |
 | 8 | claude/qa-fix-owner-first-10min | | |
 | 9 | claude/qa-fix-dashboard-states | | |
@@ -36,3 +36,6 @@
 | 11 | claude/qa-fix-et-copy | | |
 | 12 | claude/qa-fix-perf-a11y | | |
 | 13 | claude/qa-fix-export-ui | ждёт Codex C10 | |
+
+## Заметки
+- Серый PNG 1×1 в `fixtures-links-public.mjs` и в старых e2e битый (CRC): браузер его не декодирует. После worker-send (R1-40) шторка отказывает таким файлам сразу. В docs-ветке тесты переведены на валидный PNG (`worker-link.test.mjs`, `project.test.mjs`).

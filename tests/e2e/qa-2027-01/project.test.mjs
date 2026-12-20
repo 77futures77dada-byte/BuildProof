@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import { withPage, open, go, text, pathOf, tr, SUPA, failRoute, delaySupabase, patchRest, json, overflowX, wideThings, LONG, fx, closeBrowser } from './_setup.mjs'
 after(closeBrowser)
 
-const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mOMrAcAAU0A5bZr9cMAAAAASUVORK5CYII=', 'base64')
+// a valid 1×1 PNG (the grey one used before has a broken CRC and does not decode)
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64')
 
 for (const device of ['desktop', 'pixel7']) for (const locale of ['et', 'en']) {
   test(`project overview gc ${device}/${locale}: 44%, no overflow/errors`, () => withPage({ device, locale, as: 'gc' }, async ({ page, errors }) => {
