@@ -934,5 +934,24 @@
       "project_paused": "The site is paused; reports and marks are not accepted. The owner can return it to work.",
       "active_project_limit": "10 sites are already active or paused. Complete one to return this one."
     }
+  },
+  "pageTitle": {
+    "landing": "BuildProof — site progress from photos and reports",
+    "login": "Sign in",
+    "dashboard": "Objects",
+    "tariff": "Pricing",
+    "review": "Waiting for review",
+    "overview": "Overview",
+    "today": "Today",
+    "stages": "Stages",
+    "photos": "Photos",
+    "tasks": "Tasks",
+    "issues": "Problems",
+    "settings": "Settings",
+    "links": "Links",
+    "worker": "Send a report",
+    "client": "Site progress",
+    "access": "Request access",
+    "notFound": "Page not found"
   }
 }
