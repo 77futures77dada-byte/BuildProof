@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { SendOutcome } from '../lib/drafts'
+import type { Draft, SendOutcome } from '../lib/drafts'
 import { deadLinkReason, forgetLinkToken, isDeadLinkCode, rememberLinkExpiry, rememberLinkProject, storedLinks, switchLink, takeLinkSession } from '../lib/linkSession'
 import type { LinkSession } from '../lib/linkSession'
 import { stageLabel } from '../i18n/stageLabel'
@@ -100,7 +100,7 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [reports, setReports] = useState<WorkerLinkReport[] | null>(null)
   const [reportsError, setReportsError] = useState<string | null>(null)
-  const [sheet, setSheet] = useState<{ stageId: string | null } | null>(null)
+  const [sheet, setSheet] = useState<{ stageId: string | null; resume?: Draft } | null>(null)
   const [notice, setNotice] = useState<SendOutcome | null>(null)
   const [confirmForeign, setConfirmForeign] = useState<string | null>(null)
   // The object is known from the stages, or (link dead / offline) from what this phone remembered.
@@ -193,9 +193,24 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
     return () => clearTimeout(id)
   }, [notice])
 
+  // «Saved on the phone, not sent» stays only while that report waits: once the queue has sent it,
+  // the notice says so — otherwise the worker sends the same report again (QA 2027-01 R1-10).
+  // Deleted by the worker: the notice goes away.
+  const later = notice?.result === 'failed' ? q.outcomes[notice.draftId] : undefined
+  const sentLater = !!later && later.result !== 'failed' && later.result !== 'stale'
+  const noticeGone = notice?.result === 'failed' && q.loaded && !q.drafts.some((d) => d.draftId === notice.draftId)
+  useEffect(() => {
+    if (notice?.result !== 'failed') return
+    // oxlint-disable-next-line react/set-state-in-effect -- the queue sent (or the worker deleted) the report the notice is about
+    if (sentLater && later) setNotice(later)
+    else if (noticeGone) setNotice(null)
+  }, [notice, later, sentLater, noticeGone])
+
   const data = load.state === 'ready' ? load.data : null
   // …or from a send the server refused as `company_read_only` (before C15): same screen, the queue keeps retrying.
   const readOnly = blocked === 'read_only' || q.drafts.some((d) => d.state !== 'sent' && d.lastError === 'read_only')
+  // Photos chosen but not sent (the tab was reloaded or unloaded): offer to finish the report (R1-12).
+  const halfDone = sheet ? [] : q.drafts.filter((d) => d.state === 'editing')
   const authAnswer = q.drafts.some((d) => d.lastError === 'auth')
   const invalid = loadDead || authAnswer
   // A send was refused as «link no longer works» while the page showed the link as fine: ask the link check,
@@ -232,6 +247,9 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
         </p>
       ) : null}
 
+      {!invalid && blocked !== 'completed' && data ? halfDone.map((d) => (
+        <HalfDoneReport key={d.draftId} draft={d} onOpen={() => setSheet({ stageId: d.stageId, resume: d })} />
+      )) : null}
       <LinkDraftList drafts={q.drafts} inFlight={q.inFlight} stopped={q.stopped} onRetry={q.retryNow} sendNow={q.sendNow} canSend={q.canSend} linkDead={invalid} />
       {q.foreign.length ? (
         <section data-link-foreign aria-labelledby="link-foreign-title" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 text-fg">
@@ -322,6 +340,7 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
           owner={owner}
           drafts={q.drafts}
           initialStageId={sheet?.stageId ?? null}
+          resume={sheet?.resume ?? null}
           sendNow={q.sendNow}
           onClose={() => setSheet(null)}
           onDone={(o) => { setSheet(null); setNotice(o) }}
@@ -331,4 +350,29 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   )
 }
 
+/** A report left half-done on this phone: its photos and stage, with «Continue» and «Delete» (QA 2027-01 R1-12). */
+function HalfDoneReport({ draft, onOpen }: { draft: Draft; onOpen: () => void }) {
+  const { t } = useTranslation()
+  const [confirm, setConfirm] = useState(false)
+  const count = draft.photos?.length ?? 0
+  return (
+    <section data-link-half-done className="flex flex-col gap-3 rounded-card border border-warn-border bg-warn-bg p-4 text-fg">
+      <p className="m-0 flex items-start gap-2 text-field font-medium">
+        <StatusIcon kind="queued" className="mt-0.5" />
+        {t('workerLink.halfDone', { stage: stageLabel(draft.stageName), count })}
+      </p>
+      {confirm ? (
+        <div className="flex flex-wrap gap-2">
+          <Button touch variant="danger" onClick={() => void removeLinkDraft(draft.draftId)}>{t('common.delete')}</Button>
+          <Button touch variant="secondary" onClick={() => setConfirm(false)}>{t('common.cancel')}</Button>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          <Button touch variant="primary" onClick={onOpen}>{t('workerLink.halfDoneContinue')}</Button>
+          <Button touch variant="secondary" onClick={() => setConfirm(true)}>{t('common.delete')}</Button>
+        </div>
+      )}
+    </section>
+  )
+}
 

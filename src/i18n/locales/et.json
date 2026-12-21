@@ -801,6 +801,11 @@
     "offline": "Linkide loomiseks, tühistamiseks ja nähtavuse muutmiseks on vaja võrku."
   },
   "workerLink": {
+    "halfDone_one": "Pooleli aruanne: {{stage}}, {{count}} foto. Foto on telefonis.",
+    "halfDone_other": "Pooleli aruanne: {{stage}}, {{count}} fotot. Fotod on telefonis.",
+    "halfDoneContinue": "Jätka aruannet",
+    "notImage": "See fail ei ole foto. Valige foto.",
+    "sendingPercent": "Saadame… {{percent}}%",
     "readOnlyBanner": "Objekt ei võta ajutiselt aruandeid vastu. Aruanne jääb telefoni ja läheb teele, kui töö jätkub.",
     "title": "Aruanded lingi kaudu",
     "stagesTitle": "Etapid",
@@ -865,6 +870,8 @@
       "who": "Uue lingi annab objekti omanik."
     },
     "error": {
+      "server": "Server ei vastanud. Aruanne on telefonis, proovime uuesti.",
+      "storageFull": "Firma fotode ruum on täis. Aruanne on telefonis. Teatage omanikule; proovime iga 10 minuti järel uuesti.",
       "invalidLink": "Link ei kehti enam. Küsige omanikult uus.",
       "rateLimit": "Selle tunni jooksul on liiga palju aruandeid. Aruanne on telefonis; proovime 10 minuti pärast uuesti.",
       "photo": "Foto ei sobinud. Pildistage uuesti ja saatke.",

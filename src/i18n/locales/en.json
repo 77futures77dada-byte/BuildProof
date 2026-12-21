@@ -801,6 +801,11 @@
     "offline": "A connection is needed to create or revoke links and change what the client sees."
   },
   "workerLink": {
+    "halfDone_one": "Unfinished report: {{stage}}, {{count}} photo. It is saved on this phone.",
+    "halfDone_other": "Unfinished report: {{stage}}, {{count}} photos. They are saved on this phone.",
+    "halfDoneContinue": "Continue the report",
+    "notImage": "This file is not a photo. Choose a photo.",
+    "sendingPercent": "Sending… {{percent}}%",
     "readOnlyBanner": "This site is not accepting reports for now. Your report stays on the phone and goes out when work resumes.",
     "title": "Reports by link",
     "stagesTitle": "Stages",
@@ -865,8 +870,10 @@
       "who": "The site owner gives out new links."
     },
     "error": {
+      "server": "The server did not answer. The report is saved on this phone; we will try again.",
+      "storageFull": "The company’s photo storage is full. The report is saved on this phone. Tell the owner; we try again every 10 minutes.",
       "invalidLink": "This link no longer works. Ask the owner for a new one",
-      "rateLimit": "Too many reports this hour. The report is saved on this phone; tap “Send again” later.",
+      "rateLimit": "Too many reports this hour. The report is saved on this phone; we will try again in 10 minutes.",
       "photo": "The photo was not accepted. Retake it and send again.",
       "stageNotFound": "This stage is no longer on the site. Choose another stage.",
       "reasonRequired": "A reason for the decrease is needed.",

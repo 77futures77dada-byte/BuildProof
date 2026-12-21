@@ -66,7 +66,8 @@ export function hashWithoutToken(hash: string): string {
 export const LINK_OWNER_PREFIX = 'link:'
 
 function newLocalId(): string {
-  const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
+  // typeof, not `in`: a browser may list randomUUID but not have it (QA 2027-01 R1-36)
+  const id = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
     ? crypto.randomUUID()
     : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`
   return `${LINK_OWNER_PREFIX}${id}`
