@@ -1,4 +1,5 @@
-// public/og-image.png — the link preview card (1200 × 630) for index.html's og:image / twitter:image.
+// public/og-image.png (ET), og-image-en.png, og-image-ru.png — the link preview cards (1200 × 630)
+// for og:image / twitter:image of index.html and the per-language pages (scripts/lib/meta-pages.mjs).
 //
 // Drawn from the product's own tokens and fonts: the colours are the variables of
 // src/styles/tokens.css (inlined), the families are its --font-sans / --font-mono,
@@ -15,12 +16,11 @@ import { chromium } from 'playwright-core'
 import { findChrome } from '../../scripts/lib/fixtures.mjs'
 
 const base = (process.argv[2] ?? 'http://localhost:4342').replace(/\/$/, '')
-const out = fileURLToPath(new URL('../../public/og-image.png', import.meta.url))
 const tokens = readFileSync(fileURLToPath(new URL('../../src/styles/tokens.css', import.meta.url)), 'utf8')
 // @theme blocks are Tailwind-only (a browser drops them): lift the two font stacks out of them
 const stack = (name) => tokens.match(new RegExp(`--font-${name}:\\s*([^;]+);`))?.[1] ?? 'sans-serif'
 
-const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8"><style>
+const card = (lang, lead) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>
 ${tokens}
 :root { --font-sans: ${stack('sans')}; --font-mono: ${stack('mono')}; }
 html, body { margin: 0; }
@@ -47,19 +47,30 @@ html, body { margin: 0; }
     <path d="M2 16V8l7-6 7 6v8" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linejoin="round"/>
     <path d="M6.2 11l2.2 2.2 4-4.4" fill="none" stroke="var(--inverse-fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div class="word">BuildProof</div></div>
-  <p class="lead"><b>Прозрачность строительных объектов</b> в&nbsp;реальном времени.<br><span>Прогресс по этапам, фото-подтверждения, открытые проблемы.</span></p>
+  <p class="lead">${lead}</p>
   <div class="bar"><div class="track"><div class="fill"></div><div class="gate"></div></div><span class="num">64%</span></div>
   <div class="foot"></div>
 </div></body></html>`
 
+// One card per language; the Estonian one is the default og-image.png.
+const CARDS = [
+  ['et', 'og-image.png', '<b>Ehitusobjektide käik</b> fotode ja aruannetega.<br><span>Etapid, kontrollitud protsent, kiired probleemid.</span>'],
+  ['en', 'og-image-en.png', '<b>Construction progress</b> from photos and reports.<br><span>Stages, checked percentages, urgent problems.</span>'],
+  ['ru', 'og-image-ru.png', '<b>Ход стройки</b> по&nbsp;фото и&nbsp;отчётам.<br><span>Этапы, проверенный процент, срочные проблемы.</span>'],
+]
+
 const browser = await chromium.launch({ executablePath: (await findChrome()) ?? undefined })
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
-// served from the app's origin, so tokens.css's /fonts/… URLs load the real files
-await page.route(`${base}/__og`, (route) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }))
-await page.goto(`${base}/__og`, { waitUntil: 'networkidle' })
-await page.evaluate(() => document.fonts.ready)
-const families = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family} ${f.weight}`))
-if (!families.some((f) => f.startsWith('Fira Sans'))) throw new Error(`og-image: Fira Sans did not load (${families.join(', ') || 'nothing'})`)
-await page.screenshot({ path: out, clip: { x: 0, y: 0, width: 1200, height: 630 } })
-console.log(`og-image: ${out} (fonts: ${[...new Set(families)].join(', ')})`)
+for (const [lang, file, lead] of CARDS) {
+  const out = fileURLToPath(new URL(`../../public/${file}`, import.meta.url))
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
+  // served from the app's origin, so tokens.css's /fonts/… URLs load the real files
+  await page.route(`${base}/__og`, (route) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: card(lang, lead) }))
+  await page.goto(`${base}/__og`, { waitUntil: 'networkidle' })
+  await page.evaluate(() => document.fonts.ready)
+  const families = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family} ${f.weight}`))
+  if (!families.some((f) => f.startsWith('Fira Sans'))) throw new Error(`og-image: Fira Sans did not load (${families.join(', ') || 'nothing'})`)
+  await page.screenshot({ path: out, clip: { x: 0, y: 0, width: 1200, height: 630 } })
+  console.log(`og-image: ${out} (fonts: ${[...new Set(families)].join(', ')})`)
+  await page.close()
+}
 await browser.close()

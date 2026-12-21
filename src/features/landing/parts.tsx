@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { LOCALES, changeLocale } from '../../i18n'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { LOCALES, changeLocale, pathLocale } from '../../i18n'
 import type { Locale } from '../../i18n'
 
 /** House-with-check mark used in the header logo. */
@@ -56,11 +57,23 @@ export function Pill({ tone, children }: { tone: PillTone; children: ReactNode }
   )
 }
 
+/** Address of the landing in each language: the one its link preview belongs to. */
+const LANDING_PATH: Record<Locale, string> = { et: '/', en: '/en', ru: '/ru' }
+
 export function LandingLanguageSwitcher({ locale, label }: { locale: Locale; label: string }) {
+  const { pathname, hash } = useLocation()
+  const navigate = useNavigate()
+  // on the landing the address follows the language, so a copied link opens in it;
+  // on other pages (/access) only the language changes
+  const onLanding = pathname === '/' || pathLocale(pathname) !== null
+  const pick = (l: Locale) => {
+    void changeLocale(l)
+    if (onLanding && LANDING_PATH[l] !== pathname) navigate(LANDING_PATH[l] + hash, { replace: true, preventScrollReset: true })
+  }
   return (
     <div className="lang" role="group" aria-label={label}>
       {LOCALES.map((l) => (
-        <button key={l} type="button" lang={l} aria-pressed={l === locale} onClick={() => void changeLocale(l)}>
+        <button key={l} type="button" lang={l} aria-pressed={l === locale} onClick={() => pick(l)}>
           {l.toUpperCase()}
         </button>
       ))}
