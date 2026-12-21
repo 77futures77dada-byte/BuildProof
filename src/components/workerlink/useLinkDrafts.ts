@@ -144,7 +144,7 @@ export function useLinkDrafts(
    * The server said the object is paused / completed (worker-link-stages, migration 014):
    * nothing is sent, no photo is uploaded; drafts wait on the phone (persona audit 5.5).
    */
-  blocked: 'paused' | 'completed' | 'dead' | null = null,
+  blocked: 'paused' | 'completed' | 'read_only' | 'dead' | null = null,
 ) {
   const s = useSyncExternalStore(subscribe, () => snap, () => snap)
   const transport = useMemo(() => workerLinkTransport(token, undefined, compressRaw), [token])
@@ -197,7 +197,8 @@ export function useLinkDrafts(
     if (blocked) {
       // known pause / completion: keep the draft, do not upload its photos now
       // dead link: nothing goes out with it; the photos wait for a new link of this object
-      const error = blocked === 'paused' ? 'project_paused' as const : blocked === 'dead' ? 'auth' as const : 'project_completed' as const
+      const error = blocked === 'paused' ? 'project_paused' as const : blocked === 'dead' ? 'auth' as const
+        : blocked === 'read_only' ? 'read_only' as const : 'project_completed' as const
       await saveLinkDraft({ ...d, lastError: error })
       return { draftId: d.draftId, result: 'failed', error }
     }

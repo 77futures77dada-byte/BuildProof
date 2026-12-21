@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { WriteLockNote } from '../AccountBanners'
+import { useProjectWriteLock } from '../../hooks/useWriteLock'
 import { formatDate, formatDateTimeSmart } from '../../lib/format'
 import {
   DEFAULT_DAYS, LinksApiError, MAX_DAYS, clampDays, createLink, errorKey, linkState, linkUrl, listLinks, revokeLink,
@@ -63,12 +65,16 @@ export function LinkSection({ kind, projectId }: { kind: LinkKind; projectId: st
   }
 
   const k = `links.${kind}`
+  // trial over / object paused or completed: the server refuses new links and revokes (migration 011) — say so first
+  const lock = useProjectWriteLock()
+  const lockId = `links-${kind}-lock`
   return (
     <section aria-labelledby={`links-${kind}-title`} className="flex flex-col gap-3" data-links={kind}>
       <h2 id={`links-${kind}-title`} className="m-0 text-h2 font-medium text-fg">{t(`${k}.title`)}</h2>
       <p className="m-0 text-body text-fg">{t(`${k}.hint`)}</p>
       {/* one yellow button per screen: worker links are the daily action, the client link is made once (review 2026-12) */}
-      <Button variant={kind === 'worker' ? 'primary' : 'secondary'} className="self-start" disabled={!online} onClick={() => setCreating(true)}>{t(`${k}.create`)}</Button>
+      <Button variant={kind === 'worker' ? 'primary' : 'secondary'} className="self-start" disabled={!online || !!lock} aria-describedby={lock ? lockId : undefined} onClick={() => setCreating(true)}>{t(`${k}.create`)}</Button>
+      <WriteLockNote lock={lock} id={lockId} />
       {!online ? <p className="m-0 text-body font-medium text-fg" data-offline-hint>{t('links.offline')}</p> : null}
 
       {loading ? (
@@ -96,7 +102,7 @@ export function LinkSection({ kind, projectId }: { kind: LinkKind; projectId: st
                   </p>
                 </div>
                 {state === 'active' ? (
-                  <Button variant="secondary" className="self-start lg:self-center" disabled={!online} onClick={() => { setRevokeError(null); setRevoking(link) }}>
+                  <Button variant="secondary" className="self-start lg:self-center" disabled={!online || !!lock} aria-describedby={lock ? lockId : undefined} onClick={() => { setRevokeError(null); setRevoking(link) }}>
                     {t('links.revoke')}
                   </Button>
                 ) : null}
