@@ -64,9 +64,9 @@ export function PercentStepper({ base, value, onChange, labels, decreaseSlot, di
   return (
     <div data-stepper="growth" className={cx('flex flex-col gap-6', className)}>
       <div className="flex gap-3">
-        <Button variant="secondary" size="main" disabled={disabled || value >= 100} onClick={() => step(10)} className={big}>{labels.plus10}</Button>
-        <Button variant="secondary" size="main" disabled={disabled || value >= 100} onClick={() => step(25)} className={big}>{labels.plus25}</Button>
-        <Button variant="secondary" size="main" disabled={disabled || value >= 100} onClick={() => onChange(100)} className={big}>{labels.done100}</Button>
+        <Button variant="secondary" size="main" touch={touch} disabled={disabled || value >= 100} onClick={() => step(10)} className={big}>{labels.plus10}</Button>
+        <Button variant="secondary" size="main" touch={touch} disabled={disabled || value >= 100} onClick={() => step(25)} className={big}>{labels.plus25}</Button>
+        <Button variant="secondary" size="main" touch={touch} disabled={disabled || value >= 100} onClick={() => onChange(100)} className={big}>{labels.done100}</Button>
       </div>
       {/* report sheets pass `touch`: 48 px whatever the pointer (persona audit 5.4) */}
       <Button variant="secondary" touch={touch} disabled={disabled || value <= 0} onClick={() => step(-10)} className="self-start min-w-24" data-minus>

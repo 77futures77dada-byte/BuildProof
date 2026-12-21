@@ -23,6 +23,7 @@ export const et: LandingCopy = {
     home: 'BuildProof — tagasi algusesse',
     language: 'Keel',
     login: 'Logi sisse',
+    toSites: 'Minu objektid',
     cta: `Alusta — ${P.trialDays} päeva tasuta`,
   },
   hero: {

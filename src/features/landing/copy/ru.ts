@@ -35,6 +35,8 @@ export const ru = {
     home: 'BuildProof — наверх',
     language: 'Язык',
     login: 'Войти',
+    /** instead of «login» when this browser already has a session (QA R1-38, 05-5) */
+    toSites: 'Мои объекты',
     cta: `Начать — ${P.trialDays} дней бесплатно`,
   },
   hero: {

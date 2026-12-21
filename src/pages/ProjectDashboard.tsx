@@ -28,6 +28,7 @@ import { StageProgressControl } from '../components/StageProgressControl'
 import { HouseModelBlock } from '../features/house3d/HouseModelBlock'
 import { stageColor } from '../features/house3d/palette'
 import { stagesToParts } from '../features/house3d/stagesToParts'
+import { cx } from '../components/ui/cx'
 import { UrgentBadge } from '../components/UrgentBadge'
 import { PlusIcon } from '../components/icons'
 
@@ -457,7 +458,12 @@ export function ProjectDashboardView({
         <div className={side ? 'grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-8' : 'flex flex-col'}>
           <div data-overview-col="main" className="flex min-w-0 flex-col gap-8">
             {stateCard}
-            {stagesExist ? <div data-block="model"><HouseModelBlock stages={houseStages} compact /></div> : null}
+            {stagesExist ? (
+              <div data-block="model">
+                {/* the state card and the stages first; three.js (≈110 KB br) when the browser is idle (QA R1-37) */}
+                <LazyMount placeholder={<HousePlaceholder fit />}><HouseModelBlock stages={houseStages} compact /></LazyMount>
+              </div>
+            ) : null}
             {issuesBlock}
             {feedBlock}
           </div>
@@ -700,17 +706,24 @@ function IssueRow({ issue }: { issue: ActiveIssue }) {
   )
 }
 
-/** Flat stand-in for the 3D model on a phone (300 px, model navy) until the model is near the screen. */
-function HousePlaceholder() {
+/**
+ * Flat stand-in for the 3D model (model navy) until it loads. Phone: 300 px. `fit`: the desktop
+ * column, the same height as the compact model (house3d-canvas--fit), so nothing moves when it comes.
+ */
+function HousePlaceholder({ fit = false }: { fit?: boolean }) {
   const { t } = useTranslation()
   return (
-    <div className="flex h-[300px] items-end rounded-card border border-inverse-line p-4 text-body text-on-inverse" style={{ background: 'var(--house-bg)' }}>
+    <div className={cx('flex items-end rounded-card border border-inverse-line p-4 text-body text-on-inverse', fit ? 'house3d-canvas--fit' : 'h-[300px]')} style={{ background: 'var(--house-bg)' }}>
       {t('house.title')}
     </div>
   )
 }
 
-/** Mounts `children` only when the placeholder comes within 200 px of the viewport (lazy three.js on phones). */
+/**
+ * Mounts `children` only when the placeholder comes within 200 px of the viewport (lazy three.js on
+ * phones), and then at the browser's next idle moment (at most 2 s later), so on a desktop, where the
+ * model is on the first screen, the page's own content renders and settles first.
+ */
 function LazyMount({ placeholder, children }: { placeholder: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   // no IntersectionObserver (very old browser): just show the model
@@ -718,11 +731,21 @@ function LazyMount({ placeholder, children }: { placeholder: ReactNode; children
   useEffect(() => {
     const el = ref.current
     if (!el || shown) return
+    let idle = 0
+    let timer = 0
+    const show = () => {
+      if (typeof window.requestIdleCallback === 'function') idle = window.requestIdleCallback(() => setShown(true), { timeout: 2000 })
+      else timer = window.setTimeout(() => setShown(true), 300)
+    }
     const io = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting)) { setShown(true); io.disconnect() }
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); show() }
     }, { rootMargin: '200px' })
     io.observe(el)
-    return () => io.disconnect()
+    return () => {
+      io.disconnect()
+      if (idle) window.cancelIdleCallback(idle)
+      if (timer) window.clearTimeout(timer)
+    }
   }, [shown])
   return <div ref={ref}>{shown ? children : placeholder}</div>
 }

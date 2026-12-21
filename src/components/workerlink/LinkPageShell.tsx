@@ -5,14 +5,20 @@ import { LanguageSwitcher } from '../LanguageSwitcher'
 import { EmptyState, StatusIcon } from '../ui'
 
 /** Frame of the public link pages (/w, /c): title block, language, content. No sign-in, no app navigation. */
-export function LinkPageShell({ title, subtitle, children }: { title: ReactNode; subtitle?: ReactNode; children: ReactNode }) {
+/**
+ * `reserveSubtitle`: keep the subtitle row while the page loads, so the header does not grow
+ * when the object and worker names arrive (QA R1-37: CLS 0.226 on /w on 4G).
+ */
+export function LinkPageShell({ title, subtitle, reserveSubtitle = false, children }: { title: ReactNode; subtitle?: ReactNode; reserveSubtitle?: boolean; children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-page text-fg">
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-[720px] items-start justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 flex-col gap-1">
             <h1 className="m-0 text-h2 font-medium [overflow-wrap:anywhere]">{title}</h1>
-            {subtitle ? <p className="m-0 text-body font-medium [overflow-wrap:anywhere]">{subtitle}</p> : null}
+            {subtitle ? <p className="m-0 text-body font-medium [overflow-wrap:anywhere]">{subtitle}</p>
+              : reserveSubtitle ? <p aria-hidden="true" data-subtitle-reserved className="m-0 text-body font-medium">{'\u00a0'}</p>
+              : null}
           </div>
           <LanguageSwitcher className="shrink-0" touch />
         </div>

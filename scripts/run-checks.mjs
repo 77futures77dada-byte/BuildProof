@@ -1,7 +1,7 @@
 // Runs every check of the redesign in order and appends the result to
 // docs/design/test-log-claude.md (Claude's own log; docs/design/test-log.md is shared with Codex and is not written by this script):
 //   lint → build (fixture Supabase, ALLOW_PLACEHOLDERS=1) → test → check-tokens →
-//   check-contrast → check-ru-latin → check-overflow → check-lang-mix → check-link-sheets → check-worker-relink
+//   check-contrast → check-ru-latin → check-overflow → check-lang-mix → check-link-sheets → check-worker-relink → check-bundle
 //
 //   node scripts/run-checks.mjs [--step "<name>"] [--tokens-report] [--strict-a11y]
 // --tokens-report   run check-tokens in report mode (counts only, never fails)
@@ -96,6 +96,11 @@ const CHECKS = [
     // worker page: a dead link says why and offers no resend; its photos move to the new link of the object
     name: 'check-worker-relink', cmd: 'scripts/check-worker-relink.mjs', args: [], needs: 'build',
     numbers: (o) => lastLine(o, 'check-worker-relink:'),
+  },
+  {
+    // JS budget per route (KB brotli) and nothing extra in dist/: no source maps, no server keys
+    name: 'check-bundle', cmd: 'scripts/check-bundle.mjs', args: [], needs: 'build',
+    numbers: (o) => lastLine(o, 'check-bundle:'),
   },
 ]
 

@@ -8,6 +8,9 @@
 import type { Locale } from '../../i18n'
 
 export type ShotTheme = 'light' | 'dark'
+
+/** Below this width the hero shows the phone screenshot. */
+export const PHONE_MEDIA = '(max-width: 759px)'
 export type ShotView = 'desktop' | 'list' | 'phone'
 
 /**
@@ -33,6 +36,36 @@ function shotLocale(locale: string): Locale {
 
 export function shotSrc(view: ShotView, locale: string, theme: ShotTheme): string {
   return `/landing/${SHOT_VIEWS[view].name}-${shotLocale(locale)}-${theme}.webp`
+}
+
+/**
+ * The theme the page shows now, by the same rule as landing.css: data-theme on <html>
+ * (set before first paint by index.html), else the system preference.
+ */
+export function activeShotTheme(): ShotTheme {
+  if (typeof document === 'undefined') return 'dark'
+  const forced = document.documentElement.dataset.theme
+  if (forced === 'light' || forced === 'dark') return forced
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+/** Landing addresses: `/`, and `/en`, `/ru` where they exist. */
+const LANDING_PATH = /^\/(en|ru)?\/?$/
+
+/**
+ * Ask for the hero screenshot (this language, theme and width) as soon as the entry script runs,
+ * at high priority, so it downloads while the landing's code still loads (QA R1-37: LCP).
+ * The <img> in Hero.tsx then finds it ready. No-op on other pages.
+ */
+export function preloadHeroShot(pathname: string, locale: string): void {
+  if (!LANDING_PATH.test(pathname) || typeof document === 'undefined') return
+  const phone = typeof window.matchMedia === 'function' && window.matchMedia(PHONE_MEDIA).matches
+  const link = document.createElement('link')
+  link.rel = 'preload'
+  link.as = 'image'
+  link.href = shotSrc(phone ? 'phone' : 'desktop', locale, activeShotTheme())
+  link.setAttribute('fetchpriority', 'high')
+  document.head.appendChild(link)
 }
 
 /** Pixel size of a view's file in this language, for the width/height attributes. */

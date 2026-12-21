@@ -39,7 +39,8 @@ export function buttonClass({ variant = 'primary', size, block, touch }: ButtonS
     'inline-flex items-center justify-center gap-2 rounded-control border text-center no-underline transition-colors',
     'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus',
     'disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
-    VARIANT[variant],
+    // phone pages in the sun: a 1 px --line edge (1.46:1) reads as a caption, not a button (QA 02-8, R1-40)
+    touch && variant === 'secondary' ? VARIANT.secondary.replace('border-line ', 'border-line-strong ') : VARIANT[variant],
     touch && sized === 'md' ? 'min-h-12 px-5 text-field' : SIZE[sized],
     block && 'w-full',
     extra,
