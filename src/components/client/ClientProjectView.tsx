@@ -12,6 +12,8 @@ interface ClientProjectViewProps {
   data: ClientViewData
   /** Show the object name as a heading (off when the page header already shows it). */
   showTitle?: boolean
+  /** A photo link stopped working (signed URLs live 5 min): ask the page for fresh ones (R1-22). */
+  onPhotoExpired?: () => void
 }
 
 /**
@@ -19,7 +21,7 @@ interface ClientProjectViewProps {
  * returned — visible stages with a confirmed %, date and photos with consent.
  * Reused by the owner preview. DOM hook: `[data-client-view]`.
  */
-export function ClientProjectView({ data, showTitle = false }: ClientProjectViewProps) {
+export function ClientProjectView({ data, showTitle = false, onPhotoExpired }: ClientProjectViewProps) {
   const { t, i18n } = useTranslation()
   const [open, setOpen] = useState<{ stage: number; photo: number } | null>(null)
   const disclaimerKey = disclaimerKeyFor(data.disclaimer, (k) => i18n.exists(k))
@@ -73,7 +75,7 @@ export function ClientProjectView({ data, showTitle = false }: ClientProjectView
                           onClick={() => setOpen({ stage: si, photo: pi })}
                           className="block rounded-control focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         >
-                          <img src={p.url} alt={t('clientView.photoAlt', { stage: name })} loading="lazy" className="size-[72px] rounded-control border border-line bg-surface object-cover" />
+                          <img src={p.url} alt={t('clientView.photoAlt', { stage: name })} loading="lazy" onError={onPhotoExpired} className="size-[72px] rounded-control border border-line bg-surface object-cover" />
                         </button>
                       </li>
                     ) : null))}

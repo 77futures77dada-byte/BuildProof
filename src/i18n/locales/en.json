@@ -102,6 +102,7 @@
     "links": "Links"
   },
   "auth": {
+    "clientAccountClosed": "Client accounts are no longer used. You can follow the site with the link your contractor sends you.",
     "subtitle": "Sign in to see your sites",
     "email": "Email",
     "password": "Password",
