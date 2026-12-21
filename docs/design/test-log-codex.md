@@ -67,3 +67,15 @@ Database policy: no database connection and no migration application. The pgTAP 
 - В `ci.yml` единственное отличие от main — шаг `check-db-test-coverage.py`; push запускает CI только на main, ветки проверяются через PR.
 - Локальный запуск Windows заблокирован отсутствием Docker/Podman и WSL. Успешный запуск подтверждён в изолированном Supabase GitHub Actions; production не затрагивался.
 - Новые изменения проверены как UTF-8. Итоговый раздел добавлен в конец журнала; предыдущие записи сохранены как история. Слияние выполняется с `--no-ff` после зелёного CI; [PR №44](https://github.com/77futures77dada-byte/BuildProof/pull/44).
+
+
+## Codex stage deadlines ? 2026-12-21 (031)
+
+- Base: codex/qa-r1-backend `5914e7a`; isolated `codex/stage-deadlines` worktree. No main/Claude branch changes.
+- Added nullable stage due_date, gc/assigned-foreman setter, overdue fields in pending/stale queues, attention RPC and distinct stage/project badge counts. No frontend or HTTP handler changes.
+- pgTAP: 77 assertions prepared, **NOT EXECUTED**. Covers Tallinn midnight/DST, due today/future/null, completed/paused stages/projects, fresh reports, deduplication, cross-company/assignment RLS, roles, direct-write rejection, expired-trial read/write and unchanged progress/history.
+- Offline pglast 8.9: SQL and PL/pgSQL syntax parsed (enum declarations substituted only in parser input); transaction boundaries, embedded fixture SQL and exact captured plan checked. Does not validate PostgreSQL catalog resolution or claim pgTAP pass.
+- `node scripts/build-stage-deadlines-bundles.mjs --check`: PASS; only 031 bundles generated. Editor TEST re-applies migration with fixtures, captures plan/finish/results, requires 77/77, and raises an intentional PASSED/FAILED exception so nothing commits. APPLY has one transaction.
+- DB, Supabase, Vercel, Storage and Auth connections: none. Seeds, photo uploaders and deletion scripts: not run. Existing app/API tests not rerun for this SQL-only change.
+- SQL Editor order and frontend handoff: [stage-deadlines-runbook.md](../qa/2027-01/stage-deadlines-runbook.md). Runtime verification and application await the owner.
+- An intermediate offline parse caught JavaScript replacement-string handling of SQL dollar delimiters in the repeat-apply body. Changed to a replacement callback; regenerated and parsed both the outer bundle and embedded SQL/PLpgSQL successfully.
