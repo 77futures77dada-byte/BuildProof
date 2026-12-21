@@ -8,7 +8,7 @@ import type { Profile } from '../types'
  */
 export function isProfileConfigured(profile: Profile | null): profile is Profile {
   if (!profile) return false
-  if (!profile.role) return false
+  if (!['gc', 'foreman', 'worker'].includes(profile.role)) return false
   if (profile.role === 'gc' && !profile.company_id) return false
   return true
 }

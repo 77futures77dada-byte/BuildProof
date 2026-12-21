@@ -7,7 +7,7 @@ import { useAuth } from './useAuth'
 import { isOverdue, isoDay } from '../lib/attention'
 import type { Project } from '../types'
 
-const PROJECT_COLUMNS = 'id, company_id, name, address, deadline, budget, status, created_at'
+const PROJECT_COLUMNS = 'id, company_id, name, address, deadline, status, created_at'
 
 export interface DashboardProject extends Project {
   /** Mean of the project's stage progress, rounded. 0 when there are no stages. */

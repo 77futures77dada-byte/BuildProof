@@ -9,7 +9,6 @@ import { supabase } from '../lib/supabaseClient'
 import { resolvePhotoUrls } from '../lib/storage'
 import { withTimeout } from '../lib/withTimeout'
 import { UNDO_WINDOW_MS, isReportReviewOn, queuePercents } from '../lib/reportReview'
-import { listLinks } from '../lib/linksApi'
 import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { SettingsMenu } from '../components/SettingsMenu'
 import { Spinner } from '../components/Spinner'
@@ -51,7 +50,7 @@ function writeClosedEarly(ids: Set<string>) {
 async function loadQueue(): Promise<QueueItem[]> {
   const { data, error } = await supabase
     .from('stage_reports')
-    .select('id, project_id, reporter_id, worker_link_id, old_percent, new_percent, previous_confirmed_percent, claimed_percent, created_at, projects(name), project_stages(stage_templates(name)), photos(storage_path)')
+    .select('id, project_id, reporter_id, worker_link_id, old_percent, new_percent, previous_confirmed_percent, claimed_percent, created_at, projects(name), project_stages(custom_name, stage_templates(name)), photos(storage_path)')
     .eq('status', 'pending')
     .order('created_at', { ascending: true })
   if (error) throw error
@@ -59,7 +58,7 @@ async function loadQueue(): Promise<QueueItem[]> {
     id: string; project_id: string; reporter_id: string | null; worker_link_id?: string | null; created_at: string
     old_percent?: number | null; new_percent?: number | null; previous_confirmed_percent?: number | null; claimed_percent?: number | null
     projects: { name: string } | null
-    project_stages: { stage_templates: { name: string } | null } | null
+    project_stages: { custom_name?: string | null; stage_templates: { name: string } | null } | null
     photos: { storage_path: string }[] | null
   }
   const rows = (data ?? []) as unknown as Row[]
@@ -69,17 +68,20 @@ async function loadQueue(): Promise<QueueItem[]> {
     const res = await supabase.from('profiles').select('id, full_name').in('id', ids)
     for (const p of (res.data ?? []) as { id: string; full_name: string | null }[]) names.set(p.id, p.full_name)
   }
-  // Worker-link reports have no profile: their name is the link's display name (owner-only API; a foreman gets none).
+  // Worker-link reports have no profile: reviewers get scoped names without link credentials.
   const linkProjects = [...new Set(rows.filter((r) => r.worker_link_id).map((r) => r.project_id))]
-  const lists = await Promise.all(linkProjects.map((pid) => listLinks('worker', pid).catch(() => [])))
-  for (const link of lists.flat()) names.set(link.id, link.display_name)
+  if (linkProjects.length) {
+    const { data: links, error: linkError } = await supabase.rpc('review_queue_link_names', { p_project_ids: linkProjects })
+    if (linkError) throw linkError
+    for (const link of links ?? []) names.set(link.id, link.display_name)
+  }
   const paths = rows.map((r) => r.photos?.[0]?.storage_path).filter((p): p is string => !!p)
   const urls = paths.length ? await resolvePhotoUrls(paths) : new Map<string, string>()
   return rows.map((r) => ({
     id: r.id,
     projectId: r.project_id,
     projectName: r.projects?.name ?? '',
-    stageName: r.project_stages?.stage_templates?.name ?? '',
+    stageName: r.project_stages?.custom_name ?? r.project_stages?.stage_templates?.name ?? '',
     reporterId: r.reporter_id,
     fromLink: !!r.worker_link_id,
     reporterName: names.get(r.reporter_id ?? r.worker_link_id ?? '') ?? null,

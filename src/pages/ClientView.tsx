@@ -69,6 +69,9 @@ export default function ClientViewPage() {
                   {t('clientView.contractor', { name: load.data.contractor_contact.name })}
                 </p>
               ) : null}
+              {load.data.contractor_contact?.company_name ? <p className="m-0 text-body">{load.data.contractor_contact.company_name}</p> : null}
+              {load.data.contractor_contact?.phone ? <a href={`tel:${load.data.contractor_contact.phone}`} className="text-body underline">{load.data.contractor_contact.phone}</a> : null}
+              {load.data.contractor_contact?.email ? <a href={`mailto:${load.data.contractor_contact.email}`} className="text-body underline">{load.data.contractor_contact.email}</a> : null}
               <ContactLines label={t('common.supportLabel')} />
             </section>
           </>

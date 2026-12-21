@@ -21,6 +21,9 @@ for (const spec of specs) {
   assert.ok(sql.includes("'%/demo-placeholder/%'"), `${spec.locale}: photo placeholders are required`)
   assert.ok(sql.includes('Demo data structure check failed'), `${spec.locale}: runtime structure checks are required`)
   assert.ok(sql.includes('insert into auth.identities'), `${spec.locale}: password sign-in identity is required`)
+  assert.ok(sql.includes('encrypted_password=auth.users.encrypted_password'), `${spec.locale}: rerun preserves password`)
+  assert.ok(sql.includes('if v_existing_user then v_password:=null'), `${spec.locale}: old password is never output`)
+  assert.ok(sql.includes('seed_demo_pending_reports(v_company_id)'), `${spec.locale}: pending review reports required`)
   assert.ok(sql.includes('crypt(v_password,gen_salt'), `${spec.locale}: password must be hashed at run time`)
   assert.match(sql, /insert into auth\.users\(instance_id,[\s\S]*?values\('00000000-0000-0000-0000-000000000000'/,
     `${spec.locale}: Auth user needs instance_id, or sign-in cannot find it`)

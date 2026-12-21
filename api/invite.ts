@@ -35,8 +35,8 @@ export function createInviteHandler(clientFactory: typeof createClient = createC
   const body = (req.body && typeof req.body === 'object' ? req.body : {}) as InviteBody
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
   const fullName = typeof body.full_name === 'string' ? body.full_name.trim() : ''
-  const roles = ['foreman', 'worker', 'client'] as const
-  const locale = body.locale === undefined ? 'ru' : body.locale
+  const roles = ['foreman', 'worker'] as const
+  const locale = body.locale === undefined ? 'et' : body.locale
   const projectIds = body.project_ids === undefined ? [] : body.project_ids
   if (email.length > 254 || !EMAIL.test(email)) return res.status(400).json({ error: 'invalid_email' })
   if (fullName.length < 1 || fullName.length > 80) return res.status(400).json({ error: 'invalid_full_name' })
@@ -56,12 +56,13 @@ export function createInviteHandler(clientFactory: typeof createClient = createC
     p_company_id: profile.company_id, p_inviter_id: authData.user.id, p_email: email,
   })
   if (reserveError) {
-    if (reserveError.message.includes('invite_rate_limit')) return res.status(429).json({ error: 'invite_rate_limit' })
+    if (reserveError.message.includes('company_read_only')) return res.status(403).json({ error: 'company_read_only' })
+    if (reserveError.message.includes('invite_rate_limit')) return res.status(429).json({ error: 'invite_rate_limit', retry_after: 3600 })
     return res.status(500).json({ error: 'invite_reservation_failed' })
   }
 
   const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-    redirectTo: `${siteUrl.replace(/\/$/, '')}/login`, data: { full_name: fullName },
+    redirectTo: `${siteUrl.replace(/\/$/, '')}/login`, data: { full_name: fullName, locale },
   })
   if (inviteError || !invited.user) {
     // Duplicate accounts return one generic conflict to avoid exposing their tenant.

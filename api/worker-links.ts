@@ -1,3 +1,4 @@
+import { linkExpiry } from './_lib/expiry.js'
 import { owner, publicError, tokenHash, UUID, linkToken, type ApiRequest, type ApiResponse } from './_lib/backend.js'
 import { withReportCounts } from './_lib/link-page-data.js'
 
@@ -34,7 +35,7 @@ return async function handler(req: ApiRequest, res: ApiResponse) {
   if (typeof body.project_id !== 'string' || !UUID.test(body.project_id)) return res.status(400).json({ error: 'invalid_project_id' })
   if (typeof body.display_name !== 'string' || body.display_name.trim().length < 1 || body.display_name.trim().length > 80)
     return res.status(400).json({ error: 'invalid_display_name' })
-  const expiry = body.expires_at === undefined ? Date.now() + 30 * 86400000 : Date.parse(String(body.expires_at))
+  const expiry = linkExpiry(body.expires_at)
   if (!Number.isFinite(expiry) || expiry <= Date.now() || expiry > Date.now() + 90 * 86400000) return res.status(400).json({ error: 'invalid_expiry' })
   const { data: project, error: projectError } = await caller.admin.from('projects').select('id,company_id')
     .eq('id', body.project_id).eq('company_id', caller.companyId).maybeSingle()

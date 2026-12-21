@@ -27,7 +27,7 @@ interface TaskRow {
   deadline: string | null
   assigned_to: string | null
   project_stage_id: string | null
-  project_stages: { stage_templates: { name: string } | null } | null
+  project_stages: { custom_name?: string | null; custom_sort_order?: number; stage_templates: { name: string } | null } | null
 }
 
 interface UseTasksResult {
@@ -65,7 +65,7 @@ export function useTasks(
       let query = supabase
         .from('tasks')
         .select(
-          'id, title, status, deadline, assigned_to, project_stage_id, project_stages(stage_templates(name))',
+          'id, title, status, deadline, assigned_to, project_stage_id, project_stages(custom_name, custom_sort_order, stage_templates(name))',
         )
         .eq('project_id', projectId)
       if (assigneeId) query = query.eq('assigned_to', assigneeId)
@@ -84,7 +84,7 @@ export function useTasks(
         assignedTo: r.assigned_to,
         assigneeName: r.assigned_to ? (names.get(r.assigned_to) ?? null) : null,
         projectStageId: r.project_stage_id,
-        stageName: r.project_stages?.stage_templates?.name ?? null,
+        stageName: r.project_stages?.custom_name ?? r.project_stages?.stage_templates?.name ?? null,
       }))
     }
 

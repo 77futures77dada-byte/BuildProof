@@ -31,12 +31,14 @@ export interface ClientViewStage {
   name: string
   confirmed_percent: number
   updated_at: string | null
-  photos: { path: string; url: string | null }[]
+  photos: { path?: string; url: string | null; taken_at?: string | null }[]
 }
 
 export interface ClientViewData {
-  project_id: string
+  project_id?: string
   project_name: string
+  overall_confirmed_percent?: number | null
+  last_confirmed_at?: string | null
   disclaimer: string
   stages: ClientViewStage[]
 }

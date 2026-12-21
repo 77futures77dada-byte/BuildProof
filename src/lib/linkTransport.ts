@@ -17,6 +17,8 @@ export interface WorkerLinkStages {
   /** Migration 014: object state, so the page can say «на паузе» / «завершён» before any photo is sent. */
   project_status?: LinkProjectStatus | string | null
   /** Migration 014: when this link stops working (ISO). */
+  company_can_write?: boolean
+  company_read_only?: boolean
   expires_at?: string | null
 }
 export interface LinkPhoto { path: string; url: string | null }
@@ -57,15 +59,17 @@ export interface ClientViewStage {
   name: string
   confirmed_percent: number
   updated_at: string | null
-  photos: LinkPhoto[]
+  photos: { path?: string; url: string | null; taken_at?: string | null }[]
 }
 export interface ClientViewData {
-  project_id: string
+  project_id?: string
   project_name: string
+  overall_confirmed_percent?: number | null
+  last_confirmed_at?: string | null
   disclaimer: string
   stages: ClientViewStage[]
   /** api/client-view: the firm owner's name (migration 014 era: name only, no e-mail/phone). */
-  contractor_contact?: { name: string | null } | null
+  contractor_contact?: { company_name?: string; name: string | null; phone?: string | null; email?: string | null } | null
 }
 
 /**
