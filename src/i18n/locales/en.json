@@ -119,6 +119,8 @@
     "taglineOpen": "Photos and stage percentages from your workers. You see where work moves and where it stalls.",
     "signupLater": "Right now we connect companies by invitation. Write to us:",
     "signupLaterNoContact": "Right now we connect companies by invitation. If you were invited, sign in.",
+    "signupClosed": "Right now we connect companies one at a time: request access and we create your account.",
+    "requestAccess": "Request access",
     "forgotPassword": "Forgot your password?",
     "recoveryLater": "We reset passwords by hand: write to us.",
     "recoveryOwner": "We reset passwords by hand: tell the owner of your company.",

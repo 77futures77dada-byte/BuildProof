@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import type { Locale } from '../../i18n'
 import type { LandingCopy } from './copy'
 import { DemoHouseAnimation } from './DemoHouseAnimation'
@@ -38,9 +39,9 @@ export function Hero({ copy, locale }: { copy: LandingCopy; locale: Locale }) {
             {h.subLead} <b>{h.subStrong}</b> {h.subTail}
           </p>
           <div className="ctas">
-            <a className="btn btn-main" href="#start">
+            <Link className="btn btn-main" to="/access">
               {h.ctaMain}
-            </a>
+            </Link>
             <a className="btn btn-ghost" href="#object">
               {h.ctaExample}
             </a>

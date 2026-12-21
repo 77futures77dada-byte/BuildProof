@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
 import type { LandingCopy } from './copy'
-import { hasLegalContact, isEmailGateOpen, legalContact } from '../../lib/emailGate'
+import { isEmailGateOpen } from '../../lib/emailGate'
 
 const EMAIL_RE = /^\S+@\S+\.\S+$/
 const MIN_PASSWORD = 8
@@ -24,13 +23,11 @@ export function SignupSection({ copy }: { copy: LandingCopy }) {
 }
 
 /**
- * E-mail gate closed (residual М4-1, 03 §3.12): no form, «Регистрация
- * откроется после настройки почты», contact only when legal.ts is filled.
+ * Sign-up closed (QA 2027-01, owner decision 1): pilot firms get accounts by
+ * hand, so the last block leads to «Taotle ligipääsu» (/access) and to login.
  */
 function SignupClosed({ copy }: { copy: LandingCopy }) {
   const f = copy.final
-  const { t } = useTranslation()
-  const { phone, email } = legalContact()
   const location = useLocation()
   useEffect(() => {
     if (location.hash === '#start') document.getElementById('start')?.scrollIntoView()
@@ -39,10 +36,9 @@ function SignupClosed({ copy }: { copy: LandingCopy }) {
     <section className="final" id="start" aria-labelledby="start-title">
       <div className="in">
         <h2 id="start-title">{f.title}</h2>
+        <p>{f.lead}</p>
         <div className="signup">
-          <p className="note" role="status">{hasLegalContact() ? t('auth.signupLater') : t('auth.signupLaterNoContact')}</p>
-          {phone ? <a className="linkbtn" href={`tel:${phone.replace(/\s+/g, '')}`}>{t('common.contactPhone', { phone })}</a> : null}
-          {email ? <a className="linkbtn" href={`mailto:${email}`}>{t('common.contactEmail', { email })}</a> : null}
+          <Link className="btn btn-main" to="/access">{copy.nav.cta}</Link>
           <Link className="linkbtn" to="/login">{f.toLogin}</Link>
         </div>
       </div>

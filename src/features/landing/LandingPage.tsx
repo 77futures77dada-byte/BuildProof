@@ -37,9 +37,9 @@ export function LandingPage() {
           <Link className="login" to="/login">
             {n.login}
           </Link>
-          <a className="btn btn-main btn-sm" href="#start">
+          <Link className="btn btn-main btn-sm" to="/access">
             {n.cta}
-          </a>
+          </Link>
         </div>
         {copy.meta.fallbackNote && (
           <div className="langnote" role="note">
