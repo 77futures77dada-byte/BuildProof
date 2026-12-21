@@ -345,6 +345,8 @@
     "choose": "Choose photo"
   },
   "attention": {
+    "review_one": "{{count}} report waits for review",
+    "review_other": "{{count}} reports wait for review",
     "title": "Needs attention",
     "allClear": "All is well: no urgent issues and nothing overdue.",
     "urgent_one": "{{count}} urgent issue",
@@ -711,6 +713,11 @@
     }
   },
   "links": {
+    "showAgain": "Show the link again",
+    "whatsapp": "WhatsApp",
+    "sms": "SMS",
+    "closeAnyway": "Close anyway",
+    "notHanded": "The link has not been copied or sent yet. Once the page is closed it cannot be shown again.",
     "loading": "Loading links…",
     "state": {
       "active": "Active",
@@ -728,7 +735,7 @@
     "daysLabel": "Valid for, days",
     "daysHint": "From 1 to {{max}}. Usually {{def}}.",
     "createdTitle": "Link is ready",
-    "onceWarning": "This link is shown once. Copy it now: later it cannot be shown again, only a new one can be created.",
+    "onceWarning": "The link is not stored. Copy or send it now: once the page is closed it cannot be shown again, only a new one can be created.",
     "linkLabel": "Link",
     "copy": "Copy link",
     "share": "Share",
@@ -736,6 +743,7 @@
     "copied": "Link copied.",
     "copyFailed": "Could not copy. Select the link and copy it by hand.",
     "worker": {
+      "shareText": "Hi {{name}}! With this link you can send photo reports from the site. No account or password needed:",
       "title": "Worker links",
       "hint": "The worker opens the link on a phone and sends a report with photos. No email or password needed. An expired link cannot be extended: create a new one.",
       "create": "Create a worker link",
@@ -747,6 +755,9 @@
       "revokeConfirm": "The link “{{name}}” stops working at once. Reports already received stay."
     },
     "client": {
+      "shareText": "Hello! With this link you can see the confirmed progress of the site:",
+      "emptyWarning": "The client sees only the stages you open in “What the client sees”. None is open yet: the client would see an empty page.",
+      "chooseStages": "Choose what the client sees",
       "title": "Client links",
       "hint": "The client sees only confirmed progress for the stages you open below. An expired link cannot be extended: create a new one.",
       "create": "Create a client link",

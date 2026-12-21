@@ -9,7 +9,8 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 
 interface SheetProps {
   open: boolean
-  onClose: () => void
+  /** Return false to stay open (the sheet keeps its «Back» entry). */
+  onClose: () => void | boolean
   title: ReactNode
   children: ReactNode
   /** Sticky footer (the sheet's main action); stays visible above the keyboard. */
@@ -103,8 +104,12 @@ export function Sheet({ open, onClose, title, children, footer, busy, closeLabel
         window.history.pushState({ ...(window.history.state ?? {}), bpSheet: key }, '')
         return
       }
+      // onClose may refuse (returns false: «link not copied yet», R1-17): keep the entry for the next «Back»
+      if (closeRef.current() === false) {
+        window.history.pushState({ ...(window.history.state ?? {}), bpSheet: key }, '')
+        return
+      }
       popped = true
-      closeRef.current()
     }
     window.addEventListener('popstate', onPop)
     return () => {
