@@ -89,6 +89,13 @@
     "notUpdatedDays_one": "not updated for {{count}} day",
     "notUpdatedDays_other": "not updated for {{count}} days"
   },
+  "legal": {
+    "docs": "Documents",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "dpa": "Data processing agreement",
+    "contact": "Contact"
+  },
   "nav": {
     "overview": "Overview",
     "today": "Today",
@@ -995,6 +1002,10 @@
     "worker": "Send a report",
     "client": "Site progress",
     "access": "Request access",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "dpa": "Data processing agreement",
+    "contact": "Contact"
   }
 }

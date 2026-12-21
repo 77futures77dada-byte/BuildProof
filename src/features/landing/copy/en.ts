@@ -260,8 +260,8 @@ export const en: LandingCopy = {
     contact: 'Contact',
     reply: 'I reply within one working day',
     docs: 'Documents',
-    privacy: 'Data policy',
+    privacy: 'Privacy',
     terms: 'Terms',
-    dpa: 'DPA on request',
+    dpa: 'Data processing agreement',
   },
 }

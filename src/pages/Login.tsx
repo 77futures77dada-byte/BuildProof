@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabaseClient'
 import { signInErrorMessage } from '../lib/authErrors'
 import { founderName, hasLegalContact, isEmailGateOpen } from '../lib/emailGate'
 import { ContactLines } from '../components/ContactLines'
+import { LEGAL_PATHS } from '../features/legal/paths'
 import { parseLinkError } from '../lib/authCode'
 import type { LinkError } from '../lib/authCode'
 import { isProfileConfigured } from '../lib/profile'
@@ -193,6 +194,12 @@ function LoginFooter({ gateOpen }: { gateOpen: boolean }) {
         </div>
       )}
       <Link to="/" className={buttonClass({ variant: 'ghost', block: true })}>{t('auth.backHome')}</Link>
+      {/* QA 2027-01 R1-2: the terms and the privacy notice before signing in */}
+      <nav aria-label={t('legal.docs')} className="flex flex-wrap gap-x-5 text-body">
+        <Link to={LEGAL_PATHS.terms} className="inline-flex min-h-12 items-center text-link">{t('legal.terms')}</Link>
+        <Link to={LEGAL_PATHS.privacy} className="inline-flex min-h-12 items-center text-link">{t('legal.privacy')}</Link>
+        <Link to={LEGAL_PATHS.contact} className="inline-flex min-h-12 items-center text-link">{t('legal.contact')}</Link>
+      </nav>
     </>
   )
 }
