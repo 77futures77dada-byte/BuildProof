@@ -111,7 +111,7 @@ export const et: LandingCopy = {
       house: {
         f: { name: 'Vundament', who: 'Mart', taken: '12. okt, 10:20', sent: '12. okt, 10:21', last: '3 nädalat tagasi', note: 'Plaat vastu võetud, armatuuri fotod lisatud.', issue: '' },
         k: { name: 'Karkass', who: 'Mart', taken: 'eile, 15:10', sent: 'eile, 15:12', last: 'eile', note: 'Põhjapoolne viil on veel tegemata.', issue: '' },
-        r: { name: 'Katus', who: 'Jaan', taken: 'E, 15:10', sent: 'T, 07:40 (oli levita)', last: '2 päeva tagasi', note: 'Jaan märkis 90%. 30-punktine hüpe on üle 25% läve, seega ootab see brigadiri. Seni loeb 60%.', issue: '' },
+        r: { name: 'Katus', who: 'Jaan', taken: 'E, 15:10', sent: 'T, 07:40 (levi puudus)', last: '2 päeva tagasi', note: 'Jaan märkis 90%. 30-punktine hüpe on üle 25% läve, seega ootab see brigadiri. Seni loeb 60%.', issue: '' },
         o: { name: 'Aknad', who: 'Mart', taken: 'eile, 15:30', sent: 'eile, 15:31', last: 'eile', note: '8-st on paigas 3, ülejäänud tulevad reedel.', issue: '' },
         e: { name: 'Elektritööd', who: 'määramata', taken: 'fotot pole', sent: 'pole', last: 'alustamata', note: 'Algab pärast katust.', issue: '' },
         p: { name: 'Sanitaartehnika', who: 'Toomas', taken: '5 päeva tagasi', sent: '5 päeva tagasi', last: '5 päeva ilma aruandeta', note: 'Toomas teatas probleemist ja pole sellest ajast aru andnud.', issue: 'Kiire: PVC-torusid pole, tarne jäi tulemata.' },
@@ -145,7 +145,7 @@ export const et: LandingCopy = {
   },
   trust: {
     eyebrow: 'Usaldus ja andmed',
-    title: 'Mida me kontrollime — ja mida me ei luba.',
+    title: 'Mida me kontrollime — ja mida me ei garanteeri.',
     lead: 'Rakendus ei näe, mis on päriselt ehitatud. See näitab, millest brigaad aru andis, ja hoiab jälgi, mille järgi saate seda kontrollida.',
     keptTitle: 'Mis jääb ajalukku',
     kept: [
@@ -154,7 +154,7 @@ export const et: LandingCopy = {
       { strong: 'Korduvad fotod.', text: 'Sama foto kahes aruandes märgitakse ära. See on signaal, mitte garantii.' },
       { strong: 'Muudatuste logi.', text: 'Kes muutis tööde käiku, millal ja millest milleks. Logi on fotode kõrval.' },
     ] as CopyItem[],
-    notTitle: 'Mida me ei luba',
+    notTitle: 'Mida me ei garanteeri',
     not: [
       { strong: 'Asukohta ei jälgi.', text: 'Selleks on vaja tööliste telefonides õigusi, ja keldris pole niikuinii levi.' },
       { strong: 'Saatmine suletud lehelt.', text: 'Saatmata aruanne jääb telefoni ja läheb teele, kui leht on avatud ja levi olemas. Telefon hoiatab selle eest.' },
@@ -181,7 +181,7 @@ export const et: LandingCopy = {
     exampleTitle: `Vannitoa remont, 3 nädalat ≈ ${Math.round(proratedPriceEur(exampleDays))}\u00a0€`,
     exampleMath: `${exampleDays} päeva × ${P.perObjectEur}\u00a0€ ÷ ${P.daysPerMonth}, lisandub km.`,
     included: [
-      `Kuni ${P.includedManagers} omanikku ja juhti`,
+      `Kuni ${P.includedManagers} omanikku ja brigadiri`,
       'Töölised isiklike linkidega, piiranguta',
       'Leht tellijale',
     ],
@@ -212,9 +212,9 @@ export const et: LandingCopy = {
     title: 'Objektifotost kontrollitud protsendini',
     object: 'Võru, Jüri 8',
     steps: [
-      { title: 'Foto ja protsent telefonist', text: 'Tööline avab oma lingi, teeb foto ja märgib etapi protsendi. Ilma paroolita ja ilma rakenduseta.', aria: 'Telefon: etapi „Katus“ foto, skaala 60 %, nupp „Saada“' },
-      { title: 'Omanik kontrollib', text: 'Väike aruanne võetakse kohe vastu. Suur hüpe on viirutatud ja ootab teie kontrolli, pärast seda tempel „Kontrollitud“.', aria: 'Aruannete leht: „Katus“ 60 % templiga „Kontrollitud“, „Aknad“ 40 → 80 % viirutatud ja ootavad kontrolli' },
-      { title: 'Tellija näeb ainult kontrollitut', text: 'Oma lingiga näeb ta kontrollitud protsenti ja fotosid etappidest, mille te talle avasite.', aria: 'Tellija leht: „Katus“ 60 % kontrollitud, „Aknad“ pole näidatud' },
+      { title: 'Foto ja protsent telefonist', text: 'Tööline avab oma lingi, teeb foto ja märgib etapi protsendi. Ilma paroolita ja ilma rakenduseta.', aria: 'Telefon: etapi „Katus“ foto, skaala 60%, nupp „Saada“' },
+      { title: 'Omanik kontrollib', text: 'Väike aruanne võetakse kohe vastu. Suur hüpe on viirutatud ja ootab teie kontrolli, pärast seda tempel „Kontrollitud“.', aria: 'Aruannete leht: „Katus“ 60% templiga „Kontrollitud“, „Aknad“ 40 → 80% viirutatud ja ootavad kontrolli' },
+      { title: 'Tellija näeb ainult kontrollitut', text: 'Oma lingiga näeb ta kontrollitud protsenti ja fotosid etappidest, mille te talle avasite.', aria: 'Tellija leht: „Katus“ 60% kontrollitud, „Aknad“ pole näidatud' },
     ],
     labels: { roof: 'Katus', windows: 'Aknad', send: 'Saada', photos: '5 fotot', reports: 'ARUANDED', checked: 'KONTROLLITUD ✓', pending: 'ootab kontrolli', confirm: 'Kinnita', client: 'TELLIJA LEHT', hidden: 'pole näidatud' },
     note: 'Demoobjekt: aadress, inimesed ja kuupäevad on välja mõeldud.',
