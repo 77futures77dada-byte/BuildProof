@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient'
+import { withAccessToken } from './authToken'
 
 /**
  * Owner side of worker / client links (docs/contracts/worker-links.md,
@@ -90,15 +90,13 @@ export class LinksApiError extends Error {
 }
 
 async function post<T>(url: string, body: unknown): Promise<T> {
-  const { data } = await supabase.auth.getSession()
-  const token = data.session?.access_token
   let res: Response
   try {
-    res = await fetch(url, {
+    res = await withAccessToken((token) => fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token ?? ''}` },
       body: JSON.stringify(body),
-    })
+    }))
   } catch {
     throw new LinksApiError('network')
   }

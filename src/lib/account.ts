@@ -1,4 +1,5 @@
 import { supabase } from './supabaseClient'
+import { freshAccessToken, withAccessToken } from './authToken'
 
 /**
  * Firm account state (migrations 011, 014; docs/contracts/billing.md).
@@ -45,11 +46,9 @@ export async function fetchBillingStatus(): Promise<BillingStatus | null> {
 }
 
 export async function fetchStorageUsage(): Promise<StorageUsage | null> {
-  const { data } = await supabase.auth.getSession()
-  const token = data.session?.access_token
-  if (!token) return null
+  if (!(await freshAccessToken())) return null
   try {
-    const res = await fetch('/api/company-storage', { headers: { Authorization: `Bearer ${token}` } })
+    const res = await withAccessToken((token) => fetch('/api/company-storage', { headers: { Authorization: `Bearer ${token ?? ''}` } }))
     if (!res.ok) return null
     const d = (await res.json()) as Record<string, unknown>
     if (typeof d.used_bytes !== 'number') return null
