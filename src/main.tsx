@@ -2,11 +2,20 @@
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import './i18n'
+import { currentLocale } from './i18n'
 import { applyTheme } from './lib/theme'
+import { preloadHeroShot } from './features/landing/shots'
 
 // Same theme as the inline script in index.html set; also syncs theme-color with --bg.
 applyTheme()
+
+// What the first screen needs starts now, alongside App, not after it (QA R1-37):
+// the worker link page and its stages answer; the landing's hero screenshot.
+if (/^\/w\/?$/.test(window.location.pathname)) {
+  void import('./pages/WorkerLink')
+  void import('./lib/linkPrefetch').then((m) => m.prefetchWorkerLink())
+}
+preloadHeroShot(window.location.pathname, currentLocale())
 
 const App = lazy(() => import('./App.tsx'))
 

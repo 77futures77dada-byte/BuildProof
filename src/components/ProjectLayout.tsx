@@ -113,11 +113,13 @@ export function ProjectLayout() {
                 <h1 title={project.name} className="m-0 min-w-0 text-h2 font-medium leading-tight lg:text-h3 [overflow-wrap:anywhere]">{project.name}</h1>
                 {project.status !== 'active' ? <ProjectStatusBadge status={project.status} /> : null}
               </span>
+              {/* phone: address and last report on their own lines, no «·» left hanging at a line end (QA R1-39, 08-5);
+                  desktop: one line with «·» between */}
               <p className="m-0 text-body text-muted-strong [overflow-wrap:anywhere]">
-                {project.address || null}
-                {project.address && lastReportAt ? ' · ' : null}
+                {project.address ? <span className="block lg:inline">{project.address}</span> : null}
+                {project.address && lastReportAt ? <span className="max-lg:hidden"> · </span> : null}
                 {/* the last report; no report yet → no date (persona audit 1.6) */}
-                {lastReportAt ? <>{t('project.lastReportLabel')} <span className="num">{formatDate(lastReportAt)}</span></> : null}
+                {lastReportAt ? <span className="block lg:inline">{t('project.lastReportLabel')} <span className="num">{formatDate(lastReportAt)}</span></span> : null}
               </p>
             </div>
           ) : loading ? (

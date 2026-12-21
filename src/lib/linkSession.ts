@@ -129,11 +129,7 @@ const asSession = (l: StoredLink | undefined): LinkSession | null => (l?.token ?
 export function resolveLinkSession(kind: LinkKind, hash: string, storage: SessionStorageLike | null, now = Date.now()): LinkSession | null {
   const fromHash = tokenFromHash(hash)
   const stored = read(kind, storage)
-  if (!fromHash) {
-    const current = stored.links.find((l) => l.localId === stored.current && l.token)
-    const latest = [...stored.links].filter((l) => l.token).sort((a, b) => b.usedAt - a.usedAt)[0]
-    return asSession(current ?? latest)
-  }
+  if (!fromHash) return asSession(lastLiveLink(stored))
   let link = stored.links.find((l) => l.token === fromHash)
   if (!link) {
     link = { localId: newLocalId(), token: fromHash, projectId: null, projectName: null, workerName: null, expiresAt: null, usedAt: now }
@@ -143,6 +139,22 @@ export function resolveLinkSession(kind: LinkKind, hash: string, storage: Sessio
   stored.current = link.localId
   write(kind, storage, stored)
   return asSession(link)
+}
+
+/** Without a token in the fragment: the link opened last, else the most recently used live one. */
+function lastLiveLink(stored: Stored): StoredLink | undefined {
+  const current = stored.links.find((l) => l.localId === stored.current && l.token)
+  return current ?? [...stored.links].filter((l) => l.token).sort((a, b) => b.usedAt - a.usedAt)[0]
+}
+
+/**
+ * The token the link page is about to use, read without changing anything (no storage write, the
+ * address bar untouched): main.tsx starts the first request with it before the page loads.
+ */
+export function peekLinkToken(kind: LinkKind, storage: SessionStorageLike | null = browserStorage()): string | null {
+  if (typeof window === 'undefined') return null
+  const hash = (window as Window & { __bpLinkHash?: string }).__bpLinkHash ?? window.location.hash
+  return tokenFromHash(hash) ?? lastLiveLink(read(kind, storage))?.token ?? null
 }
 
 function browserStorage(): SessionStorageLike | null {

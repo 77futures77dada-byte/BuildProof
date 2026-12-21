@@ -63,9 +63,9 @@ function LinkExpiry({ at }: { at: string }) {
   )
 }
 
-function WorkerShell({ title, subtitle, children }: { title?: string; subtitle?: string; children: React.ReactNode }) {
+function WorkerShell({ title, subtitle, reserveSubtitle, children }: { title?: string; subtitle?: string; reserveSubtitle?: boolean; children: React.ReactNode }) {
   const { t } = useTranslation()
-  return <LinkPageShell title={title ?? t('workerLink.title')} subtitle={subtitle}>{children}</LinkPageShell>
+  return <LinkPageShell title={title ?? t('workerLink.title')} subtitle={subtitle} reserveSubtitle={reserveSubtitle}>{children}</LinkPageShell>
 }
 
 /** Other live links remembered on this phone (a worker on several objects or for several firms). */
@@ -233,7 +233,7 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
 
   return (
     // Title: the object (persona audit 5.2; one worker may report on several objects); subtitle: the worker.
-    <WorkerShell title={projectName ?? data?.worker_name} subtitle={projectName ? data?.worker_name : undefined}>
+    <WorkerShell title={projectName ?? data?.worker_name} subtitle={projectName ? data?.worker_name : undefined} reserveSubtitle={load.state === 'loading'}>
       <NetBar />
       {invalid ? <LinkProblem kind="invalid" reason={deadReason} hasPhotos={q.drafts.length > 0} /> : null}
 
@@ -294,8 +294,9 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
       {/* Old reports of this phone made for another object: they wait for that object's link, never go with this one. */}
       <OtherObjectDrafts drafts={q.otherObject} />
 
-      {data && !invalid ? (
-        <Button variant="primary" touch block onClick={() => setSheet({ stageId: null })} disabled={!data.stages.length || blocked === 'completed'}>
+      {/* while the stages load the button is already there, switched off: nothing jumps when they arrive (QA R1-37) */}
+      {!invalid && (data || load.state === 'loading') ? (
+        <Button variant="primary" touch block onClick={() => setSheet({ stageId: null })} disabled={!data?.stages.length || blocked === 'completed'}>
           {t('workerLink.newReport')}
         </Button>
       ) : null}

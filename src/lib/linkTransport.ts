@@ -141,7 +141,21 @@ async function call<T>(path: string, token: string, init: RequestInit = {}, f: F
   return json
 }
 
+/** A stages answer started before the page's code arrived (main.tsx on /w, QA R1-37); taken once. */
+let earlyStages: { token: string; answer: Promise<WorkerLinkStages> } | null = null
+
+export function prefetchWorkerStages(token: string): void {
+  const answer = call<WorkerLinkStages>('/api/worker-link-stages', token)
+  answer.catch(() => { /* the page sees the same error when it takes the answer */ })
+  earlyStages = { token, answer }
+}
+
 export function fetchWorkerStages(token: string, f?: FetchLike): Promise<WorkerLinkStages> {
+  if (!f && earlyStages?.token === token) {
+    const { answer } = earlyStages
+    earlyStages = null
+    return answer
+  }
   return call<WorkerLinkStages>('/api/worker-link-stages', token, {}, f)
 }
 

@@ -1,8 +1,9 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useLandingCopy } from './copy'
 import { Hero } from './Hero'
 import { LandingLanguageSwitcher, LogoMark } from './parts'
+import { hasStoredSession } from './session'
 import './landing.css'
 
 const loadBelowFold = () => import('./BelowFold')
@@ -21,6 +22,8 @@ const Footer = lazy(() => loadBelowFold().then((m) => ({ default: m.Footer })))
 export function LandingPage() {
   const { copy, locale } = useLandingCopy()
   const n = copy.nav
+  // signed in on this browser: the header leads to the sites, not to the sign-in form (QA R1-38, 05-5)
+  const [signedIn] = useState(hasStoredSession)
 
   return (
     <div className="lp">
@@ -34,8 +37,8 @@ export function LandingPage() {
           {/* the theme lives in the footer: the header keeps logo, language, «Войти» and the CTA on one line,
               nothing cut at 360–1440 px (owner 2026-12-02) */}
           <LandingLanguageSwitcher locale={locale} label={n.language} />
-          <Link className="login" to="/login">
-            {n.login}
+          <Link className="login" to={signedIn ? '/dashboard' : '/login'} data-landing-signed-in={signedIn ? '' : undefined}>
+            {signedIn ? n.toSites : n.login}
           </Link>
           <Link className="btn btn-main btn-sm" to="/access">
             {n.cta}

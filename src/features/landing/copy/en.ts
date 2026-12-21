@@ -16,6 +16,7 @@ export const en: LandingCopy = {
     home: 'BuildProof — back to top',
     language: 'Language',
     login: 'Sign in',
+    toSites: 'My sites',
     cta: `Start — ${P.trialDays} days free`,
   },
   hero: {

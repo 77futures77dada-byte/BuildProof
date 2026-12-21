@@ -2,9 +2,7 @@ import { Link } from 'react-router-dom'
 import type { Locale } from '../../i18n'
 import type { LandingCopy } from './copy'
 import { DemoHouseAnimation } from './DemoHouseAnimation'
-import { shotSize, shotSrc, type ShotTheme } from './shots'
-
-const PHONE_MEDIA = '(max-width: 759px)'
+import { PHONE_MEDIA, activeShotTheme, shotSize, shotSrc, type ShotTheme } from './shots'
 
 /**
  * One theme's screenshot of the demo object in the page language (the app on
@@ -13,6 +11,10 @@ const PHONE_MEDIA = '(max-width: 759px)'
  * is referenced, so no other language is downloaded.
  */
 function Shot({ theme, copy, locale }: { theme: ShotTheme; copy: LandingCopy; locale: Locale }) {
+  // The shown theme's picture is the largest element of the first screen (LCP): fetch it at once,
+  // first in line (QA R1-37: «lazy» delayed it by 1.5 s). The other theme's picture is display: none,
+  // stays lazy and never loads.
+  const shown = theme === activeShotTheme()
   return (
     <picture className={`shot-${theme}`}>
       <source media={PHONE_MEDIA} srcSet={shotSrc('phone', locale, theme)} {...shotSize('phone', locale)} />
@@ -20,9 +22,9 @@ function Shot({ theme, copy, locale }: { theme: ShotTheme; copy: LandingCopy; lo
         src={shotSrc('desktop', locale, theme)}
         {...shotSize('desktop', locale)}
         alt={`${copy.hero.demoTag}. ${copy.hero.shotAlt}`}
-        // the other theme's picture is display: none and never loads
-        loading="lazy"
-        decoding="async"
+        loading={shown ? 'eager' : 'lazy'}
+        fetchPriority={shown ? 'high' : 'low'}
+        decoding={shown ? 'sync' : 'async'}
       />
     </picture>
   )

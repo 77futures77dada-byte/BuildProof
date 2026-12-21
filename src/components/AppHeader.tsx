@@ -13,6 +13,8 @@ import { useSignOutGuard } from './report/SignOutDraftsConfirm'
  * Top bar (03 §2.1 `shell-app`, §2.2 `shell-project`): logo = «К объектам»
  * (≥ 48 px), «Тариф» only for gc, language, «Выйти». Name and role from 1024 px.
  * The theme is chosen under «Настройки» (SettingsMenu), not in the row itself.
+ * Below 1024 px one row: the logo and «Menüü» (PhoneMenu), as on the project pages. With a large
+ * system font the two-row bar took up to 45 % of the screen (QA R1-39, 08-2).
  */
 export function AppHeader({ logoTo = '/dashboard', compactPhone = false, children }: {
   logoTo?: string
@@ -27,7 +29,19 @@ export function AppHeader({ logoTo = '/dashboard', compactPhone = false, childre
   // title, tabs) is ~250 px and would cover half of a 553 px screen
   return (
     <header className="top-0 z-[var(--z-header)] border-b border-line bg-page lg:sticky">
-      <div className={`mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 lg:py-1${compactPhone ? ' max-lg:hidden' : ''}`}>
+      {compactPhone ? null : (
+        <div data-app-phone-row="" className="mx-auto flex max-w-[1120px] items-center justify-between gap-3 px-4 py-2 lg:hidden">
+          <Link
+            to={logoTo}
+            className="inline-flex min-h-12 min-w-0 items-center rounded-control text-h3 font-medium text-fg no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            BuildProof
+            <span className="sr-only"> · {t('tariff.toProjects')}</span>
+          </Link>
+          <PhoneMenu />
+        </div>
+      )}
+      <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 max-lg:hidden lg:py-1">
         <div className="flex min-w-0 items-center gap-4">
           <Link
             to={logoTo}
