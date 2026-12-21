@@ -382,3 +382,190 @@ Build: `node marketing/promo-4/build.mjs` (HyperFrames 0.10.46). Measured with f
 | hyperframes check, videos 3, 4 | PASS | errors=0; warnings: own TikTok safe zones, film_silent (sound is mixed outside HF) |
 | video 2 worker path (390×844 ×2) | PASS | 4 taps in the app; 7.77 s EN / 7.84 s ET from link open to «Sent ✓», with human pauses |
 | keyframes | PASS | 7–8 per file in marketing/promo-4/out/frames/, ET glyphs in Fira Sans |
+
+## 2026-12-21 — QA 2027-01 round 2: run-checks of the claude/qa-fix-* branches
+
+Each section below is `node scripts/run-checks.mjs` on the branch itself (fixture build). The same table is in the PR body `docs/pr/qa-fix-<theme>.md`.
+
+Integration (local, all 12 branches merged, not pushed): tsc clean; unit 36 files / 254 tests; build; every `tests/e2e/qa-2027-01/r2-*.test.mjs` 90/90; check-bundle routes=4 failures=0.
+
+## 2026-12-20T11:55:45Z — qa-fix-review-token
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=3 errors=0 (3s) |
+| build | PASS | built in 1.70s, VITE_SUPABASE_URL=fixture (26s) |
+| test | PASS | 25 passed (25); 187 passed (187) (15s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=223 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1181 (json=835, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (371s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (153s) |
+| check-link-sheets | PASS | cases=4 failures=0 (16s) |
+| check-worker-relink | PASS | cases=5 failures=0 (9s) |
+
+## 2026-12-20T12:44:45Z — qa-fix-landing-truth
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=3 errors=0 (3s) |
+| build | PASS | built in 1.43s, VITE_SUPABASE_URL=fixture (20s) |
+| test | PASS | 25 passed (25); 186 passed (186) (14s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=224 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1210 (json=837, landing=373) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (383s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (155s) |
+| check-link-sheets | PASS | cases=4 failures=0 (16s) |
+| check-worker-relink | PASS | cases=5 failures=0 (9s) |
+
+## 2026-12-20T12:58:42Z — qa-fix-meta-locale
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=3 errors=0 (3s) |
+| build | PASS | built in 1.35s, VITE_SUPABASE_URL=fixture (19s) |
+| test | PASS | 25 passed (25); 197 passed (197) (13s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=224 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1198 (json=852, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (370s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (154s) |
+| check-link-sheets | PASS | cases=4 failures=0 (16s) |
+| check-worker-relink | PASS | cases=5 failures=0 (10s) |
+
+## 2026-12-20T13:26:32Z — qa-fix-legal-pages
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=3 errors=0 (3s) |
+| build | PASS | built in 1.54s, VITE_SUPABASE_URL=fixture (22s) |
+| test | PASS | 25 passed (25); 186 passed (186) (14s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=225 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1186 (json=840, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (373s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (154s) |
+| check-link-sheets | PASS | cases=4 failures=0 (16s) |
+| check-worker-relink | PASS | cases=5 failures=0 (9s) |
+
+## 2026-12-20T13:37:04Z — qa-fix-security-headers
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=3 errors=0 (3s) |
+| build | PASS | built in 1.86s, VITE_SUPABASE_URL=fixture (20s) |
+| test | PASS | 25 passed (25); 185 passed (185) (12s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=222 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1181 (json=835, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (372s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (155s) |
+| check-link-sheets | PASS | cases=4 failures=0 (16s) |
+| check-worker-relink | PASS | cases=5 failures=0 (10s) |
+
+## 2026-12-20T13:57:08Z — qa-fix-worker-send
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=3 errors=0 (3s) |
+| build | PASS | built in 1.94s, VITE_SUPABASE_URL=fixture (24s) |
+| test | PASS | 25 passed (25); 189 passed (189) (16s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=223 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1190 (json=844, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (391s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (156s) |
+| check-link-sheets | PASS | cases=4 failures=0 (16s) |
+| check-worker-relink | PASS | cases=5 failures=0 (9s) |
+
+## 2026-12-20T14:27:18Z — qa-fix-review-states
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=4 errors=0 (3s) |
+| build | PASS | built in 1.42s, VITE_SUPABASE_URL=fixture (20s) |
+| test | PASS | 25 passed (25); 188 passed (188) (14s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=224 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1190 (json=844, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (392s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (158s) |
+| check-link-sheets | PASS | cases=4 failures=0 (17s) |
+| check-worker-relink | PASS | cases=5 failures=0 (10s) |
+
+## 2026-12-20T14:37:47Z — qa-fix-owner-first-10min
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=3 errors=0 (3s) |
+| build | PASS | built in 1.34s, VITE_SUPABASE_URL=fixture (19s) |
+| test | PASS | 24 passed (24); 181 passed (181) (12s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=223 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1194 (json=848, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (386s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (156s) |
+| check-link-sheets | PASS | cases=4 failures=0 (18s) |
+| check-worker-relink | PASS | cases=5 failures=0 (10s) |
+
+## 2026-12-20T14:48:11Z — qa-fix-dashboard-states
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=3 errors=0 (3s) |
+| build | PASS | built in 1.49s, VITE_SUPABASE_URL=fixture (19s) |
+| test | PASS | 25 passed (25); 185 passed (185) (13s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=223 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1188 (json=842, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (367s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (156s) |
+| check-link-sheets | PASS | cases=4 failures=0 (17s) |
+| check-worker-relink | PASS | cases=5 failures=0 (10s) |
+
+## 2026-12-20T14:58:13Z — qa-fix-client-page
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=3 errors=0 (3s) |
+| build | PASS | built in 1.42s, VITE_SUPABASE_URL=fixture (19s) |
+| test | PASS | 24 passed (24); 181 passed (181) (12s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=222 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1182 (json=836, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (368s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (153s) |
+| check-link-sheets | PASS | cases=4 failures=0 (17s) |
+| check-worker-relink | PASS | cases=5 failures=0 (9s) |
+
+## 2026-12-20T23:16:42Z — qa-fix-et-copy
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=3 errors=0 (4s) |
+| build | PASS | built in 2.66s, VITE_SUPABASE_URL=fixture (28s) |
+| test | PASS | 25 passed (25); 187 passed (187) (15s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=222 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1181 (json=835, landing=346) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (406s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (160s) |
+| check-link-sheets | PASS | cases=4 failures=0 (17s) |
+| check-worker-relink | PASS | cases=5 failures=0 (10s) |
+
+## 2026-12-21T00:39:31Z — qa-fix-perf-a11y
+
+| check | result | key numbers |
+|---|---|---|
+| lint | PASS | warnings=3 errors=0 (3s) |
+| build | PASS | built in 1.46s, VITE_SUPABASE_URL=fixture (18s) |
+| test | PASS | 27 passed (27); 190 passed (190) (12s) |
+| check-tokens | PASS | total=0 hex=0 colorfn=0 font=0 palette=0 small=0 weight=0 heavy=0 base=0 files=0 scanned=224 allowlisted=1 temporary=0 (1s) |
+| check-contrast | PASS | pairs=118 failures=0 drift=0 (0s) |
+| check-ru-latin | PASS | offending=0 strings=1182 (json=835, landing=347) (0s) |
+| check-overflow | PASS | routes=40 loads=640 overflow_failures=0 render_failures=0 page_errors=0 a11y_small_targets=0 a11y_small_text=0 heavy_text=0 clipped_text=0 tight_text=0 layout_checks=5 layout_failures=0 theme_failures=0 send_checks=8 send_failures=0 sticky_failures=0 landing_small_targets=0 landing_small_text=0 (a11y = warnings; --strict-a11y to fail) (366s) |
+| check-lang-mix | PASS | routes=19 loads=57 findings=0 (154s) |
+| check-link-sheets | PASS | cases=4 failures=0 (16s) |
+| check-worker-relink | PASS | cases=5 failures=0 (10s) |
+| check-bundle | PASS | routes=4 chunks=26 js_total_kb_br=363 house_model_kb_br=109 files=64 failures=0 (5s) |

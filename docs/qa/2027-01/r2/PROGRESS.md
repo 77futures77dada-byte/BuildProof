@@ -34,8 +34,8 @@
 | 9 | claude/qa-fix-dashboard-states | запушена: ac956a1 fix, aa6201c PR doc. R1-15, R1-24 (UI), R1-35, часть R1-39 (QA-05-1/3/4/8/9), решение 3 (текст счёта). e2e main 0/9 → 9/9, unit trial 4, checks PASS (test 185). Ждёт Codex C11 | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-dashboard-states |
 | 10 | claude/qa-fix-client-page | запушена: fd87394 fix, 4b3194a PR doc. R1-20, R1-22 (UI), решение 5 (R1-6 UI). e2e main 0/5 → 5/5, checks PASS (test 181). Ждёт Codex C1, C7, C8, C10 | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-client-page |
 | 11 | claude/qa-fix-et-copy | запушена: 9979fcf fix, ac2ad05 et-review Q8, 95324ac PR doc. R1-29, R1-42. copyRules.test.ts main 0/6 → 6/6, checks PASS. Ждёт владельца: вычитка носителем (docs/qa/2027-01/r2/et-review.md) | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-et-copy |
-| 12 | claude/qa-fix-perf-a11y | в работе (scratchpad/r6): Hero eager+fetchpriority, резерв строки шапки /w (CLS). Дальше: three.js на десктопе, check JS-бюджета + «ничего лишнего в бандле», a11y лендинга, замеры LCP (dbg/perf-serve.mjs + dbg/perf-measure.mjs, Fast 4G, CPU 4×) | |
-| 13 | claude/qa-fix-export-ui | ждёт Codex C10 | |
+| 12 | claude/qa-fix-perf-a11y | запушена: 476262b fix, 55c3bb6 PR doc. R1-37, R1-38 (кроме PWA, 12-5, 12-7, 10-9), R1-39 (шапка 150 %, «·»), R1-40 часть (02-8 рамки). e2e main 0/12 → 13/13, unit 9, checks PASS (test 190, check-bundle). LCP Fast 4G: CPU 2× ≤ 1,66 с (цель есть), CPU 4× 2,3–2,5 с (main 2,6–3,1); /w CLS 0,286 → 0,017. Ждёт владельца: PWA-манифест | https://github.com/77futures77dada-byte/BuildProof/pull/new/claude/qa-fix-perf-a11y |
+| 13 | claude/qa-fix-export-ui | не начата: ждёт Codex C10 (API экспорта); без него кнопке нечего вызывать | |
 
 ## Слияние без конфликтов (2026-12-21)
 Попарно 9 пар веток конфликтовали (App.tsx, vercel.json, Review.tsx, WorkerLink.tsx, LinkSection.tsx, Dashboard.tsx, AccountBanners.tsx, i18n). Решено «хабами»: ветка-хаб влита merge-коммитом (без force-push) в зависящие ветки, конфликт решён один раз.
@@ -43,6 +43,7 @@
 - хаб `review-states` → влит в `review-token` (sendDecision: токен на каждую отправку + причина отказа), `worker-send`, `owner-first-10min`, `dashboard-states`.
 - хаб `et-copy` → влит в `landing-truth`, `worker-send`. Плюс правки строк по правилам copyRules в `landing-truth`, `worker-send`, `owner-first-10min`.
 - Проверка: `git merge-tree` всех 55 пар — 0 конфликтов; полное слияние всех веток в прямом и обратном порядке — без конфликтов, одинаковое дерево. На каждом слиянии: tsc, unit, e2e обеих тем зелёные. Полный run-checks на интеграции всех веток: PASS (test 33 файла / 245, check-overflow 640 загрузок, 0 ошибок); все r2-e2e на ней: 77/77. После этого в PR-доках раздел «Merge.» переписан, merge-tree по origin: 0 конфликтов.
+- perf-a11y (2026-12-21): merge-tree с каждой из 11 веток по origin — 0 конфликтов, хаб не нужен. Интеграция всех 12: tsc, unit 36/254, все r2-e2e 90/90, check-bundle PASS.
 - Удобнее сливать хабы первыми (meta-locale, review-states, et-copy): тогда PR остальных показывают только свою тему.
 
 ## Заметки
