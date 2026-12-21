@@ -198,6 +198,7 @@
     "noIssues": "probleeme pole"
   },
   "createProject": {
+    "limit": "Töös või pausil on juba {{max}} objekti. Uue objekti loomiseks lõpetage üks neist.",
     "heading": "Uus objekt",
     "name": "Nimi",
     "namePlaceholder": "Eramu, Viimsi",
@@ -219,6 +220,7 @@
     },
     "loading": "Objekti laadimine…",
     "loadFailed": "Objekti laadimine ebaõnnestus.",
+    "notFound": "Sellist objekti ei leitud või teil pole sellele ligipääsu.",
     "readiness": "Valmidus",
     "stages": "Etapid",
     "stagesCompleted": "valmis",
@@ -415,6 +417,7 @@
     "accessFor": "Ligipääs objektile: {{name}}"
   },
   "tariff": {
+    "invoiceAfterTrial": "Pärast prooviperioodi saadame arve: {{price}} € objekti kohta kuus, kuni {{cap}} € + KM. Arve tasutakse pangaülekandega, rakenduses makset pole.",
     "title": "Hind",
     "link": "Hind",
     "lead": "{{price}}\u00a0€ objekti kohta kuus, + km. Töölised tasuta.",
@@ -938,6 +941,11 @@
     }
   },
   "account": {
+    "trialEnding": {
+      "title": "Prooviaeg lõpeb {{date}} kell {{time}} (Eesti aeg).",
+      "titleNoDate": "Prooviaeg lõpeb peagi.",
+      "invoice": "Pärast prooviperioodi saadame arve: {{price}} € objekti kohta kuus, kuni {{cap}} € + KM. Kuni arve on tasumata, jääb konto ainult vaatamiseks. Midagi ei kustutata."
+    },
     "contactContinue": "Jätkamiseks võtke ühendust",
     "contactSubject": "BuildProof: jätkamine pärast prooviaega",
     "lock": {
@@ -952,6 +960,7 @@
       "phone": "Telefon: {{phone}}"
     },
     "summary": {
+      "trialEnds": "Lõpeb {{date}} kell {{time}} (Eesti aeg)",
       "label": "Teie konto",
       "trialDays_one": "Prooviaega on jäänud {{count}} päev",
       "trialDays_other": "Prooviaega on jäänud {{count}} päeva",

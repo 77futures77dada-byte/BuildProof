@@ -9,10 +9,10 @@ import { isProfileConfigured } from '../lib/profile'
 import { isGateOpen, staleness } from '../lib/freshness'
 import { useSignOutGuard } from '../components/report/SignOutDraftsConfirm'
 import { AppHeader } from '../components/AppHeader'
-import { AccountSummary, ReadOnlyBanner, WriteLockNote } from '../components/AccountBanners'
+import { AccountSummary, ReadOnlyBanner, TrialEndingBanner, WriteLockNote } from '../components/AccountBanners'
 import { useWriteLock } from '../hooks/useWriteLock'
 import { ContactLines } from '../components/ContactLines'
-import { Button, EmptyState, Skeleton } from '../components/ui'
+import { Button, EmptyState, NetBar, Skeleton } from '../components/ui'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { FullPageSpinner } from '../components/Spinner'
 import { CreateProjectForm } from '../components/CreateProjectForm'
@@ -132,7 +132,9 @@ export function Dashboard() {
     <div className="min-h-screen bg-page text-fg">
       <AppHeader />
       <main className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-6">
+        <NetBar />
         <ReadOnlyBanner />
+        <TrialEndingBanner />
         <AccountSummary />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="m-0 text-h1 font-medium text-fg">
@@ -167,7 +169,7 @@ export function Dashboard() {
           </div>
         ) : empty ? (
           emptyBlock()
-        ) : isWorker ? (
+        ) : error ? null : isWorker ? (
           <ul className="m-0 flex list-none flex-col gap-4 p-0">
             {projects.map((project) => (
               <li key={project.id}><WorkerProjectCard project={project} /></li>

@@ -3,6 +3,8 @@ import type { FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createProjectWithStages } from '../lib/projects'
 import { toErrorMessage } from '../lib/format'
+import { accountErrorOf } from '../lib/account'
+import { useAccount } from '../hooks/useAccount'
 import { Button, TextField } from './ui'
 import { ErrorMessage } from './ErrorMessage'
 
@@ -21,6 +23,9 @@ export function CreateProjectForm({ companyId, onCreated, onCancel }: CreateProj
   const [submitting, setSubmitting] = useState(false)
   const [nameError, setNameError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // 10 objects in work or paused: say it before the form is filled, and in words about creating (R1-35)
+  const { storage } = useAccount()
+  const atLimit = !!storage && storage.activeProjects >= storage.maxActiveProjects
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -35,7 +40,7 @@ export function CreateProjectForm({ companyId, onCreated, onCancel }: CreateProj
       const projectId = await createProjectWithStages({ name, address, deadline }, companyId)
       onCreated(projectId)
     } catch (err) {
-      setError(toErrorMessage(err))
+      setError(accountErrorOf(err) === 'active_project_limit' ? t('createProject.limit', { max: storage?.maxActiveProjects ?? 10 }) : toErrorMessage(err))
     } finally {
       setSubmitting(false)
     }
@@ -75,10 +80,15 @@ export function CreateProjectForm({ companyId, onCreated, onCancel }: CreateProj
       />
       <p className="m-0 text-body text-fg">{t('createProject.stagesHint')}</p>
 
+      {atLimit ? (
+        <p data-create-limit role="status" className="m-0 rounded-card border border-warn-border bg-warn-bg p-3 text-body font-medium text-fg">
+          {t('createProject.limit', { max: storage?.maxActiveProjects ?? 10 })}
+        </p>
+      ) : null}
       <ErrorMessage message={error} />
 
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" loading={submitting}>
+        <Button type="submit" loading={submitting} disabled={atLimit}>
           {t('createProject.submit')}
         </Button>
         <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>

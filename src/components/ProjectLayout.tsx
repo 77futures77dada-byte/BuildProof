@@ -61,7 +61,7 @@ function tabsFor(role: UserRole | undefined): Tab[] {
 export function ProjectLayout() {
   const { id } = useParams<{ id: string }>()
   const { profile } = useAuth()
-  const { project, loading, error, reload } = useProject(id)
+  const { project, loading, error, notFound, reload } = useProject(id)
   const { canWrite } = useAccount()
   // «Статус объекта» (owner): actions sheet → confirm → RPC → result line (persona audit 1.2)
   const [statusMenu, setStatusMenu] = useState(false)
@@ -169,8 +169,11 @@ export function ProjectLayout() {
         ) : null}
         {!loading && error ? (
           <section role="alert" className="flex flex-col items-start gap-3 rounded-card border border-stale bg-page p-5">
-            <p className="m-0 text-field font-medium">{t('overview.loadFailed')}</p>
-            <Link to="/dashboard" className={buttonClass({ variant: 'secondary' })}>{t('tariff.toProjects')}</Link>
+            <p className="m-0 text-field font-medium" data-project-error={notFound ? 'not-found' : 'load'}>{t(notFound ? 'overview.notFound' : 'overview.loadFailed')}</p>
+            <div className="flex flex-wrap gap-3">
+              {notFound ? null : <Button variant="primary" onClick={reload}>{t('common.retry')}</Button>}
+              <Link to="/dashboard" className={buttonClass({ variant: 'secondary' })}>{t('tariff.toProjects')}</Link>
+            </div>
           </section>
         ) : (
           <Outlet context={{ projectStatus: project?.status ?? null } satisfies ProjectOutletContext} />
