@@ -58,7 +58,7 @@ for (const [percent, reason, expected] of [[70, 'count_error', 'accepted'], [30,
 console.log('PASS: accepted decrease 80 -> 70; reviewed decrease 70 -> 30, with history')
 
 console.log('R4 local: direct authenticated Storage MIME spoof')
-const spoofPath = `${pa}/spoof.jpg`
+const spoofPath = `${pa}/${stage}/spoof.jpg`
 const spoof = await owner.client.storage.from('project-photos').upload(spoofPath, Buffer.from('<html>not an image</html>'), { contentType: 'image/jpeg' })
 // Keep testing deletion even when this probe exposes a bug; fail at the end.
 const spoofRejected = !!spoof.error
