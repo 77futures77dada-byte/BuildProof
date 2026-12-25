@@ -6,14 +6,26 @@ after(closeBrowser)
 const C = `/c#t=${CLIENT_TOKEN}`
 const stage = (i, pct, photos = 0, name = `Etapp ${i}`) => ({ stage_id: `s${i}`, name, confirmed_percent: pct, updated_at: new Date(Date.now() - i * 864e5).toISOString(), photos: Array.from({ length: photos }, (_, k) => ({ path: `p/${i}-${k}.jpg`, url: `/fixture-photos/c-${i}-${k}.png` })) })
 const viewWith = (stages) => ({ ...pub.CLIENT, stages })
+// api/client-view always sends contractor_contact (Codex C8, 016-030: firm name, owner name, published phone/e-mail;
+// without them it answers 500 contractor_contact_unavailable). The shared fixture CLIENT predates C8, so these tests add it.
+const CONTACT = { company_name: 'Tamm Ehitus OÜ', name: 'Andres Tamm', phone: '+372 5555 0000', email: 'info@tamm.example' }
+const withContact = (ctx) => ctx.route('**/api/client-view', (r) => json(r, { ...pub.CLIENT, contractor_contact: CONTACT }))
 
+// R3: since claude/qa-fix-client-page (fd87394, R1-20) the «ask your contractor» hint lives in the contractor block on top
+// of the page, shown when the API names who builds. The test now gives the contact the API sends and checks it is there.
 for (const device of ['desktop', 'pixel7']) for (const locale of ['et', 'en']) {
-  test(`/c ${device}/${locale}: summary, disclaimer, 3 stages, contractor hint, no overflow/errors`, () => withPage({ device, locale, links: {} }, async ({ page, errors }) => {
+  test(`/c ${device}/${locale}: summary, disclaimer, 3 stages, contractor hint, no overflow/errors`, () => withPage({ device, locale, links: {}, setup: withContact }, async ({ page, errors }) => {
     await go(page, C)
     await page.locator('[data-client-view]').waitFor()
     assert.equal(await page.locator('[data-client-stages] > li').count(), 3)
     assert.ok(await page.locator('[data-client-disclaimer]').isVisible())
     assert.match(await text(page), new RegExp(tr(locale, 'clientView.askContractor')))
+    // who builds is above the stages (R1-20)
+    const contact = await page.locator('[data-client-contact]').boundingBox()
+    const stages = await page.locator('[data-client-stages]').boundingBox()
+    assert.ok(contact && stages && contact.y < stages.y, 'contractor block above the stages')
+    assert.match(await page.locator('[data-client-contractor]').innerText(), /Tamm Ehitus OÜ/)
+    assert.equal(await page.locator('[data-client-phone]').getAttribute('href'), 'tel:+37255550000')
     assert.ok((await overflowX(page)) <= 0)
     assert.deepEqual(await wideThings(page), [])
     assert.deepEqual(errors, [])
@@ -107,8 +119,10 @@ test('/c: view is read-only (no buttons that change data, no links to /login or 
   assert.ok(!hrefs.some((h) => /login|dashboard/.test(h ?? '')), String(hrefs))
 }))
 
-test('/c: language switch ET -> EN re-labels page', () => withPage({ locale: 'et', links: {} }, async ({ page }) => {
+// R3: the hint is shown with the contractor block (fd87394, R1-20), so the page gets the contact the API sends.
+test('/c: language switch ET -> EN re-labels page', () => withPage({ locale: 'et', links: {}, setup: withContact }, async ({ page }) => {
   await go(page, C)
+  await page.getByText(tr('et', 'clientView.askContractor')).waitFor()
   await page.locator('button[lang="en"]').click()
   await page.getByText(tr('en', 'clientView.askContractor')).waitFor()
 }))

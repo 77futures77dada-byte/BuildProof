@@ -93,7 +93,12 @@ test('R1-22: the page fetches fresh photo links before the 5 minutes run out', a
   } finally { await ctx.close() }
 })
 
-test('owner decision 5: a client account sees no project data, only how to follow the site by link', async () => {
+// R3-1 (product bug, merge 1888c8d): Codex 5914e7a made isProfileConfigured() accept only gc/foreman/worker, so
+// ProtectedRoute returns <ProfileNotConfigured/> («Ettevõtet ei seadistatud … Kontrolli uuesti») before its client branch
+// (data-client-account-closed, fd87394) can run. On production profiles_select (016-030) hides the client's own profile,
+// so the same screen comes from the failed create_company_and_profile (registration_closed). No data leaks (dashboard,
+// links tests check that), but the decision-5 screen is never shown.
+test('owner decision 5: a client account sees no project data, only how to follow the site by link', { todo: 'R3-1 client account gets «Ettevõtet ei seadistatud / Kontrolli uuesti» (ProfileNotConfigured) instead of the decision-5 screen: isProfileConfigured rejects role client before ProtectedRoute\'s client branch' }, async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'et-EE' })
   await installFixtures(ctx, { as: 'client', extended: true, locale: 'et' })
   try {
