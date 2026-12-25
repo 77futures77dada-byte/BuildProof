@@ -2,7 +2,7 @@ import type { UserRole } from '../types'
 
 /**
  * Where a person lands right after sign-in (residual М4-7, 03 §1):
- * gc → /dashboard; worker with one site → its «Сегодня»; foreman / client
+ * gc → /dashboard; worker with one site → its «Сегодня»; foreman
  * with one site → its overview; anyone else → their list on /dashboard.
  * An explicit `from` (ProtectedRoute bounce) wins, except the login page itself.
  */

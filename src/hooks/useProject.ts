@@ -40,7 +40,7 @@ export function useProject(projectId: string | undefined): UseProjectResult {
     async function load(): Promise<Project> {
       const { data, error: qErr } = await supabase
         .from('projects')
-        .select('id, company_id, name, address, deadline, budget, status')
+        .select('id, company_id, name, address, deadline, status')
         .eq('id', projectId)
         .single()
       if (qErr) throw qErr

@@ -1,12 +1,11 @@
 import { bearer, clients, owner, UUID, type ApiRequest, type ApiResponse } from './_lib/backend.js'
-import { contractorContact } from './_lib/link-page-data.js'
 
 type ClientView = {
   project_id?: string
   overall_confirmed_percent?: number | null
   last_confirmed_at?: string | null
   stages?: Array<{ photos?: Array<{ path: string; url?: string | null }> }>
-  contractor_contact?: { name: string | null }
+  contractor_contact?: { company_name: string; name: string | null; phone?: string | null; email?: string | null }
 }
 
 async function signPhotos(admin: ReturnType<typeof clients>['admin'], data: ClientView | null) {
@@ -18,23 +17,32 @@ async function signPhotos(admin: ReturnType<typeof clients>['admin'], data: Clie
     })
     const paths = photos.map((photo) => photo.path)
     if (!paths.length) { stage.photos = []; continue }
-    const { data: signed } = await admin.storage.from('project-photos').createSignedUrls(paths, 300)
-    stage.photos = photos.map((photo, index) => ({
-      ...photo, url: signed?.[index]?.signedUrl ?? null,
-    }))
+    const { data: signed } = await admin.storage.from('project-photos').createSignedUrls(paths, 3600)
+    stage.photos = photos.map((photo, index) => {
+      const { path: _path, ...safePhoto } = photo
+      return { ...safePhoto, url: signed?.[index]?.signedUrl ?? null }
+    }) as NonNullable<typeof stage.photos>
   }
+  if (data) delete data.project_id
   return data
 }
 
 async function addContractorContact(admin: ReturnType<typeof clients>['admin'], data: ClientView | null) {
   if (!data?.project_id) return data
   const projectId = data.project_id
-  const { data: project, error: projectError } = await admin.from('projects').select('company_id').eq('id',projectId).maybeSingle()
+  const { data: project, error: projectError } = await admin.from('projects').select('company_id,responsible_gc_id').eq('id',projectId).maybeSingle()
   if (projectError || !project) throw new Error('contractor_contact_unavailable')
-  const { data: profile, error: profileError } = await admin.from('profiles').select('full_name')
-    .eq('company_id',project.company_id).eq('role','gc').order('id').limit(1).maybeSingle()
-  if (profileError) throw new Error('contractor_contact_unavailable')
-  return { ...data, contractor_contact: contractorContact(profile) }
+  const { data: company, error: companyError } = await admin.from('companies').select('name,contact_phone,contact_email').eq('id',project.company_id).maybeSingle()
+  if (companyError || !company) throw new Error('contractor_contact_unavailable')
+  let name: string | null = null
+  if (project.responsible_gc_id) {
+    const { data: profile, error } = await admin.from('profiles').select('full_name')
+      .eq('id',project.responsible_gc_id).eq('company_id',project.company_id).eq('role','gc').maybeSingle()
+    if (error) throw new Error('contractor_contact_unavailable')
+    name = profile?.full_name?.trim() || null
+  }
+  return { ...data, contractor_contact: { company_name: company.name, name,
+    phone: company.contact_phone ?? null, email: company.contact_email ?? null } }
 }
 
 export function createClientViewHandler(getClients: typeof clients = clients) {

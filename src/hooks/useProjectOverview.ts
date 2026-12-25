@@ -89,7 +89,7 @@ interface StageRow {
   id: string
   progress_percent: number
   updated_at: string
-  stage_templates: { name: string; sort_order: number } | null
+  custom_name?: string | null; custom_sort_order?: number; stage_templates: { name: string; sort_order: number } | null
 }
 
 interface PhotoRow {
@@ -140,12 +140,12 @@ export function useProjectOverview(projectId: string | undefined): UseProjectOve
       const [projectRes, stagesRes, photosRes, issuesRes, historyRes] = await Promise.all([
         supabase
           .from('projects')
-          .select('id, company_id, name, address, deadline, budget, status, created_at')
+          .select('id, company_id, name, address, deadline, status, created_at')
           .eq('id', projectId)
           .single(),
         supabase
           .from('project_stages')
-          .select('id, progress_percent, updated_at, stage_templates(name, sort_order)')
+          .select('id, progress_percent, updated_at, custom_name, custom_sort_order, stage_templates(name, sort_order)')
           .eq('project_id', projectId),
         supabase
           .from('photos')
@@ -177,8 +177,8 @@ export function useProjectOverview(projectId: string | undefined): UseProjectOve
       const stages: StageProgress[] = stageRows
         .map((row) => ({
           id: row.id,
-          name: row.stage_templates?.name ?? '',
-          sortOrder: row.stage_templates?.sort_order ?? Number.MAX_SAFE_INTEGER,
+          name: row.custom_name ?? row.stage_templates?.name ?? '',
+          sortOrder: row.stage_templates?.sort_order ?? row.custom_sort_order ?? Number.MAX_SAFE_INTEGER,
           progressPercent: row.progress_percent,
           lastChangeAt: null as string | null,
           lastChangeRole: null as ChangerRole | null,

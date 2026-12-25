@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { createClientViewHandler } from '../client-view.js'
 
-test('client view signs only same-project paths and returns only contractor name', async () => {
+test('client view signs only same-project paths and removes internal fields and chooses the responsible contractor', async () => {
   const signedInputs: string[][] = []
   const admin = {
     async rpc() {
@@ -25,7 +25,8 @@ test('client view signs only same-project paths and returns only contractor name
             order() { return this },
             limit() { return this },
             async maybeSingle() {
-              if (table === 'projects') return { data: { company_id: 'company-a' }, error: null }
+              if (table === 'projects') return { data: { company_id: 'company-a', responsible_gc_id: 'owner-a' }, error: null }
+              if (table === 'companies') return { data: { name: 'Firm', contact_phone: '+37255555', contact_email: 'info@firm.ee' }, error: null }
               return { data: { full_name: '  Contractor  ' }, error: null }
             },
           }
@@ -33,7 +34,8 @@ test('client view signs only same-project paths and returns only contractor name
       }
     },
     storage: { from: () => ({
-      async createSignedUrls(paths: string[]) {
+      async createSignedUrls(paths: string[], ttl: number) {
+        assert.equal(ttl, 3600)
         signedInputs.push(paths)
         return { data: paths.map(() => ({ signedUrl: 'signed-url' })), error: null }
       },
@@ -52,10 +54,9 @@ test('client view signs only same-project paths and returns only contractor name
   assert.equal(response.code, 200)
   assert.deepEqual(signedInputs, [['project-a/report/photo.jpg']])
   assert.deepEqual(response.body, {
-    project_id: 'project-a',
     overall_confirmed_percent: 88,
     last_confirmed_at: '2026-12-01T10:00:00.000Z',
-    stages: [{ photos: [{ path: 'project-a/report/photo.jpg', url: 'signed-url' }] }],
-    contractor_contact: { name: 'Contractor' },
+    stages: [{ photos: [{ url: 'signed-url' }] }],
+    contractor_contact: { company_name: 'Firm', name: 'Contractor', phone: '+37255555', email: 'info@firm.ee' },
   })
 })

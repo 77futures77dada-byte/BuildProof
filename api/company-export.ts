@@ -12,7 +12,7 @@ type ExportProject = {
   photos?: ExportRecord[]
 }
 type ExportRow = { company?: ExportRecord; projects?: ExportProject[] }
-type ExportResponse = ApiResponse & { setHeader(name: string, value: string): void; send(body: string): void }
+type ExportResponse = Omit<ApiResponse, 'status'> & { status(code: number): ExportResponse; setHeader(name: string, value: string): void; send(body: string): void }
 
 function collectPhotoPaths(value: unknown, paths = new Set<string>()): Set<string> {
   if (Array.isArray(value)) for (const item of value) collectPhotoPaths(item, paths)
@@ -56,28 +56,26 @@ function attachSignedUrls(value: unknown, signed: Map<string, string>): unknown 
 }
 
 function csvCell(value: unknown) {
-  const text = typeof value === 'string' ? value : JSON.stringify(value ?? '')
+  let text = value == null ? '' : typeof value === 'string' ? value : JSON.stringify(value)
+  if (/^[=+@\-\t\r]/.test(text)) text = `'${text}`
   return `"${text.replaceAll('"', '""')}"`
 }
 
 export function exportCsv(data: ExportRow) {
-  const rows: Array<[string, string, string, unknown]> = []
-  rows.push(['company', '', String(data.company?.id ?? ''), data.company ?? {}])
-  for (const projectGroup of data.projects ?? []) {
-    const project = projectGroup.project ?? {}
-    const projectId = String(project.id ?? '')
-    rows.push(['project', projectId, projectId, project])
-    for (const stage of projectGroup.stages ?? []) rows.push(['stage', projectId, String(stage.id ?? ''), stage])
-    for (const reportGroup of projectGroup.reports ?? []) {
-      const report = reportGroup.report ?? {}
-      rows.push(['report', projectId, String(report.id ?? ''), { ...report, history: reportGroup.history ?? [], photos: reportGroup.photos ?? [] }])
+  const rows: unknown[][] = []
+  for (const group of data.projects ?? []) {
+    const project = group.project ?? {}
+    const stages = new Map((group.stages ?? []).map(stage => [stage.id, stage]))
+    for (const stage of group.stages ?? []) rows.push(['stage', project.name, stage.stage_name, stage.updated_at,
+      stage.progress_percent, '', '', 0, ''])
+    for (const { report = {}, photos = [] } of group.reports ?? []) {
+      rows.push(['report', project.name, stages.get(report.project_stage_id)?.stage_name, report.created_at,
+        report.claimed_percent ?? report.new_percent, report.status, report.author_name ?? report.reporter_id ?? report.worker_link_id,
+        photos.length, photos.map(photo => photo.url ?? '').filter(Boolean).join(' ')])
     }
-    for (const history of projectGroup.history ?? []) rows.push(['stage_history', projectId, String(history.id ?? ''), history])
-    for (const issue of projectGroup.issues ?? []) rows.push(['issue', projectId, String(issue.id ?? ''), issue])
-    for (const task of projectGroup.tasks ?? []) rows.push(['task', projectId, String(task.id ?? ''), task])
-    for (const photo of projectGroup.photos ?? []) rows.push(['photo', projectId, String(photo.id ?? ''), photo])
   }
-  return ['record_type,project_id,record_id,payload', ...rows.map((row) => row.map(csvCell).join(','))].join('\r\n')
+  return '\uFEFF' + ['record_type,project,stage,date,percent,status,author,photo_count,photo_urls',
+    ...rows.map(row => row.map(csvCell).join(','))].join('\r\n')
 }
 
 function setExportHeaders(res: ExportResponse, format: string) {
@@ -105,7 +103,7 @@ export default async function handler(req: ApiRequest, response: ApiResponse) {
     p_company_id: caller.companyId, p_actor_id: caller.user.id, p_format: format,
   })
   if (beginError) return res.status(beginError.message.includes('export_rate_limit') ? 429 : 500)
-    .json({ error: beginError.message.includes('export_rate_limit') ? 'export_rate_limit' : 'export_start_failed' })
+    .json({ error: beginError.message.includes('export_rate_limit') ? 'export_rate_limit' : 'export_start_failed', ...(beginError.message.includes('export_rate_limit') ? { retry_after: 3600 } : {}) })
   const { data, error } = await admin.rpc('export_company_data', {
     p_company_id: caller.companyId, p_actor_id: caller.user.id,
   })
@@ -117,7 +115,7 @@ export default async function handler(req: ApiRequest, response: ApiResponse) {
   const signed = new Map<string, string>()
   for (let offset = 0; offset < paths.length; offset += 100) {
     const batch = paths.slice(offset, offset + 100)
-    const { data: signedRows, error: signError } = await admin.storage.from('project-photos').createSignedUrls(batch, 300)
+    const { data: signedRows, error: signError } = await admin.storage.from('project-photos').createSignedUrls(batch, 86400)
     if (signError) {
       await admin.rpc('finish_company_export', { p_export_id: exportId, p_actor_id: caller.user.id, p_outcome: 'failed', p_bytes: null })
       return res.status(500).json({ error: 'signed_url_failed' })

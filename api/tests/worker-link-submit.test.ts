@@ -12,6 +12,7 @@ function harness(
   submitResult: { data?: unknown; error?: { message: string; code?: string } | null } = {
     data: { report_id: '60000000-0000-4000-8000-000000000001', status: 'accepted' }, error: null,
   },
+  uploadError: { message: string } | null = null,
 ) {
   const calls: string[] = []
   const admin = {
@@ -23,7 +24,7 @@ function harness(
       return { data: true, error: null }
     },
     storage: { from: () => ({
-      async upload() { calls.push('storage.upload'); return { error: null } },
+      async upload() { calls.push('storage.upload'); return { error: uploadError } },
       async remove() { calls.push('storage.remove'); return { error: null } },
     }) },
   }
@@ -116,4 +117,33 @@ test('rejects an oversized parsed body even when Content-Length is understated',
   assert.equal(h.response.code, 413)
   assert.deepEqual(h.response.body, { error: 'request_body_too_large' })
   assert.equal(h.calls.length, 0)
+})
+
+for (const [code, status] of [['company_read_only', 403], ['project_paused', 409], ['storage_limit_exceeded', 400],
+  ['company_storage_limit_exceeded', 400], ['company_project_limit_exceeded', 400], ['decrease_reason_required', 400], ['invalid_decrease_reason', 400]] as const) {
+  test(`reservation error ${code} survives and writes no photo`, async () => {
+    const h = harness({ error: { message: code }, data: null }); await h.handler(h.req, h.response)
+    assert.equal(h.response.code, status); assert.deepEqual(h.response.body, { error: code })
+    assert.equal(h.calls.includes('storage.upload'), false)
+  })
+}
+test('invalid JSON is 400, not a size error', async () => {
+  const h = harness(); await h.handler({ ...h.req, body: '{bad' }, h.response)
+  assert.equal(h.response.code, 400); assert.deepEqual(h.response.body, { error: 'invalid_json' }); assert.equal(h.calls.length, 0)
+})
+test('rate limit includes retry_after', async () => {
+  const h = harness({ error: { message: 'worker_link_rate_limit' } }); await h.handler(h.req, h.response)
+  assert.deepEqual(h.response.body, { error: 'worker_link_rate_limit', retry_after: 3600 })
+})
+test('EXIF-bearing fallback is refused before upload', async () => {
+  const h = harness(); h.req.body.photos = [{ content_type: 'image/jpeg', base64: Buffer.concat([Buffer.from([255,216,255]), Buffer.from('Exif\0\0GPS')]).toString('base64') }]
+  await h.handler(h.req, h.response); assert.equal(h.response.code, 400)
+  assert.deepEqual(h.response.body, { error: 'photo_metadata_not_allowed' }); assert.equal(h.calls.length, 0)
+})
+
+test('Storage failure is 422 photo_upload_failed and cancels the reservation', async () => {
+  const h = harness(undefined, undefined, { message: 'backend unavailable' })
+  await h.handler(h.req, h.response)
+  assert.equal(h.response.code, 422); assert.deepEqual(h.response.body, { error: 'photo_upload_failed' })
+  assert.ok(h.calls.includes('cancel_worker_link_report_upload')); assert.ok(!h.calls.includes('submit_worker_link_report'))
 })

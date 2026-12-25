@@ -16,6 +16,7 @@ export interface WorkerLinkStages {
   project_name?: string | null
   /** Migration 014: object state, so the page can say «на паузе» / «завершён» before any photo is sent. */
   project_status?: LinkProjectStatus | string | null
+  company_read_only?: boolean
   /** Migration 014: when this link stops working (ISO). */
   expires_at?: string | null
   /** Codex C15: false = the firm's trial is over (read-only); the page says so before any photo is sent. */
@@ -59,7 +60,7 @@ export interface ClientViewStage {
   name: string
   confirmed_percent: number
   updated_at: string | null
-  photos: LinkPhoto[]
+  photos: { path?: string; url: string | null; taken_at?: string | null }[]
 }
 export interface ContractorContact {
   name: string | null
@@ -68,8 +69,10 @@ export interface ContractorContact {
   email?: string | null
 }
 export interface ClientViewData {
-  project_id: string
+  project_id?: string
   project_name: string
+  overall_confirmed_percent?: number | null
+  last_confirmed_at?: string | null
   disclaimer: string
   stages: ClientViewStage[]
   /** api/client-view: who builds (the owner's name now; firm name, phone and e-mail after Codex C8). */
@@ -258,6 +261,10 @@ const DRAFT_CODES: Record<string, DraftError> = {
   photo_size_or_type_invalid: 'photo_invalid',
   total_photo_size_exceeded: 'photo_invalid',
   invalid_upload_size: 'photo_invalid',
+  // Codex C9: a fallback photo with EXIF/XMP is refused — the worker retakes it with the camera button
+  photo_metadata_not_allowed: 'photo_invalid',
+  // Codex C9: the storage write failed after validation — a server-side problem, the draft is kept for a retry
+  photo_upload_failed: 'server',
   // the firm's photo storage is full: the owner frees space or extends it; waits 10 min between tries (R1-14)
   storage_limit_exceeded: 'storage_full',
   company_storage_limit_exceeded: 'storage_full',

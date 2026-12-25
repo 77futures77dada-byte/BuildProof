@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { isProfileConfigured } from './profile'
+import type { Profile } from '../types'
 import { routeAfterSignIn } from './roleRoute'
 import {
   codeSendError, isValidCode, isValidEmail, maskEmail, normalizeCode, parseLinkError,
@@ -14,9 +16,11 @@ describe('routeAfterSignIn', () => {
     expect(routeAfterSignIn('worker', ['p1', 'p2'])).toBe('/dashboard')
     expect(routeAfterSignIn('worker', [])).toBe('/dashboard')
   })
-  it('foreman and client with one site go to the overview', () => {
+  it('foreman with one site goes to the overview', () => {
     expect(routeAfterSignIn('foreman', ['p1'])).toBe('/project/p1')
-    expect(routeAfterSignIn('client', ['p1'])).toBe('/project/p1')
+  })
+  it('legacy client profiles cannot enter the authenticated app', () => {
+    expect(isProfileConfigured({ role: 'client', company_id: 'p' } as unknown as Profile)).toBe(false)
   })
   it('owner always goes to the list', () => {
     expect(routeAfterSignIn('gc', ['p1'])).toBe('/dashboard')

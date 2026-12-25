@@ -678,3 +678,8 @@ Also: `npm run check:demo-seeds` PASS (instance_id, empty tokens, NULL-token rep
 Run r0 failed check-lang-mix once: the ET list alt said «all» (Estonian «below»), which the English-word filter matches; reworded to «allpool».
 Landing images: 18 WebP, 794 134 B in all (was 12 files, 628 458 B); every file is smaller than the smallest old file of its kind (desktop < 69 000 B, phone < 28 000 B).
 SQL seeds were not run against a database.
+
+
+## Codex QA R1 backend ? 2026-12-21
+
+C1?C15 backend branch: 016?030 migration/APPLY/rollback-test bundles. Full verification and limits appended to [test-log-codex.md](test-log-codex.md#codexqa-r1-backend--2026-12-21-c1c15). [SQL Editor order and outstanding manual work](../qa/2027-01/backend-r1-runbook.md). No database, Storage or Auth changes were applied.
