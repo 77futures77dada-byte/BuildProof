@@ -23,7 +23,9 @@ enable_signup = false
 enabled = true
 
 [auth.email]
-enable_signup = false
+# This enables the email provider (including existing-user sign-in).
+# Public account creation remains disabled by [auth].enable_signup above.
+enable_signup = true
 enable_confirmations = true
 
 [auth.email.template.invite]

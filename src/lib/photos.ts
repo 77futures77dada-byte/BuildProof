@@ -1,3 +1,4 @@
+import { uploadValidatedPhoto } from './photoUpload'
 import i18n from '../i18n'
 import { supabase } from './supabaseClient'
 import { PHOTOS_BUCKET } from './storage'
@@ -66,9 +67,7 @@ export async function uploadProjectPhoto(input: UploadPhotoInput): Promise<void>
 
   const path = buildStoragePath(projectId, projectStageId, file.name)
 
-  const { error: storageError } = await supabase.storage
-    .from(PHOTOS_BUCKET)
-    .upload(path, blob, { contentType: 'image/jpeg', upsert: false })
+  const { error: storageError } = await uploadValidatedPhoto(path, blob)
   if (storageError) {
     console.warn('photo upload failed:', storageError)
     throw new PhotoUploadError('storage', i18n.t('photos.uploadFailed'))

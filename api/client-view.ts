@@ -4,12 +4,15 @@ type ClientView = {
   project_id?: string
   overall_confirmed_percent?: number | null
   last_confirmed_at?: string | null
-  stages?: Array<{ photos?: Array<{ path: string; url?: string | null }> }>
+  stages?: Array<{ review_code?: unknown; review_note?: unknown; photos?: Array<{ path: string; url?: string | null }> }>
   contractor_contact?: { company_name: string; name: string | null; phone?: string | null; email?: string | null }
 }
 
 async function signPhotos(admin: ReturnType<typeof clients>['admin'], data: ClientView | null) {
   for (const stage of data?.stages ?? []) {
+    // Also protect deployments where the SQL Editor migration is still pending.
+    delete stage.review_code
+    delete stage.review_note
     const projectId = data?.project_id
     const photos = (stage.photos ?? []).filter((photo) => {
       if (!projectId || typeof photo.path !== 'string') return false

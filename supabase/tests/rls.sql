@@ -260,8 +260,8 @@ select is((select count(*) from public.project_stages where project_id=current_s
   'company owner creates a project with all stages through the RPC');
 
 reset role;
-select throws_ok($$insert into public.profiles(id,company_id,role) values
- ('10000000-0000-4000-8000-000000000005','30000000-0000-4000-8000-000000000001','client')$$,
+select throws_ok($$insert into public.profiles(id,company_id,role,full_name) values
+ ('10000000-0000-4000-8000-000000000005','30000000-0000-4000-8000-000000000001','client','Rejected client')$$,
  'P0001','invalid_role','legacy fixture bypass is closed before testing new client creation');
 select * from finish();
 rollback;

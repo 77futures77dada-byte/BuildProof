@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { bearer, clients, publicError, UUID, type ApiRequest, type ApiResponse } from './_lib/backend.js'
+import { sanitizePhoto } from './_lib/photo.js'
 
 const MAX_FILE = 2 * 1024 * 1024
 const MAX_TOTAL = 3 * 1024 * 1024
@@ -7,15 +8,19 @@ const MAX_BODY_BYTES = 4.5 * 1024 * 1024
 const MIME_EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
 type PhotoInput = { base64?: unknown; content_type?: unknown }
 
-function bodyTooLarge(req: ApiRequest) {
+function bodySizeError(req: ApiRequest): 'request_body_too_large' | 'invalid_json' | null {
   const raw = req.headers['content-length'] ?? req.headers['Content-Length']
   const value = Array.isArray(raw) ? raw[0] : raw
   if (value !== undefined) {
-    if (!/^\d+$/.test(value)) return true
-    if (Number(value) > MAX_BODY_BYTES) return true
+    if (!/^\d+$/.test(value)) return 'invalid_json'
+    if (Number(value) > MAX_BODY_BYTES) return 'request_body_too_large'
   }
-  try { return Buffer.byteLength(JSON.stringify(req.body ?? null)) > MAX_BODY_BYTES }
-  catch { return true }
+  try {
+    // Vercel may parse lazily: even reading body can throw a JSON syntax error.
+    const body = req.body
+    const raw = typeof body === 'string' ? body : JSON.stringify(body ?? null)
+    return Buffer.byteLength(raw) > MAX_BODY_BYTES ? 'request_body_too_large' : null
+  } catch { return 'invalid_json' }
 }
 
 function isDefiniteRpcError(error: { code?: string; message?: string } | null | undefined) {
@@ -33,7 +38,8 @@ function imageOk(data: Buffer, mime: string) {
 export function createWorkerLinkSubmitHandler(getClients: typeof clients = clients) {
   return async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' })
-  if (bodyTooLarge(req)) return res.status(413).json({ error: 'request_body_too_large' })
+  const bodyError = bodySizeError(req)
+  if (bodyError) return res.status(bodyError === 'request_body_too_large' ? 413 : 400).json({ error: bodyError })
   if (typeof req.body === 'string') {
     try { req.body = JSON.parse(req.body) } catch { return res.status(400).json({ error: 'invalid_json' }) }
   }
@@ -71,6 +77,11 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
   const { data: linkRows, error: authError } = await admin.rpc('authorize_worker_link', { p_token: token })
   const link = Array.isArray(linkRows) ? linkRows[0] : null
   if (authError || !link) return res.status(401).json({ error: authError ? publicError(authError) : 'worker_link_not_found' })
+  try {
+    for (const photo of photos) photo.data = await sanitizePhoto(photo.data, photo.mime)
+  } catch { return res.status(400).json({ error: 'invalid_photo' }) }
+  if (photos.reduce((sum, photo) => sum + photo.data.length, 0) > MAX_TOTAL)
+    return res.status(413).json({ error: 'total_photo_size_exceeded' })
   const { data: reservation, error: reservationError } = await admin.rpc('reserve_worker_link_report_upload', {
     p_token: token, p_client_request_id: body.client_request_id,
   })

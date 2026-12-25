@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
+import sharp from 'sharp'
 import { createWorkerLinkSubmitHandler } from '../worker-link-submit.js'
 
 const token = 'w'.repeat(43)
 const requestId = '20000000-0000-4000-8000-000000000001'
 const stageId = '30000000-0000-4000-8000-000000000001'
-const photo = { content_type: 'image/jpeg', base64: Buffer.from([0xff, 0xd8, 0xff]).toString('base64') }
+const photo = { content_type: 'image/jpeg', base64: (await sharp(readFileSync('supabase/seed/photos/1.jpg')).jpeg().toBuffer()).toString('base64') }
 
 function harness(
   reserveResult: { data?: unknown; error?: { message: string; code?: string } | null } = { data: { reserved: true }, error: null },
@@ -130,6 +132,23 @@ for (const [code, status] of [['company_read_only', 403], ['project_paused', 409
 test('invalid JSON is 400, not a size error', async () => {
   const h = harness(); await h.handler({ ...h.req, body: '{bad' }, h.response)
   assert.equal(h.response.code, 400); assert.deepEqual(h.response.body, { error: 'invalid_json' }); assert.equal(h.calls.length, 0)
+})
+
+test('lazy platform JSON parsing failure is 400 before any backend call', async () => {
+  const h = harness()
+  const req = { ...h.req, get body() { throw new SyntaxError('Unexpected token') } }
+  await h.handler(req, h.response)
+  assert.equal(h.response.code, 400)
+  assert.deepEqual(h.response.body, { error: 'invalid_json' })
+  assert.deepEqual(h.calls, [])
+})
+
+test('raw body uses actual bytes, without JSON string escaping inflation', async () => {
+  const h = harness()
+  await h.handler({ ...h.req, body: '\\'.repeat(3 * 1024 * 1024) }, h.response)
+  assert.equal(h.response.code, 400)
+  assert.deepEqual(h.response.body, { error: 'invalid_json' })
+  assert.deepEqual(h.calls, [])
 })
 test('rate limit includes retry_after', async () => {
   const h = harness({ error: { message: 'worker_link_rate_limit' } }); await h.handler(h.req, h.response)

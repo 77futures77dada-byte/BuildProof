@@ -67,3 +67,41 @@ Database policy: no database connection and no migration application. The pgTAP 
 - В `ci.yml` единственное отличие от main — шаг `check-db-test-coverage.py`; push запускает CI только на main, ветки проверяются через PR.
 - Локальный запуск Windows заблокирован отсутствием Docker/Podman и WSL. Успешный запуск подтверждён в изолированном Supabase GitHub Actions; production не затрагивался.
 - Новые изменения проверены как UTF-8. Итоговый раздел добавлен в конец журнала; предыдущие записи сохранены как история. Слияние выполняется с `--no-ff` после зелёного CI; [PR №44](https://github.com/77futures77dada-byte/BuildProof/pull/44).
+
+
+## Codex stage deadlines ? 2026-12-21 (031)
+
+- Base: codex/qa-r1-backend `5914e7a`; isolated `codex/stage-deadlines` worktree. No main/Claude branch changes.
+- Added nullable stage due_date, gc/assigned-foreman setter, overdue fields in pending/stale queues, attention RPC and distinct stage/project badge counts. No frontend or HTTP handler changes.
+- pgTAP: 77 assertions prepared, **NOT EXECUTED**. Covers Tallinn midnight/DST, due today/future/null, completed/paused stages/projects, fresh reports, deduplication, cross-company/assignment RLS, roles, direct-write rejection, expired-trial read/write and unchanged progress/history.
+- Offline pglast 8.9: SQL and PL/pgSQL syntax parsed (enum declarations substituted only in parser input); transaction boundaries, embedded fixture SQL and exact captured plan checked. Does not validate PostgreSQL catalog resolution or claim pgTAP pass.
+- `node scripts/build-stage-deadlines-bundles.mjs --check`: PASS; only 031 bundles generated. Editor TEST re-applies migration with fixtures, captures plan/finish/results, requires 77/77, and raises an intentional PASSED/FAILED exception so nothing commits. APPLY has one transaction.
+- DB, Supabase, Vercel, Storage and Auth connections: none. Seeds, photo uploaders and deletion scripts: not run. Existing app/API tests not rerun for this SQL-only change.
+- SQL Editor order and frontend handoff: [stage-deadlines-runbook.md](../qa/2027-01/stage-deadlines-runbook.md). Runtime verification and application await the owner.
+- An intermediate offline parse caught JavaScript replacement-string handling of SQL dollar delimiters in the repeat-apply body. Changed to a replacement callback; regenerated and parsed both the outer bundle and embedded SQL/PLpgSQL successfully.
+
+## Codex — раунд 4, сервер — 2026-12-25
+
+- Ветка `codex/r4-backend` от свежего `origin/main` `defa88d`; 031 перенесена из `codex/stage-deadlines`. Новые миграции: 032 — приватность `/c`, 033 — роли автора issues, 034 — пересид демо, 035 — проверяемая загрузка фото. На каждую есть pgTAP и отдельные TEST/APPLY. Миграции 000–030 не изменены.
+- [CI на `fada99e`](https://github.com/77futures77dada-byte/BuildProof/actions/runs/51810558102): **web PASS, database PASS**. Реальный Supabase start/reset/test: **28 файлов, 407/407**. `web`: build, typecheck, lint, 264 теста приложения и 80 API-тестов проходят. Локально API/app tests и обе проверки типов также прошли; lint содержит существующие предупреждения в старых QA/marketing-файлах.
+- SQL Editor: TEST 031–035 выполнены, видимый результат ПРОШЛО, откат проверен по функциям, политикам и числу строк. Подставленные неверный план и runtime error дают УПАЛО и также откатываются. APPLY 031–035 успешно выполнены дважды на одноразовом стенде.
+- `/c` больше не отдаёт review_code/review_note; SQL и API покрыты тестами. Битый JSON, в том числе исключение ленивого парсера платформы, возвращает 400; настоящий превышенный размер — 413.
+- Политика issues проверена для gc/foreman/worker, чужой фирмы, подделки автора, legacy client и read-only. Явный запрет client сохраняется даже при разрешающих вспомогательных функциях в тесте.
+- Найден и воспроизведён реальный обход MIME: [CI до 035](https://github.com/77futures77dada-byte/BuildProof/actions/runs/51809970586) принял HTML-байты как image/jpeg по прямому Storage API. После 035 такой upload отклоняется. Новый API с настоящей Auth-сессией принимает JPEG, отказывает чужому пользователю/паузе/подмене MIME; unit-тесты покрывают также PNG под JPEG, ложную JPEG-сигнатуру, метаданные и повторный путь. Три транспорта загрузки переведены на проверяемый API.
+- `decrease_reason`: на настоящем RPC этап меняется 80→70 сразу, 70→30 после проверки владельцем; история сохраняет причину. Исправление SQL для уменьшения не потребовалось.
+- Удаление компании: выполнен настоящий CLI 030 с dry-run, paused объектом, файлами Storage, Auth, повторным запуском и соседней фирмой. Очистка полная, чужая фирма сохранена; дополнительная миграция удаления не потребовалась.
+- Полные RU/ET/EN сиды выполнены по два раза: сохранены существующий пароль, открытые этапы/процент, отчёты, фото и реальные байты; старые активные и отозванные ссылки удалены; новые ссылки — 30 дней; триал — 23:59 Europe/Tallinn на 30-й день. Результаты с паролями и токенами не выводились в CI.
+- Auth стенда: включён email-провайдер при сохранённом общем запрете signup. Проверены успешный вход вручную созданного аккаунта и `signup_disabled` для публичной регистрации. Hosted Auth не изменялся.
+- SQL/документация и новые сообщения проверены как UTF-8. Исправлена повреждённая кодировка документа и результата TEST 031. Локальный Windows Supabase не запускался из-за отсутствия Docker/WSL; все runtime-результаты относятся к изолированному CI.
+- Рабочая БД, Vercel, Auth и Storage не затрагивались. [Порядок SQL Editor и обязательное развёртывание API перед 035](../qa/2027-01/r4-backend-runbook.md). [PR №45](https://github.com/77futures77dada-byte/BuildProof/pull/45) подготовлен для проверки, без слияния в main.
+
+## Codex — PR 45: существующие демо и дрейф схемы — 2026-12-25
+
+- Исправлены все вставки profiles в SQL-тестах и TEST-бандлах: full_name указан явно (76 вставок), включая отрицательные проверки client. Интеграционные фикстуры также задают имя. Ограничение NOT NULL в рабочие миграции не добавлялось.
+- Фикстуры 020 и 034 допускают существующую демо-компанию и её Auth-пользователя. Существующий пароль не переписывается; при занятом demo-email используется отдельный email фикстуры. Изменения payment/status/ссылок для изоляции теста находятся внутри откатываемой транзакции. Проверка 034 учитывает все опубликованные этапы, а не только новый этап фикстуры.
+- Источник qa_020 синхронизирован с исправленной фикстурой SQL Editor. Пересобраны затронутые TEST и общий 016–030 TEST; APPLY и SQL миграций не изменены. Генератор общих бандлов явно читает и пишет UTF-8 на Windows.
+- CI сначала проверяет чистую схему, затем устанавливает profiles.full_name NOT NULL, выполняет три полных демо-сида, открывает этапы и переводит демо EN в read-only с paused объектами. После этого повторяются все pgTAP и TEST-бандлы, затем интеграционные сценарии.
+- [CI после rebase, коммит 46cf9eb](https://github.com/77futures77dada-byte/BuildProof/actions/runs/51812155222): **web PASS, database PASS**. На каждой схеме **28 файлов, 407/407 pgTAP**. TEST 031–035: 77/77, 7/7, 8/8, 13/13, 6/6; неверный план и runtime error по-прежнему честно дают FAILED и откат. APPLY повторены на одноразовом стенде, E2E удаления/уменьшения/Storage/демо прошёл.
+- Откат проверяет определения функций, политики и контрольные суммы существующих строк компаний, профилей, этапов, отчётов, истории, фото, ссылок, Auth и Storage. Содержимое паролей/токенов не печатается.
+- Ветка перебазирована на origin/main e775ec3; конфликтов на этой базе не было. Новых файлов в api/ в этом исправлении нет: остаются 12 верхнеуровневых обработчиков. Изменения main сохранены.
+- Рабочая БД, hosted Auth/Storage и Vercel не затрагивались. [PR №45](https://github.com/77futures77dada-byte/BuildProof/pull/45) не слит. Новые записи и SQL — UTF-8; предыдущая история test-log сохранена.
