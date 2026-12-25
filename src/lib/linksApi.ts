@@ -1,3 +1,4 @@
+import type { ContractorContact } from './linkTransport'
 import { withAccessToken } from './authToken'
 
 /**
@@ -41,6 +42,8 @@ export interface ClientViewData {
   last_confirmed_at?: string | null
   disclaimer: string
   stages: ClientViewStage[]
+  /** Firm name, responsible owner, published phone/e-mail (migration 021). */
+  contractor_contact?: ContractorContact | null
 }
 
 export const DEFAULT_DAYS = 30

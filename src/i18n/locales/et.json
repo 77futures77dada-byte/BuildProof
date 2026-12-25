@@ -422,7 +422,20 @@
     "accessHint": "Märkige, kes teie firmast seda objekti näeb ja saab aru anda.",
     "loading": "Töötajate laadimine…",
     "empty": "Firmas pole veel teisi inimesi.",
-    "accessFor": "Ligipääs objektile: {{name}}"
+    "accessFor": "Ligipääs objektile: {{name}}",
+    "contact": {
+      "title": "Kontakt kliendile",
+      "hint": "Üks kontakt kogu firmale. Klient näeb seda objekti lehel ja saab kohe helistada või kirjutada.",
+      "phone": "Telefon",
+      "email": "E-post",
+      "empty": "Kontakti veel pole: klient näeb ainult firma nime.",
+      "saved": "Salvestatud. Klient näeb uut kontakti oma lehel.",
+      "phoneInvalid": "Telefon: ainult numbrid, tühikud ja märgid + - ( ), kuni 40 märki.",
+      "emailInvalid": "Kontrollige aadressi: vaja on e-posti kujul nimi@domeen.ee",
+      "loadFailed": "Praegust kontakti ei õnnestunud laadida.",
+      "invalid": "Kontrollige telefoni ja e-posti.",
+      "loading": "Laadime kontakti…"
+    }
   },
   "tariff": {
     "invoiceAfterTrial": "Pärast prooviperioodi saadame arve: {{price}} € objekti kohta kuus, kuni {{cap}} € + KM. Arve tasutakse pangaülekandega, rakenduses makset pole.",
