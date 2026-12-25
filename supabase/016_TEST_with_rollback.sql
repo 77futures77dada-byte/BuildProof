@@ -99,7 +99,7 @@ insert into public.stage_history(project_stage_id,old_percent,new_percent) value
 -- Simulate an existing legacy row; new client inserts must be rejected.
 alter table public.profiles disable trigger profiles_reject_client_role;
 insert into auth.users(id,email) values('ec000000-0000-4000-8000-000000000007','legacy@qa-r1.test');
-insert into public.profiles(id,company_id,role) values('ec000000-0000-4000-8000-000000000007','ec000000-0000-4000-8000-000000000001','client');
+insert into public.profiles(id,company_id,role,full_name) values('ec000000-0000-4000-8000-000000000007','ec000000-0000-4000-8000-000000000001','client','QA Client');
 alter table public.profiles enable trigger profiles_reject_client_role;
 insert into public.project_access(project_id,user_id) values('ec000000-0000-4000-8000-000000000010','ec000000-0000-4000-8000-000000000007');
 set local role authenticated;

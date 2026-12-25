@@ -84,7 +84,7 @@ do $fx$ begin
     case when exists(select 1 from auth.users where lower(email)='demo-et@demo.buildproof.test') then 'qa-r1-demo-gc@demo.buildproof.test' else 'demo-et@demo.buildproof.test' end,
     'unchanged-sentinel');
 end $fx$;
-insert into public.profiles(id,company_id,role) values('ed000000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000002','gc');
+insert into public.profiles(id,company_id,role,full_name) values('ed000000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000002','gc','QA Demo GC');
 insert into public.projects(id,company_id,name) values('ed000000-0000-4000-8000-000000000002','a1500000-0000-4000-8000-000000000002','Demo project');
 insert into public.project_stages(project_id,stage_template_id,progress_percent)
  select 'ed000000-0000-4000-8000-000000000002',id,50 from public.stage_templates where sort_order in (1,2);
