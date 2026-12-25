@@ -11,6 +11,9 @@ for (const key of ['API_URL', 'DB_URL']) {
 }
 const options = { auth: { persistSession: false, autoRefreshToken: false } }
 const admin = createClient(config.API_URL, config.SERVICE_ROLE_KEY, options)
+const anonymous = createClient(config.API_URL, config.ANON_KEY, options)
+const signup = await anonymous.auth.signUp({ email: `closed-${randomUUID()}@r4-local.test`, password: randomBytes(32).toString('hex') })
+assert.equal(signup.error?.code, 'signup_disabled', 'public registration stays closed while existing users can sign in')
 function sql(query) {
   try { return execFileSync('psql', [config.DB_URL, '-X', '-qAt', '-v', 'ON_ERROR_STOP=1'], { input: query, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim() }
   catch { throw new Error('Local SQL fixture/assertion failed; no credential-bearing SQL output is printed') }
