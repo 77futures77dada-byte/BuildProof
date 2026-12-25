@@ -166,7 +166,8 @@ test('photos: empty project shows an empty state', async () => {
 
 test('photos: picking a file opens the upload form; upload without a stage sends nothing', () => withPage({ locale: 'et', as: 'gc' }, async ({ page }) => {
   let posts = 0
-  page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('/storage/v1/object/project-photos/')) posts += 1 })
+  // since PR #45 the upload is POST /api/photo-upload; a direct Storage POST would count too
+  page.on('request', (r) => { if (r.method() === 'POST' && (r.url().includes('/api/photo-upload') || r.url().includes('/storage/v1/object/project-photos/'))) posts += 1 })
   await go(page, '/project/p1/photos')
   await page.locator('input[type="file"]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG })
   await page.getByRole('button', { name: tr('et', 'photos.upload') }).click()
@@ -182,7 +183,7 @@ test('photos: upload without a stage shows the app message (not the browser bubb
   await page.getByText(tr('et', 'photos.pickStage'), { exact: true }).waitFor({ timeout: 3000 })
 }))
 
-test('photos: upload error (storage 500) is reported and the form stays usable', () => withPage({ locale: 'et', as: 'gc', setup: (ctx) => failRoute(ctx, `${SUPA}/storage/v1/object/project-photos/**`, 500, { message: 'x' }) }, async ({ page }) => {
+test('photos: upload error (/api/photo-upload 500) is reported and the form stays usable', () => withPage({ locale: 'et', as: 'gc', setup: (ctx) => failRoute(ctx, '**/api/photo-upload', 500, { error: 'photo_upload_failed' }) }, async ({ page }) => {
   await go(page, '/project/p1/photos')
   await page.locator('input[type="file"]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG })
   await page.locator('[role="dialog"] select').selectOption({ index: 1 })
@@ -190,6 +191,26 @@ test('photos: upload error (storage 500) is reported and the form stays usable',
   await up.click()
   await page.getByText(tr('et', 'photos.uploadFailed')).waitFor()
   assert.ok(await up.isEnabled())
+}))
+
+test('photos: the upload goes through /api/photo-upload as JPEG, never straight to Storage (PR #45)', () => withPage({ locale: 'et', as: 'gc' }, async ({ page }) => {
+  const api = []
+  let direct = 0
+  page.on('request', (r) => {
+    if (r.method() !== 'POST') return
+    if (r.url().includes('/api/photo-upload')) api.push(r.postDataJSON())
+    if (r.url().includes('/storage/v1/object/project-photos/')) direct += 1
+  })
+  await go(page, '/project/p1/photos')
+  await page.locator('input[type="file"]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG })
+  await page.locator('[role="dialog"] select').selectOption({ index: 1 })
+  await page.getByRole('button', { name: tr('et', 'photos.upload') }).click()
+  await page.waitForFunction(() => !document.querySelector('[data-sheet="photo-upload"]'), null, { timeout: 10000 })
+  assert.equal(direct, 0)
+  assert.equal(api.length, 1)
+  assert.equal(api[0].content_type, 'image/jpeg')
+  assert.match(api[0].path, /^p1\/[^/]+\/[^/]+\.jpg$/)
+  assert.ok(api[0].base64.length > 100)
 }))
 
 test('tasks: create form validates a missing name; cancel closes it', () => withPage({ locale: 'et', as: 'gc' }, async ({ page }) => {

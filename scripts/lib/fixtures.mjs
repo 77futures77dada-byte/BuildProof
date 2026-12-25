@@ -291,6 +291,11 @@ export async function installFixtures(ctx, { as = null, extended = false, locale
     }
     return json({})
   })
+  // Photos go through the server since PR #45 (POST /api/photo-upload): 201 = stored, like the Storage mock above.
+  await ctx.route('**/api/photo-upload', (route) => {
+    const { path = null } = route.request().postDataJSON() ?? {}
+    return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ path }) })
+  })
   return me
 }
 

@@ -30,6 +30,9 @@ const RPC_CODES: [string, DraftError][] = [
   ['project_completed', 'project_completed'],
   ['photo_object_not_found', 'photo_missing'],
   ['invalid_photo_count', 'photo_invalid'],
+  // /api/photo-upload (PR #45): the server decoded the bytes and refused them; a retry sends the same photo.
+  ['photo_size_or_type_invalid', 'photo_invalid'],
+  ['invalid_photo', 'photo_invalid'],
 ]
 
 /** Map any thrown value (Supabase error, fetch TypeError, timeout) to a DraftError. */
@@ -40,6 +43,8 @@ export function classifyDraftError(err: unknown): DraftError {
   const msg = `${e?.message ?? ''}`
   for (const [code, out] of RPC_CODES) if (msg.includes(code)) return out
   if (e?.status === 401 || String(e?.statusCode) === '401' || /JWT/i.test(msg)) return 'auth'
+  // the platform's body limit answers 413 without our JSON: the same photo would fail again
+  if (e?.status === 413 || String(e?.statusCode) === '413') return 'photo_invalid'
   if (err instanceof TypeError || /fetch|network|Failed to fetch|Load failed/i.test(msg)) return 'network'
   return 'other'
 }
