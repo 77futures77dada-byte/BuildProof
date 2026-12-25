@@ -8,7 +8,7 @@ import { stageLabel } from '../i18n/stageLabel'
 import { useAuth } from '../hooks/useAuth'
 import { useProjectStages } from '../hooks/useProjectStages'
 import type { EditableStage } from '../hooks/useProjectStages'
-import { useStageHistory } from '../hooks/useStageHistory'
+import { historyWho, useStageHistory } from '../hooks/useStageHistory'
 import { useLastMarks } from '../hooks/useLastMarks'
 import type { LastMark } from '../hooks/useLastMarks'
 import { formatDate, formatDateTimeSmart } from '../lib/format'
@@ -112,7 +112,7 @@ function StageHistory({ stageId, refreshToken }: { stageId: string; refreshToken
                 <span className="text-body font-medium text-fg num-col"><MonoNums text={t('stages.historyEntry', { from: e.oldPercent, to: e.newPercent })} /></span>
                 <span className="text-body text-fg">
                   <span className="num-col"><MonoNums text={formatDateTimeSmart(e.changedAt)} /></span>
-                  {' · '}{e.changedByName ?? t('stages.unknownUser')}
+                  {' · '}<span data-history-who>{historyWho(e, t)}</span>
                 </span>
               </li>
             ))}

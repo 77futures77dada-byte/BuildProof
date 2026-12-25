@@ -405,6 +405,8 @@
     "loading": "Etappide laadimine…",
     "readOnly": "Ainult vaatamiseks",
     "history": "Muudatuste ajalugu",
+    "historySent": "Aruande saatis: {{name}}",
+    "historyConfirmed": "Kinnitas: {{name}}",
     "historyLoading": "Ajaloo laadimine…",
     "historyEmpty": "Muudatusi veel pole.",
     "unknownUser": "Teadmata",
