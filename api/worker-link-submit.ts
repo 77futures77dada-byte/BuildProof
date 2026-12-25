@@ -18,7 +18,7 @@ function bodyTooLarge(req: ApiRequest) {
   catch { return true }
 }
 
-function isDefiniteRpcError(error: { code?: string } | null | undefined) {
+function isDefiniteRpcError(error: { code?: string; message?: string } | null | undefined) {
   if (!error || /timeout|timed out|network|fetch failed|connection|socket|econn|etimedout/i.test(error.message ?? '')) return false
   if (typeof error.code !== 'string' || !/^[0-9A-Z]{5}$/.test(error.code)) return false
   return !error.code.startsWith('08') && !['57014','57P01','57P02','57P03','PGRST003'].includes(error.code)
@@ -34,6 +34,9 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
   return async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' })
   if (bodyTooLarge(req)) return res.status(413).json({ error: 'request_body_too_large' })
+  if (typeof req.body === 'string') {
+    try { req.body = JSON.parse(req.body) } catch { return res.status(400).json({ error: 'invalid_json' }) }
+  }
   const token = bearer(req)
   if (!token || token.length < 32 || token.length > 128) return res.status(401).json({ error: 'invalid_worker_link' })
   const body = req.body && typeof req.body === 'object' ? req.body as Record<string, unknown> : {}
@@ -56,6 +59,9 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
       return res.status(400).json({ error: 'invalid_photo' })
     const data = Buffer.from(encoded, 'base64')
     if (!data.length || data.length > MAX_FILE || !imageOk(data, mime)) return res.status(413).json({ error: 'photo_size_or_type_invalid' })
+    // Reject metadata-bearing fallback files; normal canvas-compressed uploads have none.
+    if (data.includes(Buffer.from([0xff, 0xe1])) || data.includes(Buffer.from('XMP')) || data.includes(Buffer.from('Exif')) || data.includes(Buffer.from('eXIf')) || data.includes(Buffer.from('EXIF')))
+      return res.status(400).json({ error: 'photo_metadata_not_allowed' })
     total += data.length
     if (total > MAX_TOTAL) return res.status(413).json({ error: 'total_photo_size_exceeded' })
     photos.push({ data, mime, ext: MIME_EXT[mime] })
@@ -64,7 +70,7 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
   try { admin = getClients().admin } catch { return res.status(500).json({ error: 'server_misconfigured' }) }
   const { data: linkRows, error: authError } = await admin.rpc('authorize_worker_link', { p_token: token })
   const link = Array.isArray(linkRows) ? linkRows[0] : null
-  if (authError || !link) return res.status(401).json({ error: 'invalid_worker_link' })
+  if (authError || !link) return res.status(401).json({ error: authError ? publicError(authError) : 'worker_link_not_found' })
   const { data: reservation, error: reservationError } = await admin.rpc('reserve_worker_link_report_upload', {
     p_token: token, p_client_request_id: body.client_request_id,
   })
@@ -73,7 +79,7 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
     return res.status(code === 'worker_link_rate_limit' ? 429 : code === 'invalid_worker_link' ? 401
       : code === 'worker_link_upload_in_progress' || code === 'project_completed' || code === 'project_paused' || code === 'client_request_id_conflict' ? 409
         : code === 'company_read_only' ? 403 : 400)
-      .json({ error: code })
+      .json({ error: code, ...(code === 'worker_link_rate_limit' ? { retry_after: 3600 } : {}) })
   }
   if (reservation && reservation.reserved === false) {
     if (reservation.duplicate_request && reservation.report_id) {
@@ -90,7 +96,7 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
       await admin.rpc('cancel_worker_link_report_upload', { p_token: token, p_client_request_id: body.client_request_id })
       const code = publicError(error)
       return res.status(code === 'storage_limit_exceeded' || code === 'company_storage_limit_exceeded' ? 413
-        : code === 'company_project_limit_exceeded' ? 409 : code === 'company_read_only' ? 403 : 500)
+        : code === 'company_project_limit_exceeded' ? 409 : code === 'company_read_only' ? 403 : 422)
         .json({ error: code === 'request_failed' ? 'photo_upload_failed' : code })
     }
     uploaded.push(path)
@@ -111,7 +117,7 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
     const code = publicError(error)
     return res.status(code === 'worker_link_rate_limit' ? 429 : code === 'invalid_worker_link' ? 401
       : code === 'project_completed' || code === 'project_paused' || code === 'client_request_id_conflict' ? 409
-        : code === 'company_read_only' ? 403 : 400).json({ error: code })
+        : code === 'company_read_only' ? 403 : 400).json({ error: code, ...(code === 'worker_link_rate_limit' ? { retry_after: 3600 } : {}) })
   }
   if (data?.duplicate_request) await admin.storage.from('project-photos').remove(uploaded)
   return res.status(200).json(data)

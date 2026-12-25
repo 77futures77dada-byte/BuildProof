@@ -29,3 +29,21 @@ Database policy: no database connection and no migration application. The pgTAP 
 - `npm run lint`: PASS — includes `check-tokens` (`total=0`, `small=0`, `weight=0`).
 - `ALLOW_PLACEHOLDERS=1 npm run build`: PASS. Vite emitted its existing chunk-size advisory (>500 kB).
 - pgTAP: NOT RUN. No local `psql`, `pg_prove`, or Supabase CLI is available, and no database was accessed as instructed. Static pre-PR audit against the 014 failure checklist: balanced `$$` delimiters; link creation/replay RPC tests run under `service_role`; reviewer queue test runs under `authenticated`; no direct delete/query against `storage.objects` (so no `storage.allow_delete_query` setting is needed); no test picks a latest row by `created_at` ordering; no Storage access is attempted as foreman; pgTAP plan and assertion count both equal 19. `015_TEST_with_rollback.sql` ends with `rollback;`; `015_APPLY.sql` ends with `commit;`.
+
+
+## codex/qa-r1-backend ? 2026-12-21 (C1?C15)
+
+- Base: freshly fetched origin/main `72fc486`; isolated worktree. Task source copied from `claude/qa-docs-r1` because it was not present on main.
+- `npm run test:api`: PASS, 60 tests. Includes access-request IP/email quotas, closed client invitations, Estonian invite metadata, public client filtering/contact/TTL, worker lifecycle/errors/read-only, CSV, DST expiry, and retryable manual company deletion with mock Storage/Auth.
+- `npm run typecheck:api`: PASS (new strict server-only TypeScript config).
+- `npm test`: PASS, 24 files / 182 tests. Replaced the obsolete authenticated-client route assertion with a legacy-client profile rejection assertion.
+- `ALLOW_PLACEHOLDERS=1 npm run build`: PASS (includes app/node TypeScript build). Existing >500 kB HouseModel chunk advisory remains.
+- Plain `npm run build`: BLOCKED by the ten existing placeholders in `src/config/legal.ts`; no legal/company/contact values invented.
+- `npm run lint`: PASS; only three existing unused-variable warnings in marketing/promo-4. Token checks: all zero.
+- `node scripts/check-demo-seeds.mjs`: PASS (29 localized strings in each language; preserved-password/pending-report invariants checked).
+- `node scripts/check-api-imports.mjs`: PASS, 14 entrypoints, zero offending imports.
+- SQL: 15 new migrations (016?030), 15 pgTAP files with 103 planned assertions, and 30 separate Editor bundles. All parsed offline using pglast 8.9; PL/pgSQL syntax checked with enum names replaced by text in the parser input only (no catalog is available). Bundle source inclusion, plan/assertion counts and COMMIT/ROLLBACK endings checked. **No SQL executed, no DB/Storage/Auth writes, no pgTAP runtime claim.** Historical SQL suites were not executed either; version-specific old expectations (for example 015's all-stage client percentage) are not evidence for the new contract.
+- An early API regression caught substring matching that collapsed `company_storage_limit_exceeded` into `storage_limit_exceeded`; fixed exact code boundaries and reran successfully. An intermediate build caught the retired `client` TypeScript test; updated to the negative legacy-profile case and rebuilt successfully.
+- Demo: 2 pending reports, 3 bundled real stock photos and explicit upload/verify script; existing passwords and active tokens preserved. Seed/uploader were not run.
+- Manual deletion is opt-in and audited; default script invocation is read-only. No background deletion on trial expiry. SQL guard cleanup test uses an isolated temporary table, never direct Storage DELETE.
+- Remaining manual/integration work, SQL Editor order, mail/region/metadata-size limitations and direct authenticated Storage validation risk: `docs/qa/2027-01/backend-r1-runbook.md`.

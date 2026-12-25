@@ -21,7 +21,7 @@ interface PhotoRow {
   caption: string | null
   uploaded_at: string
   uploaded_by: string | null
-  project_stages: { stage_templates: { name: string } | null } | null
+  project_stages: { custom_name?: string | null; custom_sort_order?: number; stage_templates: { name: string } | null } | null
 }
 
 interface UsePhotosResult {
@@ -52,7 +52,7 @@ export function usePhotos(
       let query = supabase
         .from('photos')
         .select(
-          'id, storage_path, caption, uploaded_at, uploaded_by, project_stages(stage_templates(name))',
+          'id, storage_path, caption, uploaded_at, uploaded_by, project_stages(custom_name, custom_sort_order, stage_templates(name))',
         )
         .eq('project_id', projectId)
         .order('uploaded_at', { ascending: false })
@@ -75,7 +75,7 @@ export function usePhotos(
         caption: r.caption,
         uploadedAt: r.uploaded_at,
         uploaderName: r.uploaded_by ? (names.get(r.uploaded_by) ?? null) : null,
-        stageName: r.project_stages?.stage_templates?.name ?? null,
+        stageName: r.project_stages?.custom_name ?? r.project_stages?.stage_templates?.name ?? null,
       }))
     }
 

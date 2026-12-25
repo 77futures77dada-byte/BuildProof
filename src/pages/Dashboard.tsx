@@ -119,7 +119,7 @@ export function Dashboard() {
         {/* Access may be granted while the page is open: reload instead of signing out and in. */}
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={reload}>{t('common.reload')}</Button>
-          {role === 'client' ? null : (
+          {!role ? null : (
             <Button variant="ghost" onClick={guard.request}>{t('common.signOut')}</Button>
           )}
         </div>

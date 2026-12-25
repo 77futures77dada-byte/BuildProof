@@ -27,7 +27,9 @@ export function ClientProjectView({ data, showTitle = false, onPhotoExpired }: C
   const disclaimerKey = disclaimerKeyFor(data.disclaimer, (k) => i18n.exists(k))
   const stage = open ? data.stages[open.stage] : null
   const photo = stage && open ? stage.photos[open.photo] : null
-  const summary = clientSummary(data.stages)
+  const summary = data.overall_confirmed_percent !== undefined
+    ? data.overall_confirmed_percent === null ? null : { percent: data.overall_confirmed_percent, lastConfirmedAt: data.last_confirmed_at ?? null }
+    : clientSummary(data.stages)
 
   return (
     <div data-client-view className="flex flex-col gap-4 text-fg">
@@ -69,7 +71,7 @@ export function ClientProjectView({ data, showTitle = false, onPhotoExpired }: C
                 {shown.length ? (
                   <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
                     {s.photos.map((p, pi) => (p.url ? (
-                      <li key={p.path}>
+                      <li key={p.url ?? pi}>
                         <button
                           type="button"
                           onClick={() => setOpen({ stage: si, photo: pi })}

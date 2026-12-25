@@ -20,7 +20,7 @@ Requires a GC JWT who owns the project. Create body:
 {"action":"create","project_id":"uuid","display_name":"Имя заказчика","expires_at":"ISO-8601 optional"}
 ```
 
-Default expiry is 30 days. Response `201`: `link_id`, one-time `token`, `display_name`, `expires_at`. The raw token is never retrievable later. To list link state use `{"action":"list","project_id":"uuid"}`; tokens and hashes are omitted.
+Default expiry is 23:59:59 Europe/Tallinn on day 30 counting today; an explicit date expires at the end of that Tallinn date within the 90-day limit. Response `201`: `link_id`, one-time `token`, `display_name`, `expires_at`. The raw token is never retrievable later. To list link state use `{"action":"list","project_id":"uuid"}`; tokens and hashes are omitted.
 
 Revoke body: `{"action":"revoke","link_id":"uuid"}`. Response: `{"revoked":true}`.
 
@@ -36,11 +36,13 @@ Requires an owning GC JWT. Body: `{"project_id":"uuid","stage_id":"uuid","visibl
 
 ### `GET /api/client-view`
 
-Public client view. `Authorization: Bearer <client-link-token>`. Returns `{project_id, project_name, disclaimer, overall_confirmed_percent, last_confirmed_at, contractor_contact:{name}, stages:[{stage_id,name,confirmed_percent,updated_at,photos:[{path,url}]}]}`. `overall_confirmed_percent` is the rounded, weight-adjusted mean over every project stage, including hidden stages; only the aggregate number is returned. `last_confirmed_at` is the newest confirmed-report timestamp or `null`. See [reports.md](reports.md) for the formula and default stage weight. `contractor_contact.name` comes from the owning GC's profile and is `null` if no name is available. Email and phone are not returned. Photo paths must begin with this project's ID; legacy rows with another prefix are omitted before signing. Errors: `invalid_client_link`, `contractor_contact_unavailable`, `server_misconfigured`.
+Public client view. `Authorization: Bearer <client-link-token>`. Returns `{project_name, disclaimer, overall_confirmed_percent, last_confirmed_at, contractor_contact:{company_name,name,phone,email}, stages:[{stage_id,name,confirmed_percent,updated_at,review_code,photos:[{url,taken_at}]}]}`. The API removes `project_id` and raw photo paths after signing. The aggregate is the rounded weighted mean of visible stages having a confirmed report. Accepted reports and hidden stages do not contribute. The latest confirmed report is selected by `created_at DESC, id DESC`; late review of an older report cannot supersede newer evidence. Timestamps refer to that report's submission time.
+
+Contact uses the project's explicit `responsible_gc_id` and published company fields, never an arbitrary first gc or personal Auth email. Historical projects without a responsible gc return `name:null` plus company name/contact. Photo URLs last 3600 seconds. Errors: `invalid_client_link`, `contractor_contact_unavailable`, `server_misconfigured`.
 
 ### `POST /api/client-view`
 
-Owner preview. Requires the owning GC JWT and body `{"project_id":"uuid"}`. Calls the same `client_project_view` RPC, returns the same aggregate fields and name-only `contractor_contact`, and applies the same project-path validation and photo URL signing as GET. Errors: `unauthorized`, `forbidden`, `invalid_project_id`, `project_not_found`, `contractor_contact_unavailable`.
+Owner preview. Requires the owning GC JWT and body `{"project_id":"uuid"}`. Calls the same `client_project_view` RPC, returns the same aggregate fields and `contractor_contact`, and applies the same project-path validation and photo URL signing as GET. Errors: `unauthorized`, `forbidden`, `invalid_project_id`, `project_not_found`, `contractor_contact_unavailable`.
 
 ## Database RPCs
 

@@ -15,19 +15,14 @@ test('company export signs only photo paths scoped to their containing object', 
   assert.deepEqual([...paths], ['a1000000-0000-4000-8000-000000000001/photo.jpg'])
 })
 
-test('company export CSV emits typed rows and escapes JSON fields', () => {
-  const csv = exportCsv({
-    company: { id: 'company-1', name: 'Firm, Inc' },
-    projects: [{
-      project: { id: 'project-1', name: 'House "A"' },
-      stages: [{ id: 'stage-1', progress_percent: 50 }],
-      reports: [{ report: { id: 'report-1', status: 'pending' }, history: [{ id: 'history-1' }], photos: [] }],
-      history: [], issues: [{ id: 'issue-1' }], tasks: [{ id: 'task-1' }], photos: [{ id: 'photo-1', url: 'https://signed.test/p' }],
-    }],
-  })
-  assert.match(csv, /^record_type,project_id,record_id,payload/)
-  assert.match(csv, /"project","project-1","project-1"/)
-  assert.ok(csv.includes('""name"":""House'))
-  assert.match(csv, /"report","project-1","report-1"/)
-  assert.match(csv, /"photo","project-1","photo-1"/)
+test('flat CSV is Excel readable and neutralizes spreadsheet formulas', () => {
+  const csv = exportCsv({ projects: [{
+    project: { id: 'p', name: '=BAD()' },
+    stages: [{ id: 's', stage_name: 'Roof', progress_percent: 50 }],
+    reports: [{ report: { project_stage_id: 's', created_at: '2026-12-01', new_percent: 60, status: 'pending', author_name: 'Mart' },
+      photos: [{ url: 'https://signed.test/p' }] }],
+  }] })
+  assert.ok(csv.startsWith('\uFEFFrecord_type,project,stage,date,percent,status,author,photo_count,photo_urls'))
+  assert.ok(csv.includes("'=BAD()"))
+  assert.ok(csv.includes('"Roof","2026-12-01","60","pending","Mart","1","https://signed.test/p"'))
 })

@@ -12,7 +12,7 @@ export interface StageOption {
 
 interface StageRow {
   id: string
-  stage_templates: { name: string; sort_order: number } | null
+  custom_name?: string | null; custom_sort_order?: number; stage_templates: { name: string; sort_order: number } | null
 }
 
 interface UseStageOptionsResult {
@@ -37,15 +37,15 @@ export function useStageOptions(projectId: string | undefined): UseStageOptionsR
     async function load(): Promise<StageOption[]> {
       const { data, error: qErr } = await supabase
         .from('project_stages')
-        .select('id, stage_templates(name, sort_order)')
+        .select('id, custom_name, custom_sort_order, stage_templates(name, sort_order)')
         .eq('project_id', projectId)
       if (qErr) throw qErr
 
       return ((data ?? []) as unknown as StageRow[])
         .map((row) => ({
           id: row.id,
-          name: row.stage_templates?.name ?? '',
-          sortOrder: row.stage_templates?.sort_order ?? Number.MAX_SAFE_INTEGER,
+          name: row.custom_name ?? row.stage_templates?.name ?? '',
+          sortOrder: row.stage_templates?.sort_order ?? row.custom_sort_order ?? Number.MAX_SAFE_INTEGER,
         }))
         .sort((a, b) => a.sortOrder - b.sortOrder)
     }

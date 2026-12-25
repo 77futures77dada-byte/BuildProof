@@ -80,7 +80,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   // Owner decision 5 (QA 2027-01 R1-6): no client accounts. A client follows the object by the
   // link the contractor sends; an old client account sees nothing inside the app.
-  if (profile.role === 'client') {
+  if ((profile.role as string) === 'client') {
     return (
       <AuthScreen>
         <p data-client-account-closed className="m-0 text-field font-medium text-fg">{t('auth.clientAccountClosed')}</p>

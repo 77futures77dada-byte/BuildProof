@@ -17,7 +17,19 @@ enabled = true
 site_url = "http://localhost:5173"
 additional_redirect_urls = ["http://localhost:5173/login"]
 jwt_expiry = 3600
-enable_signup = true
+enable_signup = false
 
 [storage]
 enabled = true
+
+[auth.email]
+enable_signup = false
+enable_confirmations = true
+
+[auth.email.template.invite]
+subject = "Kutse BuildProofi"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.magic_link]
+subject = "BuildProofi sisselogimiskood"
+content_path = "./supabase/templates/magic_link.html"

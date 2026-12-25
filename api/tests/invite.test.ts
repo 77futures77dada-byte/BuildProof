@@ -57,3 +57,26 @@ test('gc cannot invite a user to a foreign project', async () => {
   }, response)
   assert.equal(response.code, 403)
 })
+
+test('client invitations are rejected before creating any Auth user', async () => {
+  const { handler, response } = harness('gc')
+  await handler({ method: 'POST', headers: { authorization: 'Bearer valid-token' },
+    body: { email: 'new@example.test', full_name: 'Client', role: 'client' } }, response)
+  assert.equal(response.code, 400); assert.deepEqual(response.body, { error: 'invalid_role' })
+})
+test('invitation defaults to Estonian and supplies locale to Auth email', async () => {
+  let metadata: unknown
+  const query = { eq() { return this }, async maybeSingle() { return { data: { id: callerId, company_id: 'company', role: 'gc' } } } }
+  const factory = ((_url: string, key: string) => key === 'anon-key' ? {
+    auth: { getUser: async () => ({ data: { user: { id: callerId } } }) }, from: () => ({ select: () => query }),
+  } : {
+    rpc: async () => ({ error: null }),
+    auth: { admin: { inviteUserByEmail: async (_email: string, options: { data: unknown }) => {
+      metadata = options.data; return { data: { user: { id: 'new-user', identities: [{}] } } }
+    } } }, from: () => ({ insert: async () => ({ error: null }) }),
+  }) as never
+  const response = { code: 0, status(code: number) { this.code = code; return this }, json() {} }
+  await createInviteHandler(factory)({ method: 'POST', headers: { authorization: 'Bearer token' },
+    body: { email: 'new@example.test', full_name: 'Mart', role: 'worker' } }, response)
+  assert.equal(response.code, 201); assert.deepEqual(metadata, { full_name: 'Mart', locale: 'et' })
+})
