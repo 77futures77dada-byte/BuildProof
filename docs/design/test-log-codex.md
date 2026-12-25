@@ -47,3 +47,23 @@ Database policy: no database connection and no migration application. The pgTAP 
 - Demo: 2 pending reports, 3 bundled real stock photos and explicit upload/verify script; existing passwords and active tokens preserved. Seed/uploader were not run.
 - Manual deletion is opt-in and audited; default script invocation is read-only. No background deletion on trial expiry. SQL guard cleanup test uses an isolated temporary table, never direct Storage DELETE.
 - Remaining manual/integration work, SQL Editor order, mail/region/metadata-size limitations and direct authenticated Storage validation risk: `docs/qa/2027-01/backend-r1-runbook.md`.
+
+## Codex database CI repair — 2026-12-25
+
+- Base after rebase: `origin/main` `8cd51e6`. Main's Node 24, placeholder handling, `npm test` and Supabase CLI 3.7.0 retained. CI now runs only for main pushes and PRs; the sole workflow addition is `check-db-test-coverage.py`.
+- Actual Supabase start/reset/test in [GitHub Actions](https://github.com/77futures77dada-byte/BuildProof/actions/runs/51792939981/job/160118291523) on `ca5d2d0`: 8 files / 192 assertions / 191 PASS / one FAIL. SQL contents are unchanged by rebase. No remaining SQL errors, incomplete plans or fixture failures.
+- Remaining FAIL: `rls.sql` assertion 25, `client cannot create issues`; expected 42501, got no exception. Migration 011 `issues_insert` dropped the role restriction from 001. No skip/TODO or weakened expectation; no application migration changed. Backend correction required in 016+ before merge.
+- Local CLI 3.8.0 `start`: blocked by `DockerLifecycleInspectError`; Docker/Podman absent and WSL not installed. Local reset/tests were not reached. No hosted DB access.
+- Offline PostgreSQL parsing, INSERT column/value counts, all plans and diff checks pass. Coverage gate tested against missing, valid, malformed and premature migration/test pairs. Existing branches contain `qa_016`–`qa_031`: 16 files, 180 planned assertions, to merge with their migrations.
+- Detailed changes and limitations: [ci-db-tests.md](../qa/2027-01/ci-db-tests.md). Green CI remains a merge prerequisite.
+
+## Codex — database CI после миграций 016–030 — 2026-12-25
+
+- Ветка `codex/ci-db-tests` перебазирована на `origin/main` `48f4d1f`; проверен коммит `2c82ede`.
+- [CI ветки](https://github.com/77futures77dada-byte/BuildProof/actions/runs/51795923592): оба job — PASS. `database`: Supabase start/reset/test, 23 файла, 296 проверок, `Result: PASS`. `web`: PASS.
+- Все `qa_016.sql`–`qa_030.sql` включены в CI: 103 проверки. Старые восемь наборов содержат 193 проверки, включая дополнительную проверку запрета нового client-профиля.
+- `rls.sql` №25 «client cannot create issues» проходит с прежним ожиданием 42501 после миграции 016. Исторические client-профили создаются только в фикстурах с временно отключённым `profiles_reject_client_role`; перед проверками триггер включён обратно. Новая регистрация client по-прежнему даёт `invalid_role`.
+- Фикстуры триала используют `trial_end_tallinn(now())`; ожидания учитывают действующие правила регистрации, публичных ссылок, подтверждённого процента и месячного счёта. Миграции приложения не изменены; пропусков и TODO нет.
+- В `ci.yml` единственное отличие от main — шаг `check-db-test-coverage.py`; push запускает CI только на main, ветки проверяются через PR.
+- Локальный запуск Windows заблокирован отсутствием Docker/Podman и WSL. Успешный запуск подтверждён в изолированном Supabase GitHub Actions; production не затрагивался.
+- Новые изменения проверены как UTF-8. Итоговый раздел добавлен в конец журнала; предыдущие записи сохранены как история. Слияние выполняется с `--no-ff` после зелёного CI; [PR №44](https://github.com/77futures77dada-byte/BuildProof/pull/44).

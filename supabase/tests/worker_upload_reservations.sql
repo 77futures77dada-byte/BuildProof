@@ -3,7 +3,7 @@ create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
 select plan(11);
 
-insert into public.companies(id,name) values ('71000000-0000-4000-8000-000000000001','Upload reservation tenant');
+insert into public.companies(id,name,trial_ends_at,payment_status) values ('71000000-0000-4000-8000-000000000001','Upload reservation tenant',now()+interval '30 days','trial');
 insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values
  ('72000000-0000-4000-8000-000000000001','authenticated','authenticated','owner@upload.test','',now(),'{}','{}',now(),now());
 insert into public.profiles(id,company_id,full_name,role) values
@@ -18,6 +18,9 @@ insert into public.worker_links(id,project_id,display_name,token_hash,created_by
   '72000000-0000-4000-8000-000000000001',now()+interval '1 day'),
  ('75000000-0000-4000-8000-000000000002','73000000-0000-4000-8000-000000000001','Rate worker',encode(digest('upload-rate-token','sha256'),'hex'),
   '72000000-0000-4000-8000-000000000001',now()+interval '1 day');
+
+insert into storage.objects(bucket_id,name,metadata) values
+ ('project-photos','73000000-0000-4000-8000-000000000001/worker-links/75000000-0000-4000-8000-000000000001/a.jpg','{"size":100}'::jsonb);
 
 select is(has_function_privilege('anon','public.reserve_worker_link_report_upload(text,uuid)','EXECUTE'),false,
   'anonymous callers cannot reserve worker report uploads');

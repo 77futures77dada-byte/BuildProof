@@ -4,18 +4,21 @@ set local search_path=public,extensions;
 select plan(23);
 
 insert into public.companies(id,name,trial_ends_at,payment_status) values
- ('81000000-0000-4000-8000-000000000001','Billing A',now()+interval '30 days','trial'),
- ('81000000-0000-4000-8000-000000000002','Billing B',now()+interval '30 days','trial');
+ ('81000000-0000-4000-8000-000000000001','Billing A',public.trial_end_tallinn(now()),'trial'),
+ ('81000000-0000-4000-8000-000000000002','Billing B',public.trial_end_tallinn(now()),'trial');
 insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values
  ('82000000-0000-4000-8000-000000000001','authenticated','authenticated','owner-a@billing.test','',now(),'{}','{}',now(),now()),
  ('82000000-0000-4000-8000-000000000002','authenticated','authenticated','owner-b@billing.test','',now(),'{}','{}',now(),now()),
  ('82000000-0000-4000-8000-000000000003','authenticated','authenticated','worker-a@billing.test','',now(),'{}','{}',now(),now()),
  ('82000000-0000-4000-8000-000000000004','authenticated','authenticated','client-a@billing.test','',now(),'{}','{}',now(),now());
+-- Quarantined pre-016 row: bypass only during postgres fixture creation.
+alter table public.profiles disable trigger profiles_reject_client_role;
 insert into public.profiles(id,company_id,full_name,role) values
  ('82000000-0000-4000-8000-000000000001','81000000-0000-4000-8000-000000000001','Owner A','gc'),
  ('82000000-0000-4000-8000-000000000002','81000000-0000-4000-8000-000000000002','Owner B','gc'),
  ('82000000-0000-4000-8000-000000000003','81000000-0000-4000-8000-000000000001','Worker A','worker'),
  ('82000000-0000-4000-8000-000000000004','81000000-0000-4000-8000-000000000001','Client A','client');
+alter table public.profiles enable trigger profiles_reject_client_role;
 insert into public.projects(id,company_id,name) values
  ('83000000-0000-4000-8000-000000000001','81000000-0000-4000-8000-000000000001','Billing one'),
  ('83000000-0000-4000-8000-000000000002','81000000-0000-4000-8000-000000000001','Billing two'),
@@ -34,7 +37,7 @@ insert into public.worker_links(id,project_id,display_name,token_hash,created_by
 insert into public.client_links(id,project_id,display_name,token_hash,created_by,expires_at) values
  ('85000000-0000-4000-8000-000000000002','83000000-0000-4000-8000-000000000001','Client A',
   encode(digest('billing-client-token','sha256'),'hex'),'82000000-0000-4000-8000-000000000001',now()+interval '1 day');
-update public.project_billing_periods set started_at='2026-12-01 00:00:00+00'
+update public.project_billing_periods set started_at=timestamp '2026-12-01 00:00:00' at time zone 'Europe/Tallinn'
  where project_id in ('83000000-0000-4000-8000-000000000001','83000000-0000-4000-8000-000000000002',
   '83000000-0000-4000-8000-000000000003','83000000-0000-4000-8000-000000000004');
 
@@ -87,14 +90,14 @@ reset role;
 set local role service_role;
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 select set_config('search_path','public,extensions',true);
-update public.project_billing_periods set ended_at='2026-12-02 00:00:00+00'
+update public.project_billing_periods set ended_at=timestamp '2026-12-02 00:00:00' at time zone 'Europe/Tallinn'
  where project_id='83000000-0000-4000-8000-000000000004' and ended_at is not null;
 select is((select (o->>'active_days')::integer from jsonb_array_elements(
   public._billing_month_total('81000000-0000-4000-8000-000000000001','2026-12-31')->'objects') o
   where o->>'project_id'='83000000-0000-4000-8000-000000000004'),1,
   'paused object is billed only for the calendar day it was active');
-select is((public._billing_month_total('81000000-0000-4000-8000-000000000001','2026-12-31')->>'amount')::numeric,90.30,
-  'paused days do not accrue billing');
+select is((public._billing_month_total('81000000-0000-4000-8000-000000000001','2026-12-31')->>'amount')::numeric,87.39,
+  'paused days do not accrue billing; December has 31 calendar days');
 insert into storage.objects(bucket_id,name,metadata) values
  ('project-photos','83000000-0000-4000-8000-000000000001/storage-limit/at-limit.bin','{"size":53687091200}'::jsonb);
 select is(public.company_storage_used('81000000-0000-4000-8000-000000000001'),53687091200::bigint,
@@ -103,7 +106,7 @@ select throws_ok($$insert into storage.objects(bucket_id,name,metadata) values
   ('project-photos','83000000-0000-4000-8000-000000000001/storage-limit/over.bin','{"size":1}'::jsonb)$$,
   'P0001','storage_limit_exceeded','upload beyond 50 GiB is rejected by the database');
 insert into public.projects(id,company_id,name)
- select ('83000000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,'81000000-0000-4000-8000-000000000001','Billing extra '||i
+ select ('83100000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,'81000000-0000-4000-8000-000000000001','Billing extra '||i
  from generate_series(5,10) i;
 select throws_ok($$insert into public.projects(company_id,name) values ('81000000-0000-4000-8000-000000000001','Eleventh active')$$,
   'P0001','active_project_limit','firm cannot create an eleventh active or paused object');
@@ -122,7 +125,7 @@ select set_config('request.jwt.claims','{"role":"service_role"}',true);
 select throws_ok($$select public.reserve_worker_link_report_upload('billing-worker-token','86000000-0000-4000-8000-000000000001')$$,
   'P0001','company_read_only','worker-link report is rejected before upload after trial expiry');
 select is(public.export_company_data('81000000-0000-4000-8000-000000000001','82000000-0000-4000-8000-000000000001')->'company'->>'name',
-  'Billing firm A','owner can export its data after trial expiry');
+  'Billing A','owner can export its data after trial expiry');
 select is((public.worker_link_stages('billing-worker-token') is not null),true,
   'worker link retains read access after trial expiry');
 select is((jsonb_array_length(public.client_project_view('billing-client-token',null,null)->'stages')=1),true,
@@ -130,7 +133,9 @@ select is((jsonb_array_length(public.client_project_view('billing-client-token',
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"82000000-0000-4000-8000-000000000002","email":"owner-b@billing.test","role":"authenticated"}',true);
-select is(jsonb_array_length(public.billing_projects()->'active'),0,'owner cannot see another firms active object list');
+select is(public.billing_projects()->'active',jsonb_build_array(jsonb_build_object(
+ 'project_id','83000000-0000-4000-8000-000000000005','name','Foreign firm project','status','active')),
+ 'owner sees exactly their own active object and no foreign objects');
 select throws_ok($$select public.pause_project('83000000-0000-4000-8000-000000000001')$$,
   'P0001','project_not_found','foreign object cannot be paused');
 select * from finish();
