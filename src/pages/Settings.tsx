@@ -15,6 +15,7 @@ import { ContactLines } from '../components/ContactLines'
 import { Button, ConfirmDialog, NetBar, Sheet, SkeletonRows, StatusIcon, TextField, buttonClass, cx, useOnline } from '../components/ui'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { MemberAccessRow } from '../components/MemberAccessRow'
+import { ContractorContactCard } from '../components/ContractorContactCard'
 
 const DAY = 24 * 3600e3
 /** Only crew roles are offered from the company (residual М4-5). */
@@ -142,6 +143,8 @@ export function Settings() {
                 </div>
               ) : null}
             </div>
+
+            {id ? <ContractorContactCard projectId={id} /> : null}
           </div>
         </div>
       )}

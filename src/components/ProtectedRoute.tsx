@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
-import { createCompanyForSelf, isProfileConfigured, needsCompany } from '../lib/profile'
+import { createCompanyForSelf, isProfileConfigured, isRegistrationClosed, isRetiredClient, needsCompany } from '../lib/profile'
 import { currentLocale } from '../i18n'
 import { ProfileNotConfigured } from '../pages/ProfileNotConfigured'
 import { AppLoading } from './AppLoading'
@@ -13,7 +13,7 @@ import { Button } from './ui'
 import { ErrorMessage } from './ErrorMessage'
 import { ContactLines } from './ContactLines'
 
-type Onboarding = 'idle' | 'creating' | 'failed' | 'askName' | 'done'
+type Onboarding = 'idle' | 'creating' | 'failed' | 'closed' | 'askName' | 'done'
 
 /**
  * Gate for authenticated routes (03 §3.7–§3.10). While the session resolves:
@@ -42,7 +42,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
       .then(() => setOnboarding('askName'))
       .catch((err) => {
         console.warn('create_company_and_profile failed:', err)
-        setOnboarding('failed')
+        setOnboarding(isRegistrationClosed(err) ? 'closed' : 'failed')
       })
   }, [mustCreate, refreshProfile])
 
@@ -74,13 +74,11 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
   if (onboarding === 'creating') return <AppLoading />
 
-  if (!isProfileConfigured(profile)) {
-    return <ProfileNotConfigured />
-  }
-
   // Owner decision 5 (QA 2027-01 R1-6): no client accounts. A client follows the object by the
-  // link the contractor sends; an old client account sees nothing inside the app.
-  if ((profile.role as string) === 'client') {
+  // link the contractor sends; an old client account sees nothing inside the app. Checked before
+  // «profile not configured» (R3-1): the row may be readable (role client) or hidden since 016
+  // (then onboarding answers registration_closed).
+  if (isRetiredClient(profile) || onboarding === 'closed') {
     return (
       <AuthScreen>
         <p data-client-account-closed className="m-0 text-field font-medium text-fg">{t('auth.clientAccountClosed')}</p>
@@ -88,6 +86,10 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
         <Button variant="secondary" block onClick={() => void signOut()}>{t('common.signOut')}</Button>
       </AuthScreen>
     )
+  }
+
+  if (!isProfileConfigured(profile)) {
+    return <ProfileNotConfigured />
   }
 
   if (onboarding === 'askName' && !profile.full_name) {

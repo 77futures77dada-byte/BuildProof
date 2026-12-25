@@ -109,7 +109,7 @@ async function clientSeesNothing(page, where) {
 const CLIENT_ROUTES = ['/dashboard', '/tariff', '/review']
 
 // R3: the client role used to see the project list and be bounced to /dashboard; owner decision 5 removed client
-// accounts (only the /c link). The r1 test is split: foreman (unchanged), client «no data» (passes), client screen (todo R3-1).
+// accounts (only the /c link). The r1 test is split: foreman (unchanged), client «no data», client screen (R3-1, fixed in round 4).
 test('dashboard foreman: no create button, projects listed', () => withPage({ locale: 'et', as: 'foreman', extended: true }, async ({ page }) => {
   await go(page, '/dashboard')
   assert.equal(await page.getByRole('button', { name: tr('et', 'dashboard.createProject') }).count(), 0)
@@ -123,7 +123,7 @@ test('client account (decision 5): no project data, create button, tariff or rev
   })
 })
 
-test('client account (decision 5): /dashboard, /tariff, /review show the closed-account screen', { todo: 'R3-1 client account sees «company not configured» instead of the closed-account screen (ProtectedRoute.tsx:83 unreachable: profile.ts:11 isProfileConfigured rejects client at ProtectedRoute.tsx:77)' }, async () => {
+test('client account (decision 5): /dashboard, /tariff, /review show the closed-account screen', async () => {
   for (const p of CLIENT_ROUTES) await withPage({ locale: 'et', as: 'client', extended: true }, async ({ page }) => {
     await go(page, p)
     await page.locator('[data-client-account-closed]').waitFor({ timeout: 10000 })
