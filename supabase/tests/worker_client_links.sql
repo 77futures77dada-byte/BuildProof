@@ -3,9 +3,9 @@ create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions;
 select plan(19);
 
-insert into public.companies(id,name) values
- ('90000000-0000-4000-8000-000000000001','Link tenant A'),
- ('90000000-0000-4000-8000-000000000002','Link tenant B');
+insert into public.companies(id,name,trial_ends_at,payment_status) values
+ ('90000000-0000-4000-8000-000000000001','Link tenant A',now()+interval '30 days','trial'),
+ ('90000000-0000-4000-8000-000000000002','Link tenant B',now()+interval '30 days','trial');
 insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values
  ('91000000-0000-4000-8000-000000000001','authenticated','authenticated','owner@links.test','',now(),'{}','{}',now(),now()),
  ('91000000-0000-4000-8000-000000000002','authenticated','authenticated','worker@links.test','',now(),'{}','{}',now(),now()),
@@ -23,15 +23,15 @@ insert into public.project_stages(id,project_id,stage_template_id)
  select '93000000-0000-4000-8000-000000000002','92000000-0000-4000-8000-000000000001',id from public.stage_templates where sort_order=2;
 insert into public.project_stages(id,project_id,stage_template_id)
  select '93000000-0000-4000-8000-000000000003','92000000-0000-4000-8000-000000000002',id from public.stage_templates where sort_order=1;
-insert into public.worker_links(id,project_id,display_name,token_hash,created_by,expires_at,revoked_at) values
- ('94000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001','Worker A',encode(digest('worker-good-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()+interval '1 day',null),
- ('94000000-0000-4000-8000-000000000002','92000000-0000-4000-8000-000000000002','Worker B',encode(digest('worker-foreign-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()+interval '1 day',null),
- ('94000000-0000-4000-8000-000000000003','92000000-0000-4000-8000-000000000001','Revoked',encode(digest('worker-revoked-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()+interval '1 day',now()),
- ('94000000-0000-4000-8000-000000000004','92000000-0000-4000-8000-000000000001','Expired',encode(digest('worker-expired-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()-interval '1 second',null);
-insert into public.client_links(id,project_id,display_name,token_hash,created_by,expires_at,revoked_at) values
- ('95000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001','Client A',encode(digest('client-good-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()+interval '1 day',null),
- ('95000000-0000-4000-8000-000000000002','92000000-0000-4000-8000-000000000001','Revoked',encode(digest('client-revoked-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()+interval '1 day',now()),
- ('95000000-0000-4000-8000-000000000003','92000000-0000-4000-8000-000000000001','Expired',encode(digest('client-expired-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()-interval '1 second',null);
+insert into public.worker_links(id,project_id,display_name,token_hash,created_by,expires_at,revoked_at,created_at) values
+ ('94000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001','Worker A',encode(digest('worker-good-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()+interval '1 day',null,now()-interval '2 days'),
+ ('94000000-0000-4000-8000-000000000002','92000000-0000-4000-8000-000000000002','Worker B',encode(digest('worker-foreign-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()+interval '1 day',null,now()-interval '2 days'),
+ ('94000000-0000-4000-8000-000000000003','92000000-0000-4000-8000-000000000001','Revoked',encode(digest('worker-revoked-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()+interval '1 day',now(),now()-interval '2 days'),
+ ('94000000-0000-4000-8000-000000000004','92000000-0000-4000-8000-000000000001','Expired',encode(digest('worker-expired-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()-interval '1 second',null,now()-interval '2 days');
+insert into public.client_links(id,project_id,display_name,token_hash,created_by,expires_at,revoked_at,created_at) values
+ ('95000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001','Client A',encode(digest('client-good-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()+interval '1 day',null,now()-interval '2 days'),
+ ('95000000-0000-4000-8000-000000000002','92000000-0000-4000-8000-000000000001','Revoked',encode(digest('client-revoked-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()+interval '1 day',now(),now()-interval '2 days'),
+ ('95000000-0000-4000-8000-000000000003','92000000-0000-4000-8000-000000000001','Expired',encode(digest('client-expired-token','sha256'),'hex'),'91000000-0000-4000-8000-000000000001',now()-interval '1 second',null,now()-interval '2 days');
 insert into public.stage_reports(id,project_stage_id,project_id,reporter_id,old_percent,new_percent,status,confirmed_percent,reviewed_by,reviewed_at,comment)
  values
  ('96000000-0000-4000-8000-000000000001','93000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000002',0,40,'confirmed',40,'91000000-0000-4000-8000-000000000003',now(),'internal note'),
@@ -43,6 +43,10 @@ insert into public.stage_reports(id,project_stage_id,project_id,reporter_id,work
  values
  ('96000000-0000-4000-8000-000000000006','93000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001',null,'94000000-0000-4000-8000-000000000001',0,5,5,'accepted',5,now(),now()),
  ('96000000-0000-4000-8000-000000000007','93000000-0000-4000-8000-000000000003','92000000-0000-4000-8000-000000000002',null,'94000000-0000-4000-8000-000000000002',0,5,5,'accepted',5,now(),now());
+insert into storage.objects(bucket_id,name,metadata) values
+ ('project-photos','92000000-0000-4000-8000-000000000001/confirmed.jpg','{"size":100}'),
+ ('project-photos','92000000-0000-4000-8000-000000000001/worker-links/94000000-0000-4000-8000-000000000001/photo.jpg','{"size":100}'),
+ ('project-photos','92000000-0000-4000-8000-000000000001/worker-links/94000000-0000-4000-8000-000000000001/decrease.jpg','{"size":100}');
 insert into public.photos(project_id,project_stage_id,storage_path,report_id) values
  ('92000000-0000-4000-8000-000000000001','93000000-0000-4000-8000-000000000001','92000000-0000-4000-8000-000000000001/confirmed.jpg','96000000-0000-4000-8000-000000000001');
 insert into public.project_stage_client_visibility(project_id,project_stage_id,visible,photos_visible) values
@@ -65,10 +69,12 @@ select throws_ok($$select public.submit_worker_link_report('worker-good-token','
  'P0001','stage_not_found','worker link cannot submit to a stage in another object');
 select is(jsonb_array_length(public.worker_link_reports('worker-good-token')),1,'worker link reads only its own recent reports');
 update public.project_stages set progress_percent=50 where id='93000000-0000-4000-8000-000000000001';
-select is(
-  (public.submit_worker_link_report('worker-good-token','93000000-0000-4000-8000-000000000001',20,now(),now(),
+select public.reserve_worker_link_report_upload('worker-good-token','97000000-0000-4000-8000-000000000002');
+select set_config('qa_links.decrease',(public.submit_worker_link_report('worker-good-token','93000000-0000-4000-8000-000000000001',10,now(),now(),
     array['92000000-0000-4000-8000-000000000001/worker-links/94000000-0000-4000-8000-000000000001/decrease.jpg'],
-    null,'97000000-0000-4000-8000-000000000002','rework')->>'status'='pending'
+    null,'97000000-0000-4000-8000-000000000002','rework'))::text,true);
+select is(
+  (current_setting('qa_links.decrease')::jsonb->>'status'='pending'
    and (select progress_percent from public.project_stages where id='93000000-0000-4000-8000-000000000001')=50),
   true,'large decrease enters pending and leaves accepted progress unchanged');
 select is(has_function_privilege('anon','public.review_stage_report(uuid,boolean,text)','EXECUTE'),false,

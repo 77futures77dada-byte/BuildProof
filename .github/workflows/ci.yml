@@ -32,6 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - run: python3 scripts/check-db-test-coverage.py
       - uses: supabase/setup-cli@v1
         with:
           version: 3.7.0
