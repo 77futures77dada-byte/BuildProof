@@ -405,6 +405,8 @@
     "loading": "Loading stages…",
     "readOnly": "View only",
     "history": "Change history",
+    "historySent": "Report by {{name}}",
+    "historyConfirmed": "Confirmed by {{name}}",
     "historyLoading": "Loading history…",
     "historyEmpty": "No changes yet.",
     "unknownUser": "Unknown",

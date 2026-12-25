@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useStageHistory } from '../hooks/useStageHistory'
+import { historyWho, useStageHistory } from '../hooks/useStageHistory'
 import { formatDateTimeSmart } from '../lib/format'
 import { Spinner } from './Spinner'
 import { ErrorMessage } from './ErrorMessage'
@@ -49,7 +49,7 @@ export function StageHistoryPanel({ projectStageId, refreshToken }: StageHistory
                     {entry.newPercent}%
                   </span>
                   <span>
-                    {entry.changedByName ?? t('stages.unknownUser')}
+                    {historyWho(entry, t)}
                   </span>
                   <span className="num-col">
                     <MonoNums text={formatDateTimeSmart(entry.changedAt)} />

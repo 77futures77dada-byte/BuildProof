@@ -427,6 +427,8 @@
     "loading": "Загрузка этапов…",
     "readOnly": "Только просмотр",
     "history": "История изменений",
+    "historySent": "Отчёт: {{name}}",
+    "historyConfirmed": "Подтверждение: {{name}}",
     "historyLoading": "Загрузка истории…",
     "historyEmpty": "Изменений пока не было.",
     "unknownUser": "Неизвестно",
