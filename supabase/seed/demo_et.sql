@@ -149,6 +149,10 @@ begin
 
   v_worker_link_id := public.create_worker_link(v_project_ids[1],v_owner_id,'Mart Sepp — meeskond',encode(digest(v_worker_token,'sha256'),'hex'),now()+interval '30 days');
 
+  -- Published demo reports survive link rotation; attach them to the new demo crew.
+  update public.stage_reports set worker_link_id=v_worker_link_id
+    where project_id=v_project_ids[1] and worker_link_id is null and reporter_id is null;
+
   -- Six confirmed, photo-linked reports with the same percentages and relative dates in all locales.
   for v_idx in 1..6 loop
     select ps.id,ps.progress_percent into v_stage_id,v_old_percent

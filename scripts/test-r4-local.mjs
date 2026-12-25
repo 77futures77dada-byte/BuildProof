@@ -86,5 +86,45 @@ await good(admin.storage.from('project-photos').download(`${pb}/keep.jpg`), 'oth
 await good(admin.auth.admin.getUserById(other.id), 'other Auth user preserved')
 console.log('PASS: CLI dry-run, paused company deletion, Storage/Auth cleanup, retry and tenant isolation')
 
+console.log('R4 local: all three complete demo seeds, including a second run')
+for (const [locale, suffix] of [['ru', '1'], ['et', '2'], ['en', '3']]) {
+  const company = `a1500000-0000-4000-8000-00000000000${suffix}`
+  const seed = readFileSync(`supabase/seed/demo_${locale}.sql`, 'utf8')
+  sql(seed) // Includes a secret result grid: captured and discarded, never logged.
+  const passwordBefore = sql(`select encrypted_password from auth.users where email='demo-${locale}@demo.buildproof.test'`)
+  const pid = sql(`select project_id from public.worker_links where project_id in (select id from public.projects where company_id='${company}') limit 1`)
+  const sid = sql(`select ps.id from public.project_stages ps join public.stage_templates st on st.id=ps.stage_template_id where ps.project_id='${pid}' order by st.sort_order limit 1`)
+  const path = `${pid}/published-${locale}.jpg`
+  await good(admin.storage.from('project-photos').upload(path, jpeg, { contentType: 'image/jpeg' }), 'published demo photo')
+  sql(`insert into public.project_stage_client_visibility(project_id,project_stage_id,visible,photos_visible) values('${pid}','${sid}',true,true)
+    on conflict(project_id,project_stage_id) do update set visible=true,photos_visible=true;
+    update public.photos set storage_path='${path}' where project_stage_id='${sid}';
+    update public.project_stages set progress_percent=77 where id='${sid}';
+    insert into public.worker_links(project_id,created_by,display_name,token_hash,expires_at,revoked_at)
+      select '${pid}',created_by,'QA r3 revoked worker',encode(extensions.digest(gen_random_uuid()::text,'sha256'),'hex'),now()+interval '1 day',now()
+      from public.worker_links where project_id='${pid}' limit 1;
+    insert into public.client_links(project_id,created_by,display_name,token_hash,expires_at,revoked_at)
+      select '${pid}',created_by,'QA r3 revoked client',encode(extensions.digest(gen_random_uuid()::text,'sha256'),'hex'),now()+interval '1 day',now()
+      from public.client_links where project_id='${pid}' limit 1;`)
+  const snapshot = () => sql(`select jsonb_build_object('photos',(select jsonb_agg(to_jsonb(p) order by p.id) from public.photos p where project_stage_id='${sid}'),
+    'reports',(select jsonb_agg(to_jsonb(r)-'worker_link_id' order by r.id) from public.stage_reports r where project_stage_id='${sid}' and status='confirmed'))`)
+  const before = snapshot()
+  const oldLinks = sql(`select string_agg(id::text,',') from (select id from public.worker_links where project_id='${pid}' union all select id from public.client_links where project_id='${pid}') links`)
+  sql(seed)
+  assert.ok(passwordBefore === sql(`select encrypted_password from auth.users where email='demo-${locale}@demo.buildproof.test'`), 'reseed preserves password')
+  // Pending demo reports may be regenerated; confirmed public material must be identical.
+  const after = JSON.parse(snapshot()), original = JSON.parse(before)
+  assert.deepEqual(after.reports, original.reports, `${locale}: published confirmed reports unchanged`)
+  assert.ok(original.photos.every(photo => after.photos.some(saved => JSON.stringify(saved) === JSON.stringify(photo))), `${locale}: all published photo rows retained`)
+  assert.equal(sql(`select progress_percent from public.project_stages where id='${sid}'`), '77')
+  assert.equal(sql(`select visible and photos_visible from public.project_stage_client_visibility where project_stage_id='${sid}'`), 't')
+  assert.equal(sql(`select count(*) from (select id from public.worker_links union all select id from public.client_links) links where id=any(string_to_array('${oldLinks}',',')::uuid[])`), '0')
+  assert.equal(sql(`select count(*) from public.worker_links where project_id='${pid}' and expires_at-created_at=interval '30 days'`), '1')
+  assert.equal(sql(`select count(*) from public.client_links where project_id='${pid}' and expires_at-created_at=interval '30 days'`), '1')
+  assert.equal(sql(`select trial_ends_at=public.trial_end_tallinn(now()) and to_char(trial_ends_at at time zone 'Europe/Tallinn','HH24:MI')='23:59' from public.companies where id='${company}'`), 't')
+  await good(admin.storage.from('project-photos').download(path), 'published demo bytes preserved')
+  console.log(`PASS: ${locale} reseed preserves published data/password, removes old links, issues 30-day links and Tallinn trial`)
+}
+
 assert.ok(spoofRejected, 'MIME spoof must be rejected; direct Storage bypasses application validation')
 console.log('R4 local end-to-end: PASS')
