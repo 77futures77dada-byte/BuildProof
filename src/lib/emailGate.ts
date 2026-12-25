@@ -1,4 +1,4 @@
-import { LEGAL, isPlaceholder } from '../config/legal'
+import { LEGAL, isFilled } from '../config/legal'
 
 /**
  * E-mail gate (03 §0.2 `gate-open` / `gate-closed`). Everything that needs a
@@ -14,14 +14,14 @@ export function isEmailGateOpen(env: Record<string, unknown> = import.meta.env):
 /** Filled contact parts of src/config/legal.ts; each part only when it is not a placeholder. */
 export function legalContact(): { phone: string | null; email: string | null } {
   return {
-    phone: isPlaceholder(LEGAL.phone) ? null : LEGAL.phone,
-    email: isPlaceholder(LEGAL.email) ? null : LEGAL.email,
+    phone: isFilled(LEGAL.phone) ? LEGAL.phone : null,
+    email: isFilled(LEGAL.email) ? LEGAL.email : null,
   }
 }
 
 /** Founder's name for «Делает {имя}, Эстония», only when legal.ts is filled (decisions §1 п.5). */
 export function founderName(): string | null {
-  return isPlaceholder(LEGAL.founderName) ? null : LEGAL.founderName
+  return isFilled(LEGAL.founderName) ? LEGAL.founderName : null
 }
 
 /** True when legal.ts has at least one contact part (phone or e-mail). */

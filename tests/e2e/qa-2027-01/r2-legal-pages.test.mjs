@@ -26,11 +26,12 @@ const DOCS = [
   ['/tingimused', 'et', 'Kasutustingimused', [/29 € objekti kohta/, /23\.59 Eesti aja järgi/, /pangaülekandega/, /ainult lugemiseks/, /Harju Maakohus/]],
   ['/privaatsus', 'et', 'Privaatsus ja andmekaitse', [/Supabase/, /Vercel/, /Andmekaitse Inspektsioon/, /Küpsiseid me ei kasuta/, /IKÜM art 6/]],
   ['/andmetootlus', 'et', 'Andmetöötluse leping', [/artiklile 28/, /Supabase/, /Vercel/, /48 tunni/, /Alamtöötlejad/]],
-  ['/kontakt', 'et', 'Kontakt', [/Registrikood/, /KMKR/, /Aadress/]],
+  // round 4 (owner): no legal entity yet, so no registry code / VAT number line at all (r4-legal-founder.test.mjs)
+  ['/kontakt', 'et', 'Kontakt', [/Aadress: Tallinn/, /Kontaktisik: Artemi Nikolajev/]],
   ['/terms', 'en', 'Terms of use', [/€29 per site/, /23:59 Estonian time/, /bank transfer/, /read-only/]],
   ['/privacy', 'en', 'Privacy and data protection', [/Supabase/, /Vercel/, /Data Protection Inspectorate/, /no cookies/]],
   ['/dpa', 'en', 'Data processing agreement', [/Article 28/, /Sub-processors/, /48 hours/]],
-  ['/contact', 'en', 'Contact', [/Registry code/, /VAT number/]],
+  ['/contact', 'en', 'Contact', [/Address: Tallinn/, /Contact person: Artemi Nikolajev/]],
 ]
 
 for (const [path, locale, heading, mentions] of DOCS) {
@@ -73,10 +74,13 @@ test('R1-2: the login page links to the terms and the privacy notice', async () 
   } finally { await ctx.close() }
 })
 
-test('R1-2: a production build stops while the address, the deletion period or the founder are missing', () => {
+// Round 4: seller, contacts, address and founder are filled; hosting, e-mail provider, DPA date and the
+// deletion period are still the owner's to decide, so a production build still stops on them.
+test('R1-2: a production build stops while the deletion period or the hosting are missing, not on the filled values', () => {
   const env = { ...process.env }
   delete env.ALLOW_PLACEHOLDERS
   const run = spawnSync(process.execPath, ['scripts/check-placeholders.mjs'], { cwd: ROOT, env, encoding: 'utf8' })
   assert.equal(run.status, 1)
-  for (const re of [/address:/, /deleteAfterDays:/, /FOUNDER = null/]) assert.match(run.stderr, re)
+  for (const re of [/deleteAfterDays:/, /hosting:/]) assert.match(run.stderr, re)
+  for (const re of [/address:/, /FOUNDER = null/, /phone:/, /email:/, /founderName:/, /companyName:/, /registryCode:/, /vatNumber:/]) assert.doesNotMatch(run.stderr, re)
 })

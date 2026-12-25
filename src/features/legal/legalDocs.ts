@@ -104,7 +104,7 @@ const ET: Record<LegalDocId, LegalDoc> = {
       {
         h: '1. Pooled',
         p: [
-          'Teenust osutab {companyName} (registrikood {registryCode}, aadress {address}), edaspidi „meie“. Klient on ettevõte, kellele oleme avanud konto ja kes kasutab teenust oma ehitusobjektide jaoks.',
+          'Teenust osutab {founderName} ({companyName}<?, registrikood {registryCode}?>, aadress {address}), edaspidi „meie“. Klient on ettevõte, kellele oleme avanud konto ja kes kasutab teenust oma ehitusobjektide jaoks.',
         ],
       },
       {
@@ -187,7 +187,7 @@ const ET: Record<LegalDocId, LegalDoc> = {
       {
         h: '1. Kes andmeid töötleb',
         p: [
-          '{companyName}, registrikood {registryCode}, aadress {address}, e-post {email}.',
+          '{founderName} ({companyName}<?, registrikood {registryCode}?>), aadress {address}, e-post {email}.',
           'Konto, arvelduse ja ligipääsutaotluste andmete puhul oleme vastutav töötleja. Andmete puhul, mida ehitusettevõte sisestab oma objektide kohta (töölised, fotod, tellijad), on vastutav töötleja see ettevõte ja meie oleme volitatud töötleja (vt Andmetöötluse leping).',
         ],
       },
@@ -311,7 +311,7 @@ const ET: Record<LegalDocId, LegalDoc> = {
     sections: [
       {
         h: 'Ettevõte',
-        ul: ['{companyName}', 'Registrikood {registryCode}', 'KMKR {vatNumber}', 'Aadress: {address}'],
+        ul: ['{companyName}', '<?Registrikood {registryCode}?>', '<?KMKR {vatNumber}?>', 'Aadress: {address}'],
       },
       {
         h: 'Kontaktid',
@@ -334,7 +334,7 @@ const EN: Record<LegalDocId, LegalDoc> = {
       {
         h: '1. Parties',
         p: [
-          'The service is provided by {companyName} (registry code {registryCode}, address {address}), “we”. The customer is the company we have opened an account for and that uses the service for its construction sites.',
+          'The service is provided by {founderName} ({companyName}<?, registry code {registryCode}?>, address {address}), “we”. The customer is the company we have opened an account for and that uses the service for its construction sites.',
         ],
       },
       {
@@ -417,7 +417,7 @@ const EN: Record<LegalDocId, LegalDoc> = {
       {
         h: '1. Who processes the data',
         p: [
-          '{companyName}, registry code {registryCode}, address {address}, e-mail {email}.',
+          '{founderName} ({companyName}<?, registry code {registryCode}?>), address {address}, e-mail {email}.',
           'For account, billing and access-request data we are the controller. For data a construction company enters about its sites (workers, photos, clients) that company is the controller and we are its processor (see the Data processing agreement).',
         ],
       },
@@ -541,7 +541,7 @@ const EN: Record<LegalDocId, LegalDoc> = {
     sections: [
       {
         h: 'Company',
-        ul: ['{companyName}', 'Registry code {registryCode}', 'VAT number {vatNumber}', 'Address: {address}'],
+        ul: ['{companyName}', '<?Registry code {registryCode}?>', '<?VAT number {vatNumber}?>', 'Address: {address}'],
       },
       {
         h: 'Contacts',
@@ -558,6 +558,17 @@ const EN: Record<LegalDocId, LegalDoc> = {
 export const LEGAL_DOCS: Record<LegalLang, Record<LegalDocId, LegalDoc>> = { et: ET, en: EN }
 
 /** Splits a text into plain parts and `{key}` references. */
+/**
+ * Optional fragments «<?… {key} …?>» are kept only when every LEGAL value
+ * inside is not `null` (does not apply, e.g. no registry code before the OÜ
+ * exists); otherwise the whole fragment disappears. Placeholders still count
+ * as present, so they show as «lisamata».
+ */
+export function resolveOptional(text: string, isAbsent: (key: LegalKey) => boolean): string {
+  return text.replace(/<\?([\s\S]*?)\?>/g, (_, inner: string) =>
+    [...inner.matchAll(/\{(\w+)\}/g)].some((m) => isAbsent(m[1] as LegalKey)) ? '' : inner)
+}
+
 export function splitValues(text: string): (string | { key: LegalKey })[] {
   const out: (string | { key: LegalKey })[] = []
   let last = 0

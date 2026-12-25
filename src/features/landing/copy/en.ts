@@ -187,12 +187,12 @@ export const en: LandingCopy = {
     items: [
       { q: 'Workers will not use it', a: 'Workers do not need an account or password. You create a personal link for a worker and send it by WhatsApp or SMS; the worker opens it and sends a photo with a stage. On the site you see when each stage was last reported.' },
       { q: 'How much will I pay for three sites?', strong: `${monthlyPriceEur(3)}\u00a0€ a month + VAT.`, a: `From the fourth site on, the bill stops growing and stays at ${P.capEur}\u00a0€. A short site is billed by the day.` },
-      { q: 'Where are my photos and who sees them?', a: 'Only you, your managers and the workers of that site. The client sees what you opened for them. We delete your data on request — just write to us.' },
+      { q: 'Where are my photos and who sees them?', a: 'Only you, your managers and the workers of that site. The client sees what you opened for them. We delete your data on request — just write to us.', contact: true },
       { q: 'What if there is no signal on site?', a: 'The report is saved on the phone and a yellow “not sent” banner appears at the top of the screen. It goes out while the page is open and there is signal. If the page is closed in the basement, sending starts the next time it is opened. That is why the banner asks to open the page once there is signal.' },
       { q: 'How is this different from a group chat?', a: 'Photos get lost in a conversation, and stage percentages and change history are not collected in one place. Chat stays for conversation; site reports are stored separately.' },
       { q: 'Does it replace the construction diary (ehituspäevik)?', a: 'No. Each stage keeps dated photos and a change log that help you fill in the diary. The legal requirements for the diary stay with you.' },
       { q: 'How will I hear about an urgent problem?', a: 'An urgent problem moves to the top of your site list and is marked in red. We do not send phone notifications or e-mails for now.' },
-      { q: 'How do I cancel?', a: 'Write to us. Without an invoice after the trial the account becomes read-only: history and photos stay. We delete your data on request.' },
+      { q: 'How do I cancel?', a: 'Write to us. Without an invoice after the trial the account becomes read-only: history and photos stay. We delete your data on request.', contact: true },
     ] as FaqItem[],
   },
   founder: {

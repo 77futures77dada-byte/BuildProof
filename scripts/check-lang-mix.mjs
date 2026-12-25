@@ -95,7 +95,10 @@ function collect(value, out, key = '') {
   }
   return out
 }
-const DATA = [...collect([TABLES, DEMO_COPY, extraUsers, WORKER_LINKS, CLIENT_LINKS, PREVIEW, STAGES, REPORTS, CLIENT], new Set())]
+/** Real people's names from src/config/legal.ts / founder.ts: a name stays as written on every screen (round 4). */
+const PEOPLE = ['src/config/legal.ts', 'src/config/founder.ts']
+  .flatMap((file) => [...readFileSync(join(root, file), 'utf8').matchAll(/^\s*(?:founderName|name):\s*'([^'\[\]]+)'/gm)].map((m) => m[1]))
+const DATA = [...collect([TABLES, DEMO_COPY, extraUsers, WORKER_LINKS, CLIENT_LINKS, PREVIEW, STAGES, REPORTS, CLIENT, PEOPLE], new Set())]
   // sessions sign in as `<user id>@example.ee`
   .concat(Object.values({ ...TABLES.profiles.reduce((m, p) => ({ ...m, [p.id]: `${p.id}@example.ee` }), {}), x: 'u-client@example.ee', y: 'u-foreman@example.ee' }))
   .sort((a, b) => b.length - a.length)

@@ -1,6 +1,6 @@
 import { sendRequest } from './accessRequest'
 import { describe, expect, it } from 'vitest'
-import { EMPTY_REQUEST, loadRequest, mailtoHref, requestProblem, requestText, saveRequest } from './accessRequest'
+import { accessContacts, EMPTY_REQUEST, loadRequest, mailtoHref, requestProblem, requestText, saveRequest } from './accessRequest'
 
 const labels = { name: 'Nimi', company: 'Firma', phone: 'Telefon', email: 'E-post', objects: 'Objekte', objectsOptions: ['1', '2–3', '4–10', 'üle 10'] }
 
@@ -87,5 +87,11 @@ describe('sendRequest timeout and duplicates', () => {
     expect(await sendRequest(same, 'et', f)).toBe('sent')
     expect(await sendRequest(same, 'et', f)).toBe('sent')
     expect(calls).toBe(1)
+  })
+})
+
+describe('accessContacts (round 4)', () => {
+  it('offers the real phone and e-mail from src/config/legal.ts as the fallback', () => {
+    expect(accessContacts()).toEqual({ phone: '+372 5646 9689', email: '77futures77dada@gmail.com' })
   })
 })

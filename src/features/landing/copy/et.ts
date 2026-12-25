@@ -194,12 +194,12 @@ export const et: LandingCopy = {
     items: [
       { q: 'Töölised ei hakka seda kasutama', a: 'Töölised ei vaja kontot ega parooli. Te loote töölisele isikliku lingi ja saadate selle WhatsAppi või SMS-iga; tööline avab selle ja saadab foto koos etapiga. Objektil näete, millal iga etapi kohta viimati aru anti.' },
       { q: 'Kui palju maksan kolme objekti eest?', strong: `${monthlyPriceEur(3)}\u00a0€ kuus + km.`, a: `Alates neljandast objektist arve enam ei kasva ja jääb ${P.capEur}\u00a0€ juurde. Lühike objekt arvestatakse päevade kaupa.` },
-      { q: 'Kus on minu fotod ja kes neid näeb?', a: 'Ainult teie, teie juhid ja selle objekti töölised. Tellija näeb seda, mille te talle avasite. Andmed kustutame teie soovil — kirjutage meile.' },
+      { q: 'Kus on minu fotod ja kes neid näeb?', a: 'Ainult teie, teie juhid ja selle objekti töölised. Tellija näeb seda, mille te talle avasite. Andmed kustutame teie soovil — kirjutage meile.', contact: true },
       { q: 'Mis siis, kui objektil pole levi?', a: 'Aruanne salvestatakse telefoni ja ekraani ülaossa ilmub kollane riba „saatmata“. See läheb teele, kui leht on avatud ja levi olemas. Kui leht keldris suletakse, algab saatmine järgmisel avamisel. Seepärast palub riba lehe avada, kui levi on tagasi.' },
       { q: 'Mille poolest see erineb grupivestlusest?', a: 'Vestluses lähevad fotod kaotsi ning etappide protsendid ja muudatuste ajalugu ei ole ühes kohas koos. Vestlus jääb suhtlemiseks; objekti aruanded hoitakse eraldi.' },
       { q: 'Kas see asendab ehituspäevikut?', a: 'Ei. Igal etapil on kuupäevadega fotod ja muudatuste logi, mis aitavad päevikut täita. Ehituspäeviku seadusest tulenevad nõuded jäävad teile.' },
       { q: 'Kuidas ma kiirest probleemist teada saan?', a: 'Kiire probleem tõuseb objektide nimekirjas kõige üles ja on märgitud punasega. Märguandeid telefoni ega e-kirju me praegu ei saada.' },
-      { q: 'Kuidas loobuda?', a: 'Kirjutage meile. Pärast prooviperioodi ilma arveta jääb konto ainult lugemiseks: ajalugu ja fotod jäävad alles. Andmed kustutame teie soovil.' },
+      { q: 'Kuidas loobuda?', a: 'Kirjutage meile. Pärast prooviperioodi ilma arveta jääb konto ainult lugemiseks: ajalugu ja fotod jäävad alles. Andmed kustutame teie soovil.', contact: true },
     ] as FaqItem[],
   },
   founder: {

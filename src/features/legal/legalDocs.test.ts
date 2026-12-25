@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { LEGAL } from '../../config/legal'
-import { LEGAL_DOC_IDS, LEGAL_DOCS, LEGAL_UI, splitValues } from './legalDocs'
+import { isFilled, LEGAL, legalValue } from '../../config/legal'
+import { LEGAL_DOC_IDS, LEGAL_DOCS, LEGAL_UI, resolveOptional, splitValues } from './legalDocs'
 
 const texts = (lang: 'et' | 'en') =>
   LEGAL_DOC_IDS.flatMap((id) => {
@@ -48,6 +48,38 @@ describe('legal docs', () => {
       for (const text of texts(lang)) {
         expect(text).not.toMatch(/\[[^\]]*\]/)
         expect(text).not.toMatch(/[\u0400-\u04FF]/)
+      }
+    }
+  })
+})
+
+describe('legal values that do not apply (round 4: no legal entity yet)', () => {
+  const absent = (key: string) => key === 'registryCode' || key === 'vatNumber'
+
+  it('drops an optional fragment whose value does not apply, keeps the rest', () => {
+    expect(resolveOptional('A ({companyName}<?, kood {registryCode}?>, aadress {address}).', absent)).toBe('A ({companyName}, aadress {address}).')
+    expect(resolveOptional('<?KMKR {vatNumber}?>', absent)).toBe('')
+    expect(resolveOptional('A<?, e-post {email}?>.', absent)).toBe('A, e-post {email}.')
+  })
+
+  it('shows no registry code, no VAT number and no [placeholder] for the seller and contacts', () => {
+    expect(LEGAL.registryCode).toBeNull()
+    expect(LEGAL.vatNumber).toBeNull()
+    for (const key of ['founderName', 'phone', 'email', 'companyName', 'address'] as const) {
+      expect(isFilled(LEGAL[key])).toBe(true)
+    }
+    expect(legalValue('companyName', 'et')).toBe('BuildProof — ettevõte asutamisel')
+    expect(legalValue('companyName', 'en')).toMatch(/BuildProof/)
+    expect(legalValue('companyName', 'ru')).toMatch(/BuildProof/)
+  })
+
+  it('never leaves «registrikood»/«KMKR» text behind once its value is null', () => {
+    const isNull = (key: string) => LEGAL[key as keyof typeof LEGAL] === null
+    for (const lang of ['et', 'en'] as const) {
+      for (const text of texts(lang)) {
+        const out = resolveOptional(text, isNull)
+        expect(out).not.toMatch(/\{registryCode\}|\{vatNumber\}/)
+        expect(out).not.toMatch(/registrikood\s*[,).]|KMKR\s*$|registry code\s*[,).]|VAT number\s*$/i)
       }
     }
   })
