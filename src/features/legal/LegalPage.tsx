@@ -1,26 +1,29 @@
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { isPlaceholder, LEGAL, LEGAL_REVIEWED } from '../../config/legal'
+import { isFilled, isPlaceholder, LEGAL, LEGAL_REVIEWED, legalValue } from '../../config/legal'
 import type { LegalKey } from '../../config/legal'
 import { LanguageSwitcher } from '../../components/LanguageSwitcher'
 import { currentLocale } from '../../i18n'
-import { LEGAL_DOC_IDS, LEGAL_DOCS, LEGAL_PATHS, LEGAL_UI, splitValues } from './legalDocs'
+import { LEGAL_DOC_IDS, LEGAL_DOCS, LEGAL_PATHS, LEGAL_UI, resolveOptional, splitValues } from './legalDocs'
 import type { LegalDocId, LegalLang } from './legalDocs'
 
 /**
  * A LEGAL value; a missing one is marked as missing, its [placeholder] never
- * shows. `named`: the text right before already names the value («registrikood
+ * shows; one that does not apply (`null`) shows nothing. `named`: the text right before already names the value («registrikood
  * {registryCode}»), so the mark says only «lisamata».
  */
 function Value({ name, lang, named }: { name: LegalKey; lang: LegalLang; named: boolean }) {
-  const value = LEGAL[name]
-  if (!isPlaceholder(value) && value.trim() !== '') return <>{value}</>
+  const value = legalValue(name, lang)
+  if (value === null) return null
+  if (isFilled(value)) return <>{value}</>
   const ui = LEGAL_UI[lang]
   return <mark data-missing={name} className="rounded-sm bg-warn-bg px-1 text-fg">{named ? ui.missing : `${ui.labels[name]}: ${ui.missing}`}</mark>
 }
 
+const notApplicable = (key: LegalKey) => LEGAL[key] === null
+
 function Text({ text, lang }: { text: string; lang: LegalLang }) {
-  const parts = splitValues(text)
+  const parts = splitValues(resolveOptional(text, notApplicable))
   return <>{parts.map((part, i) => {
     if (typeof part === 'string') return part
     const before = parts[i - 1]
@@ -29,7 +32,7 @@ function Text({ text, lang }: { text: string; lang: LegalLang }) {
   })}</>
 }
 
-const hasMissing = () => (Object.keys(LEGAL) as LegalKey[]).some((k) => isPlaceholder(LEGAL[k]) || LEGAL[k].trim() === '')
+const hasMissing = () => (Object.keys(LEGAL) as LegalKey[]).some((k) => { const v = LEGAL[k]; return v !== null && (isPlaceholder(v) || v.trim() === '') })
 
 /**
  * Tingimused / Privaatsus / Andmetöötlus / Kontakt (QA 2027-01 R1-2). Estonian
@@ -70,7 +73,7 @@ export function LegalPage({ doc }: { doc: LegalDocId }) {
               <h2 className="m-0 text-h3 text-fg">{s.h}</h2>
               {s.ul ? (
                 <ul className="m-0 flex flex-col gap-1 pl-5 text-body text-fg">
-                  {s.ul.map((li) => <li key={li}><Text text={li} lang={lang} /></li>)}
+                  {s.ul.filter((li) => resolveOptional(li, notApplicable).trim() !== '').map((li) => <li key={li}><Text text={li} lang={lang} /></li>)}
                 </ul>
               ) : null}
               {s.p?.map((p) => <p key={p} className="m-0 text-body text-fg"><Text text={p} lang={lang} /></p>)}

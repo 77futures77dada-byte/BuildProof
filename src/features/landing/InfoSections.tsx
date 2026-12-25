@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom'
 import { FOUNDER } from '../../config/founder'
 import { priceTable } from '../../config/pricing'
-import { isPlaceholder, LEGAL } from '../../config/legal'
+import { isFilled, legalValue } from '../../config/legal'
+import type { LegalKey } from '../../config/legal'
+import { currentLocale } from '../../i18n'
+import { legalContact } from '../../lib/emailGate'
 import type { LandingCopy } from './copy'
 import { CheckIcon, CrossIcon } from './parts'
 import { ThemeSwitcher } from '../../components/ThemeSwitcher'
@@ -9,11 +12,16 @@ import { LEGAL_PATHS } from '../legal/paths'
 
 export function TrustSection({ copy }: { copy: LandingCopy }) {
   const t = copy.trust
+  const locale = currentLocale()
+  const field = (label: string, key: LegalKey) => {
+    const value = legalValue(key, locale)
+    return isFilled(value) ? `${label}: ${value}` : null
+  }
   const dataFields = [
-    !isPlaceholder(LEGAL.hosting) ? `${t.hosting}: ${LEGAL.hosting}` : null,
-    !isPlaceholder(LEGAL.emailProvider) ? `${t.email}: ${LEGAL.emailProvider}` : null,
-    !isPlaceholder(LEGAL.analytics) ? `${t.analytics}: ${LEGAL.analytics}` : null,
-    !isPlaceholder(LEGAL.dpaTimeline) ? `${t.dpa}: ${LEGAL.dpaTimeline}` : null,
+    field(t.hosting, 'hosting'),
+    field(t.email, 'emailProvider'),
+    field(t.analytics, 'analytics'),
+    field(t.dpa, 'dpaTimeline'),
   ].filter(Boolean)
   return (
     <section className="sec alt" id="trust" aria-labelledby="trust-title">
@@ -134,6 +142,7 @@ export function FaqSection({ copy }: { copy: LandingCopy }) {
               <p>
                 {item.strong && <b>{item.strong} </b>}
                 {item.a}
+                {item.contact ? <FaqContact /> : null}
               </p>
             </details>
           ))}
@@ -145,11 +154,12 @@ export function FaqSection({ copy }: { copy: LandingCopy }) {
 
 export function Footer({ copy }: { copy: LandingCopy }) {
   const f = copy.footer
-  const companyName = isPlaceholder(LEGAL.companyName) ? null : LEGAL.companyName
-  const registry = isPlaceholder(LEGAL.registryCode) ? null : LEGAL.registryCode
-  const vat = isPlaceholder(LEGAL.vatNumber) ? null : LEGAL.vatNumber
-  const phone = isPlaceholder(LEGAL.phone) ? null : LEGAL.phone
-  const email = isPlaceholder(LEGAL.email) ? null : LEGAL.email
+  const locale = currentLocale()
+  const filled = (key: LegalKey) => { const v = legalValue(key, locale); return isFilled(v) ? v : null }
+  const companyName = filled('companyName')
+  const registry = filled('registryCode')
+  const vat = filled('vatNumber')
+  const { phone, email } = legalContact()
   const hasLegal = companyName || registry || vat
   const hasContact = phone || email
   return (
@@ -166,7 +176,7 @@ export function Footer({ copy }: { copy: LandingCopy }) {
         </div>
         {hasContact ? <div>
           <b>{f.contact}</b>
-          {phone ? <><br />{phone}</> : null}
+          {phone ? <><br /><a href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a></> : null}
           {email ? <><br /><a href={`mailto:${email}`}>{email}</a></> : null}
         </div> : null}
         {/* QA 2027-01 R1-2: terms, privacy, DPA and contact pages (src/features/legal) */}
@@ -188,20 +198,43 @@ export function Footer({ copy }: { copy: LandingCopy }) {
 export function FounderSection({ copy }: { copy: LandingCopy }) {
   if (!FOUNDER) return null
   const f = copy.founder
+  const { phone, email } = legalContact()
   return (
     <section className="sec" id="founder" aria-labelledby="founder-title">
       <div className="in founder">
         <div className="eyebrow">{f.eyebrow}</div>
         <h2 id="founder-title">{FOUNDER.name}</h2>
-        <ul>
-          {FOUNDER.about.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
+        {FOUNDER.about.length > 0 ? (
+          <ul>
+            {FOUNDER.about.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        ) : null}
         <p className="founder-contact">
-          {f.contact}: {FOUNDER.contact}
+          {f.contact}: {phone || email ? (
+            <>
+              {phone ? <a href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a> : null}
+              {phone && email ? ' · ' : null}
+              {email ? <a href={`mailto:${email}`}>{email}</a> : null}
+            </>
+          ) : FOUNDER.contact}
         </p>
       </div>
     </section>
+  )
+}
+
+/** «Kirjutage meile» in the FAQ: BuildProof's e-mail and phone from src/config/legal.ts, as links (QA 2027-01 round 4). */
+function FaqContact() {
+  const { phone, email } = legalContact()
+  if (!phone && !email) return null
+  return (
+    <span data-faq-contact>
+      {' '}
+      {email ? <a href={`mailto:${email}`}>{email}</a> : null}
+      {phone && email ? ', ' : null}
+      {phone ? <a href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a> : null}
+    </span>
   )
 }

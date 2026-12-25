@@ -71,11 +71,11 @@ export function mailtoHref(to: string, subject: string, body: string): string {
 /** Where a request can go: legal.ts contacts first, then the founder's contact line. */
 export function accessContacts(): { phone: string | null; email: string | null } {
   const { phone, email } = legalContact()
-  const extra = FOUNDER?.contact.trim() ?? ''
-  const extraIsEmail = extra.includes('@')
+  // The founder's line may hold both, e.g. «+372 … · name@mail.ee».
+  const extras = (FOUNDER?.contact ?? '').split(/[·,;]/).map((s) => s.trim()).filter(Boolean)
   return {
-    phone: phone ?? (extra && !extraIsEmail ? extra : null),
-    email: email ?? (extraIsEmail ? extra : null),
+    phone: phone ?? extras.find((s) => !s.includes('@')) ?? null,
+    email: email ?? extras.find((s) => s.includes('@')) ?? null,
   }
 }
 
