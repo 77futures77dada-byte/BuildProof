@@ -14,6 +14,9 @@ node --test tests/e2e/qa-2027-01/worker-link.test.mjs   # one area
 QA_BASE=http://127.0.0.1:4400 CHROME_PATH=... node --test --test-concurrency=3 "tests/e2e/qa-2027-01/*.test.mjs"
 ```
 
+CI: job `e2e` in `.github/workflows/ci.yml` builds the fixture app, serves it on :4317 and runs `run.mjs` with `QA_CONCURRENCY=2`
+(one run per ref; a newer push cancels the older run). A failing test fails CI; `todo` tests do not.
+
 Chrome/Edge is found by `findChrome()` (or `CHROME_PATH`). A full run is ~6-10 min; use `--test-reporter=spec` for readable output.
 
 ## Files
