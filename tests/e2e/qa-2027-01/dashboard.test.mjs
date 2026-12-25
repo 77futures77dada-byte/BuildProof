@@ -106,17 +106,27 @@ async function clientSeesNothing(page, where) {
   assert.equal(await page.getByRole('button', { name: tr('et', 'dashboard.createProject') }).count(), 0, `${where}: create button`)
   assert.equal(await page.locator('[data-links], [data-review-row], [data-tariff-days]').count(), 0, `${where}: page content`)
 }
+const CLIENT_ROUTES = ['/dashboard', '/tariff', '/review']
 
-// R3: the client role used to see the project list; owner decision 5 removed client accounts (only the /c link).
-test('dashboard foreman: no create button, projects listed; client account: no projects (decision 5)', async () => {
-  await withPage({ locale: 'et', as: 'foreman', extended: true }, async ({ page }) => {
-    await go(page, '/dashboard')
-    assert.equal(await page.getByRole('button', { name: tr('et', 'dashboard.createProject') }).count(), 0)
-    assert.match(await text(page), /Tartu, Vaksali 12/)
+// R3: the client role used to see the project list and be bounced to /dashboard; owner decision 5 removed client
+// accounts (only the /c link). The r1 test is split: foreman (unchanged), client «no data» (passes), client screen (todo R3-1).
+test('dashboard foreman: no create button, projects listed', () => withPage({ locale: 'et', as: 'foreman', extended: true }, async ({ page }) => {
+  await go(page, '/dashboard')
+  assert.equal(await page.getByRole('button', { name: tr('et', 'dashboard.createProject') }).count(), 0)
+  assert.match(await text(page), /Tartu, Vaksali 12/)
+}))
+
+test('client account (decision 5): no project data, create button, tariff or review on /dashboard, /tariff, /review', async () => {
+  for (const p of CLIENT_ROUTES) await withPage({ locale: 'et', as: 'client', extended: true }, async ({ page }) => {
+    await go(page, p)
+    await clientSeesNothing(page, p)
   })
-  await withPage({ locale: 'et', as: 'client', extended: true }, async ({ page }) => {
-    await go(page, '/dashboard')
-    await clientSeesNothing(page, '/dashboard')
+})
+
+test('client account (decision 5): /dashboard, /tariff, /review show the closed-account screen', { todo: 'R3-1 client account sees «company not configured» instead of the closed-account screen (ProtectedRoute.tsx:83 unreachable: profile.ts:11 isProfileConfigured rejects client at ProtectedRoute.tsx:77)' }, async () => {
+  for (const p of CLIENT_ROUTES) await withPage({ locale: 'et', as: 'client', extended: true }, async ({ page }) => {
+    await go(page, p)
+    await page.locator('[data-client-account-closed]').waitFor({ timeout: 10000 })
   })
 })
 
@@ -163,14 +173,10 @@ test('tariff pixel7: no horizontal overflow', () => withPage({ device: 'pixel7',
   assert.ok((await overflowX(page)) <= 0)
 }))
 
-// R3: a client account is no longer bounced to /dashboard: every app route shows it nothing (owner decision 5).
-test('role guards: a worker is bounced from /tariff and /review to /dashboard; a client account sees neither page', async () => {
+// R3: the client half of this r1 test moved to the «client account (decision 5)» tests above.
+test('role guards: worker is bounced from /tariff and /review to /dashboard', async () => {
   for (const p of ['/tariff', '/review']) await withPage({ locale: 'et', as: 'w1', extended: true }, async ({ page }) => {
     await go(page, p)
     assert.equal(pathOf(page), '/dashboard', `w1 ${p}`)
-  })
-  for (const p of ['/tariff', '/review']) await withPage({ locale: 'et', as: 'client', extended: true }, async ({ page }) => {
-    await go(page, p)
-    await clientSeesNothing(page, p)
   })
 })

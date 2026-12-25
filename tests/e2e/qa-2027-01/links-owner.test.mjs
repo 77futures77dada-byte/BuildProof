@@ -191,7 +191,8 @@ test('links: "view as client" preview opens and shows the preview title', () => 
 }))
 
 // R3: foreman and worker are still sent away from /links. A client account is no longer redirected: owner decision 5
-// (claude/qa-fix-client-page, Codex C1) shows it no app page at all, so the check is «no links content, no token».
+// (claude/qa-fix-client-page, Codex C1) shows it no app page at all. «No links content» passes; the closed-account
+// screen itself is todo R3-1 (product bug).
 test('links page for a foreman/worker/client is not reachable', async () => {
   for (const as of ['foreman', 'w1']) await withPage({ locale: 'et', as, extended: true, owner: {} }, async ({ page }) => {
     await go(page, P)
@@ -205,3 +206,8 @@ test('links page for a foreman/worker/client is not reachable', async () => {
     assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /fixture-token|Частный дом/, 'client: token or project data')
   })
 })
+
+test('links page for a client account shows the closed-account screen (decision 5)', { todo: 'R3-1 client account sees «company not configured» instead of the closed-account screen (ProtectedRoute.tsx:83 unreachable: profile.ts:11 isProfileConfigured rejects client at ProtectedRoute.tsx:77)' }, () => withPage({ locale: 'et', as: 'client', extended: true, owner: {} }, async ({ page }) => {
+  await go(page, P)
+  await page.locator('[data-client-account-closed]').waitFor({ timeout: 10000 })
+}))
