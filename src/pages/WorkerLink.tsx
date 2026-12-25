@@ -65,7 +65,7 @@ function LinkExpiry({ at }: { at: string }) {
 
 function WorkerShell({ title, subtitle, reserveSubtitle, children }: { title?: string; subtitle?: string; reserveSubtitle?: boolean; children: React.ReactNode }) {
   const { t } = useTranslation()
-  return <LinkPageShell title={title ?? t('workerLink.title')} subtitle={subtitle} reserveSubtitle={reserveSubtitle}>{children}</LinkPageShell>
+  return <LinkPageShell title={title ?? t('workerLink.title')} subtitle={subtitle} reserveSubtitle={reserveSubtitle} reserveTitle>{children}</LinkPageShell>
 }
 
 /** Other live links remembered on this phone (a worker on several objects or for several firms). */

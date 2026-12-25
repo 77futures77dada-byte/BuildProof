@@ -48,6 +48,10 @@ export type DraftError =
   | 'server'
   /** The firm's photo storage is full (storage_limit_exceeded / company_storage_limit_exceeded): the owner has to act; retried every 10 min. */
   | 'storage_full'
+  /** The firm has more active objects than its plan allows (409 company_project_limit_exceeded): the owner has to act; sent by hand only (QA 2027-01 R3-13). */
+  | 'project_limit'
+  /** The request was too large for the platform (413): the same report never fits; delete it and send fewer photos (R3-13). */
+  | 'too_large'
   | 'other'
 
 export interface Draft {
@@ -315,7 +319,7 @@ export async function sendDraft(store: DraftStore, t: DraftTransport, d: Draft, 
  */
 export const PERMANENT_ERRORS: ReadonlySet<DraftError> = new Set<DraftError>([
   'forbidden', 'photo_required', 'nothing_to_report', 'invalid_photo_path', 'comment_required', 'invalid_percent',
-  'photo_invalid', 'stage_not_found', 'read_only', 'project_completed', 'other_project',
+  'photo_invalid', 'stage_not_found', 'read_only', 'project_completed', 'other_project', 'project_limit', 'too_large',
 ])
 export function needsWorker(d: Draft): boolean {
   return d.state === 'stale' || (d.lastError !== null && PERMANENT_ERRORS.has(d.lastError))
@@ -327,7 +331,7 @@ export function needsWorker(d: Draft): boolean {
  * report by hand (critic r1: it must not end as «Удалить» only).
  */
 export function manualRetryable(d: Draft): boolean {
-  return !needsWorker(d) || (d.state !== 'stale' && (d.lastError === 'read_only' || d.lastError === 'project_completed'))
+  return !needsWorker(d) || (d.state !== 'stale' && (d.lastError === 'read_only' || d.lastError === 'project_completed' || d.lastError === 'project_limit'))
 }
 
 /**
@@ -336,6 +340,11 @@ export function manualRetryable(d: Draft): boolean {
  * instead of uploading its photos again every few seconds (QA 2027-01 R1-14).
  */
 const HOLD_ERRORS: ReadonlySet<DraftError> = new Set<DraftError>(['project_paused', 'rate_limit', 'storage_full'])
+
+/** The error text itself says when the next try is (rate limit, full storage): no second «we keep trying» hint above it (R3-13). */
+export function explainsOwnRetry(d: Draft): boolean {
+  return d.lastError === 'rate_limit' || d.lastError === 'storage_full'
+}
 
 /** A held draft (paused object, rate limit, full storage) tried less than PAUSED_RETRY_MS ago: wait, do not upload its photos again yet. */
 export function pausedHold(d: Draft, now: number): boolean {
@@ -380,7 +389,7 @@ export async function flushQueue(
     if (r.result === 'failed' && r.error === 'auth') break
     // Read-only firm: every other draft would be refused the same way (a link and a
     // signed-in user both belong to one firm, so one answer covers the whole queue).
-    if (r.result === 'failed' && r.error === 'read_only') break
+    if (r.result === 'failed' && (r.error === 'read_only' || r.error === 'project_limit')) break
     // hourly limit or full storage: the same answer waits for every other draft; do not upload their photos now
     if (r.result === 'failed' && (r.error === 'rate_limit' || r.error === 'storage_full')) break
     // paused or completed object: its other drafts wait without uploading their photos

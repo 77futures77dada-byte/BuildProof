@@ -836,6 +836,7 @@
     "newReport": "Tee aruanne",
     "takePhoto": "Pildista",
     "fromGallery": "Galeriist",
+    "cameraCancelled": "Kaamera ei avanenud või pildistamine katkestati. Valige foto galeriist või lubage telefoni seadetes brauserile kaamera.",
     "photosCount": "Fotod: {{count}} / {{max}}",
     "removePhoto": "Eemalda foto {{n}}",
     "maxPhotos": "Ühes aruandes on kuni {{max}} fotot.",
@@ -894,6 +895,8 @@
     "error": {
       "server": "Server ei vastanud. Aruanne on telefonis, proovime uuesti.",
       "storageFull": "Firma fotode ruum on täis. Aruanne on telefonis. Teatage omanikule; proovime iga 10 minuti järel uuesti.",
+      "projectLimit": "Firmal on rohkem aktiivseid objekte, kui pakett lubab. Aruanne on telefonis. Andke omanikule teada: kui ta lõpetab või peatab üleliigse objekti, vajutage „Saada uuesti“.",
+      "tooLarge": "Fotod on liiga suured, server ei võtnud aruannet vastu. Aruanne on telefonis. Kustutage see ja saatke etapp uuesti 1–2 fotoga.",
       "invalidLink": "Link ei kehti enam. Küsige omanikult uus.",
       "rateLimit": "Selle tunni jooksul on liiga palju aruandeid. Aruanne on telefonis; proovime 10 minuti pärast uuesti.",
       "photo": "Foto ei sobinud. Pildistage uuesti ja saatke.",

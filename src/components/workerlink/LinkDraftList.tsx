@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isUnsent, manualRetryable, needsWorker, resolveStale } from '../../lib/drafts'
+import { explainsOwnRetry, isUnsent, manualRetryable, needsWorker, resolveStale } from '../../lib/drafts'
 import type { Draft, SendOutcome } from '../../lib/drafts'
 import { linkDraftErrorKey } from '../../lib/linkTransport'
 import { useUploadProgress } from './useUploadProgress'
@@ -46,7 +46,8 @@ export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow, can
   const sendable = canSend && !linkDead
   const anyRetryable = sendable && unsent.some((d) => manualRetryable(d) && !inFlight.includes(d.draftId))
   // read-only drafts are only sent by hand: the hint must not promise automatic retries for them
-  const anyAuto = sendable && unsent.some((d) => !needsWorker(d))
+  // rate limit / full storage say «in 10 minutes» themselves: no second hint (R3-13)
+  const anyAuto = sendable && unsent.some((d) => !needsWorker(d) && !explainsOwnRetry(d))
 
   return (
     <section data-link-drafts aria-labelledby="link-drafts-title" className="flex flex-col gap-3 rounded-card border border-warn-border bg-warn-bg p-4 text-fg">

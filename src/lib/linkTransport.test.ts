@@ -30,6 +30,17 @@ describe('error codes → draft errors and texts', () => {
     expect(classifyLinkError(new LinkApiError('photo_upload_failed', 500))).toBe('server')
     expect(classifyLinkError(new LinkApiError('request_failed', 400))).toBe('other')
   })
+
+  it('R3-13: project limit (409) and the platform 413 have their own reason and text', () => {
+    expect(classifyLinkError(new LinkApiError('company_project_limit_exceeded', 409))).toBe('project_limit')
+    expect(linkDraftErrorKey('project_limit')).toBe('linkPage.error.projectLimit')
+    // Vercel answers 413 with plain text: call() turns it into http_413
+    expect(classifyLinkError(new LinkApiError('http_413', 413))).toBe('too_large')
+    expect(classifyLinkError(new LinkApiError('FUNCTION_PAYLOAD_TOO_LARGE', 413))).toBe('too_large')
+    expect(linkDraftErrorKey('too_large')).toBe('linkPage.error.tooLarge')
+    // our own 413 code about photo size keeps its photo text
+    expect(classifyLinkError(new LinkApiError('total_photo_size_exceeded', 413))).toBe('photo_invalid')
+  })
   it('invalid link → «ask the owner for a new one» text', () => {
     expect(linkDraftErrorKey('auth')).toBe('linkPage.error.invalidLink')
     expect(linkLoadErrorKey('invalid_worker_link')).toBe('linkPage.error.invalidLink')
