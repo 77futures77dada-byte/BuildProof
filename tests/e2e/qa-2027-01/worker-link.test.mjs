@@ -163,7 +163,8 @@ test('/w report: network failure queues the report on the phone; "Send again" de
   // 1 failed send + any automatic retries while offline + the delivered one
   assert.ok(calls() >= 2, `submit calls ${calls()}`)
 }))
-test('/w report: after a successful retry the "saved on phone, not sent" notice goes away', { todo: 'QA-05-7 stale "Salvestatud telefoni, saatmata" after the queued report was delivered' }, () => withPage({ device: 'pixel7', locale: 'et', links: {} }, async ({ page, ctx }) => {
+// QA-05-7 (R1-10): fixed in claude/qa-fix-worker-send (16c2c00); the todo is removed (R3, the test passes on 48f4d1f).
+test('/w report: after a successful retry the "saved on phone, not sent" notice goes away', () => withPage({ device: 'pixel7', locale: 'et', links: {} }, async ({ page, ctx }) => {
   await queueOneThenRetry(page, ctx)
   await page.waitForTimeout(2500)
   assert.doesNotMatch(await text(page), new RegExp(tr('et', 'workerLink.state.queued')))
@@ -180,7 +181,8 @@ test('/w report: submit 500 -> report stays as a draft with retry, not lost', ()
   assert.ok(t.includes(tr('et', 'workerLink.state.queued')) || /Saada uuesti/.test(t) || (await sheet(page).locator('[role="alert"]').count()) > 0, 'no sign that the report is kept')
 }))
 
-test('/w report: server error 500 must not be explained as "no network"', { todo: 'QA-05-6 500 on submit says "Võrku pole" (no network)' }, () => withPage({ device: 'pixel7', locale: 'et', links: {}, setup: (ctx) => ctx.route('**/api/worker-link-submit', (r) => json(r, { error: 'boom' }, 500)) }, async ({ page }) => {
+// QA-05-6 (R1-14): fixed in claude/qa-fix-worker-send (16c2c00); the todo is removed (R3, the test passes on 48f4d1f).
+test('/w report: server error 500 must not be explained as "no network"', () => withPage({ device: 'pixel7', locale: 'et', links: {}, setup: (ctx) => ctx.route('**/api/worker-link-submit', (r) => json(r, { error: 'boom' }, 500)) }, async ({ page }) => {
   await go(page, W)
   await openReport(page, 'et', 'Katus')
   await gallery(page).setInputFiles(file())

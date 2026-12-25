@@ -5,6 +5,17 @@ after(closeBrowser)
 
 const P = '/project/p1/links'
 const section = (page, kind) => page.locator(`[data-links="${kind}"]`)
+/**
+ * Closes the token sheet. R3: since claude/qa-fix-owner-first-10min (8979f10, R1-17) «Done» before the link was copied
+ * or sent only warns (`[data-link-not-copied]`, sheet stays); the same button then reads «Close anyway» and closes.
+ */
+async function closeTokenSheet(created, locale) {
+  await created.getByRole('button', { name: tr(locale, 'links.done') }).click()
+  await created.locator('[data-link-not-copied]').waitFor()
+  assert.equal(await created.count(), 1, 'sheet must stay open until the link was handed on')
+  await created.getByRole('button', { name: tr(locale, 'links.closeAnyway') }).click()
+  await created.waitFor({ state: 'detached' })
+}
 /** Creates a link through the UI (so it expires in the future relative to the real clock) and closes the token sheet. */
 async function makeLink(page, kind, locale, name) {
   await section(page, kind).getByRole('button', { name: tr(locale, `links.${kind}.create`) }).click()
@@ -12,8 +23,7 @@ async function makeLink(page, kind, locale, name) {
   await page.locator(`button[type="submit"][form="create-${kind}-link"]`).click()
   const created = page.locator(`[data-sheet="created-${kind}-link"]`)
   await created.waitFor()
-  await created.getByRole('button', { name: tr(locale, 'links.done') }).click()
-  await created.waitFor({ state: 'detached' })
+  await closeTokenSheet(created, locale)
 }
 const createBtn = (page, kind, locale) => section(page, kind).getByRole('button', { name: tr(locale, `links.${kind}.create`) })
 
@@ -68,8 +78,7 @@ test('links: create worker link: validation (empty name, days 0 and 91), then to
   assert.match(await created.innerText(), new RegExp(tr('et', 'links.onceWarning').slice(0, 20)))
   assert.match(await created.locator('input[readonly]').inputValue(), /fixture-token-worker-1/)
   assert.equal(store.worker[0].display_name, 'Toomas')
-  await created.getByRole('button', { name: tr('et', 'links.done') }).click()
-  await created.waitFor({ state: 'detached' })
+  await closeTokenSheet(created, 'et')
   await page.getByText('Toomas').first().waitFor()
 }))
 
@@ -181,9 +190,24 @@ test('links: "view as client" preview opens and shows the preview title', () => 
   await page.getByText(tr('et', 'links.preview.title')).first().waitFor()
 }))
 
+// R3: foreman and worker are still sent away from /links. A client account is no longer redirected: owner decision 5
+// (claude/qa-fix-client-page, Codex C1) shows it no app page at all. «No links content» passes; the closed-account
+// screen itself is todo R3-1 (product bug).
 test('links page for a foreman/worker/client is not reachable', async () => {
-  for (const as of ['foreman', 'w1', 'client']) await withPage({ locale: 'et', as, extended: true, owner: {} }, async ({ page }) => {
+  for (const as of ['foreman', 'w1']) await withPage({ locale: 'et', as, extended: true, owner: {} }, async ({ page }) => {
     await go(page, P)
     assert.ok(!new URL(page.url()).pathname.endsWith('/links'), as)
   })
+  await withPage({ locale: 'et', as: 'client', extended: true, owner: {} }, async ({ page }) => {
+    await go(page, P)
+    await page.getByRole('button', { name: tr('et', 'common.signOut') }).first().waitFor()
+    assert.equal(await page.locator('[data-links]').count(), 0, 'client: links lists')
+    assert.equal(await page.getByRole('button', { name: tr('et', 'links.worker.create') }).count(), 0, 'client: create button')
+    assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /fixture-token|Частный дом/, 'client: token or project data')
+  })
 })
+
+test('links page for a client account shows the closed-account screen (decision 5)', { todo: 'R3-1 client account sees «company not configured» instead of the closed-account screen (ProtectedRoute.tsx:83 unreachable: profile.ts:11 isProfileConfigured rejects client at ProtectedRoute.tsx:77)' }, () => withPage({ locale: 'et', as: 'client', extended: true, owner: {} }, async ({ page }) => {
+  await go(page, P)
+  await page.locator('[data-client-account-closed]').waitFor({ timeout: 10000 })
+}))
