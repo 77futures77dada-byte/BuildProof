@@ -427,13 +427,13 @@
       "title": "Contact for your client",
       "hint": "One contact for the whole company. Your client sees it on the project page and can call or write right away.",
       "phone": "Phone",
-      "email": "E-mail",
+      "email": "Email",
       "empty": "No contact yet: your client sees only the company name.",
       "saved": "Saved. Your client sees the new contact on their page.",
       "phoneInvalid": "Phone: digits, spaces and + - ( ) only, up to 40 characters.",
-      "emailInvalid": "Check the address: use an e-mail like name@domain.ee",
+      "emailInvalid": "Check the address: use an email like name@domain.ee",
       "loadFailed": "Could not load the current contact.",
-      "invalid": "Check the phone and the e-mail.",
+      "invalid": "Check the phone and the email.",
       "loading": "Loading the contact…"
     }
   },
