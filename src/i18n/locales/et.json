@@ -276,6 +276,7 @@
     "clientPaused": "Tööd on pausil"
   },
   "today": {
+    "readOnlyNote": "Prooviaeg on läbi: aruanne jääb telefoni ja läheb teele, kui juurdepääsu pikendatakse.",
     "loadingProgress": "Edenemise laadimine…",
     "report": "Pildista",
     "myTasks": "Minu ülesanded",

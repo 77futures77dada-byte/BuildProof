@@ -1,3 +1,5 @@
+import { WriteLockNote } from '../AccountBanners'
+import { useProjectWriteLock } from '../../hooks/useWriteLock'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { stageLabel } from '../../i18n/stageLabel'
@@ -21,6 +23,9 @@ const codeOf = (err: unknown) => (err instanceof LinksApiError ? err.code : 'gen
 export function ClientVisibility({ projectId }: { projectId: string }) {
   const { t } = useTranslation()
   const online = useOnline()
+  // read-only firm / paused object: the billing guard (030) refuses the change; say so instead of a failed tap (R3-9)
+  const projectLock = useProjectWriteLock()
+  const lock = projectLock === 'completed' ? null : projectLock
   const { stages, loading, error, reload } = useProjectStages(projectId)
   const [preview, setPreview] = useState<ClientViewData | null>(null)
   const [previewError, setPreviewError] = useState<string | null>(null)
@@ -78,6 +83,7 @@ export function ClientVisibility({ projectId }: { projectId: string }) {
         {t('links.preview.open')}
       </Button>
       {!online ? <p className="m-0 text-body font-medium text-fg" data-offline-hint>{t('links.offline')}</p> : null}
+      <WriteLockNote lock={lock} />
       {previewError ? <ErrorMessage message={previewError} onRetry={refresh} /> : null}
 
       {loading ? (
@@ -89,7 +95,7 @@ export function ClientVisibility({ projectId }: { projectId: string }) {
           {stages.map((s) => {
             const v = map[s.id] ?? { visible: false, photos: false }
             const rowBusy = busy === s.id
-            const disabled = !online || busy !== null
+            const disabled = !online || busy !== null || !!lock
             return (
               <li key={s.id} data-stage-visible={v.visible} className="flex list-none flex-col gap-2 rounded-card border border-line p-4">
                 <p className="m-0 text-field font-medium text-fg [overflow-wrap:anywhere]">{stageLabel(s.name)}</p>
