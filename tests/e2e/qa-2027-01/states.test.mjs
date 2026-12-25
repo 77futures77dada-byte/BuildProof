@@ -94,7 +94,8 @@ test('offline strip on photos/stages/tasks pages appears offline and says "back 
   })
 })
 
-test('offline strip is also shown on dashboard, overview and tariff', { todo: 'QA-05-8 no "no network" strip on /dashboard, /project/:id overview, /tariff' }, async () => {
+// QA-05-8 (R1-39): fixed in claude/qa-fix-dashboard-states (ac956a1); the todo is removed (R3, the test passes on 48f4d1f).
+test('offline strip is also shown on dashboard, overview and tariff', async () => {
   for (const p of ['/dashboard', '/project/p1', '/tariff']) await withPage({ locale: 'et', as: 'gc' }, async ({ page, ctx }) => {
     await go(page, p)
     await goOffline(page, ctx)

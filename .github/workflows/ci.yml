@@ -28,6 +28,44 @@ jobs:
       - run: npm test
       - run: npm run test:api
 
+  # Browser regression suite (tests/e2e/qa-2027-01) against a fixture build: no Supabase, no prod.
+  # At most 2 test files run at once (each opens its own Chrome); one e2e run per ref.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: e2e-${{ github.ref }}
+      cancel-in-progress: true
+    env:
+      QA_BASE: http://127.0.0.1:4317
+      QA_CONCURRENCY: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build fixture app
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://fixture.supabase.co
+          VITE_SUPABASE_ANON_KEY: fixture
+          ALLOW_PLACEHOLDERS: '1'
+      # The runner has no GPU: Chrome only gets WebGL (the 3D house) through SwiftShader when asked to.
+      - name: Chrome with software WebGL
+        run: |
+          printf '#!/bin/sh\nexec /usr/bin/google-chrome --enable-unsafe-swiftshader --use-angle=swiftshader "$@"\n' > "$RUNNER_TEMP/chrome"
+          chmod +x "$RUNNER_TEMP/chrome"
+          echo "CHROME_PATH=$RUNNER_TEMP/chrome" >> "$GITHUB_ENV"
+      - name: Serve fixture build
+        run: |
+          nohup npx vite preview --port 4317 --strictPort --host 127.0.0.1 > preview.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf "$QA_BASE/" > /dev/null && exit 0; sleep 1; done
+          cat preview.log; exit 1
+      - name: E2E qa-2027-01
+        run: node tests/e2e/qa-2027-01/run.mjs
+
   database:
     runs-on: ubuntu-latest
     steps:
