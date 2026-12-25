@@ -3,11 +3,16 @@ create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,storage;
 select plan(13);
 insert into public.companies(id,name,trial_ends_at) values
- ('a1500000-0000-4000-8000-000000000003','Demo EN',public.trial_end_tallinn(now()));
+ ('a1500000-0000-4000-8000-000000000003','Demo EN',public.trial_end_tallinn(now())) on conflict (id) do nothing;
+-- Existing demo firms may be expired or paused. These fixture changes all roll back.
+update public.companies set payment_status='active' where id='a1500000-0000-4000-8000-000000000003';
+update public.projects set status='active' where company_id='a1500000-0000-4000-8000-000000000003' and status='paused';
 insert into auth.users(id,email,encrypted_password) values
- ('e3400000-0000-4000-8000-000000000001','demo-en@demo.buildproof.test','unchanged-sentinel');
-insert into public.profiles(id,company_id,role) values
- ('e3400000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000003','gc');
+ ('e3400000-0000-4000-8000-000000000001',
+  case when exists(select 1 from auth.users where lower(email)='demo-en@demo.buildproof.test')
+    then 'qa034-fixture@demo.buildproof.test' else 'demo-en@demo.buildproof.test' end,'unchanged-sentinel');
+insert into public.profiles(id,company_id,role,full_name) values
+ ('e3400000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000003','gc','QA demo owner');
 insert into public.projects(id,company_id,name) values
  ('e3400000-0000-4000-8000-000000000002','a1500000-0000-4000-8000-000000000003','Demo project');
 insert into public.project_stages(id,project_id,custom_name,progress_percent) values
@@ -27,9 +32,14 @@ insert into public.photos(project_id,project_stage_id,report_id,storage_path) va
  ('e3400000-0000-4000-8000-000000000002','e3400000-0000-4000-8000-000000000003','e3400000-0000-4000-8000-000000000007','e3400000-0000-4000-8000-000000000002/real.jpg');
 insert into storage.objects(bucket_id,name,metadata) values
  ('project-photos','e3400000-0000-4000-8000-000000000002/real.jpg','{"size":12,"mimetype":"image/jpeg"}');
+create temp table qa034_visible_before on commit drop as
+  select array_agg(v.project_stage_id order by v.project_stage_id) ids
+  from public.project_stage_client_visibility v join public.projects p on p.id=v.project_id
+  where p.company_id='a1500000-0000-4000-8000-000000000003' and v.visible;
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 select throws_ok($$select public.prepare_demo_reseed('e3400000-0000-4000-8000-000000000099')$$,'P0001','not_demo_company','real firms cannot be reseeded');
-select is(public.prepare_demo_reseed('a1500000-0000-4000-8000-000000000003'),array['e3400000-0000-4000-8000-000000000003'::uuid],'published stage IDs returned');
+select is(array(select unnest(public.prepare_demo_reseed('a1500000-0000-4000-8000-000000000003')) order by 1),
+  (select ids from pg_temp.qa034_visible_before),'all existing and fixture published stage IDs returned');
 select is((select count(*) from public.worker_links where project_id='e3400000-0000-4000-8000-000000000002'),0::bigint,'all active and revoked worker links removed');
 select is((select count(*) from public.client_links where project_id='e3400000-0000-4000-8000-000000000002'),0::bigint,'revoked client links removed');
 select is((select count(*) from public.stage_reports where id='e3400000-0000-4000-8000-000000000007'),1::bigint,'published report retained');

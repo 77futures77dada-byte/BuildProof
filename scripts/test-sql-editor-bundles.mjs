@@ -11,11 +11,17 @@ function execute(input) {
   } catch (error) { return { ok: false, text: String(error.stderr) } }
 }
 function snapshot() {
+  // Hash rowsets in PostgreSQL so password hashes/tokens cannot appear in assertion output.
+  const protectedTables = ['public.companies', 'public.profiles', 'public.projects', 'public.project_stages',
+    'public.stage_reports', 'public.stage_history', 'public.photos', 'public.worker_links', 'public.client_links',
+    'public.project_stage_client_visibility', 'auth.users', 'auth.identities', 'storage.objects']
+  const rowsets = protectedTables.map(table => `'${table}',(select md5(coalesce(jsonb_agg(to_jsonb(r) order by to_jsonb(r)::text)::text,'[]')) from ${table} r)`).join(',')
   const result = execute(`select jsonb_build_object(
     'functions',(select jsonb_agg(pg_get_functiondef(p.oid) order by p.oid) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prokind='f'),
     'policies',(select jsonb_agg(to_jsonb(p) order by schemaname,tablename,policyname) from pg_policies p where schemaname in ('public','storage')),
     'companies',(select count(*) from public.companies),'users',(select count(*) from auth.users),
-    'projects',(select count(*) from public.projects),'photos',(select count(*) from public.photos));`)
+    'projects',(select count(*) from public.projects),'photos',(select count(*) from public.photos),
+    'existing_data',jsonb_build_object(${rowsets}));`)
   assert.ok(result.ok, 'catalog snapshot succeeds')
   return result.text
 }

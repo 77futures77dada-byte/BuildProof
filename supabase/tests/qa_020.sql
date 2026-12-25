@@ -42,14 +42,23 @@ select set_config('request.jwt.claims','{"role":"service_role"}',true);
 select throws_ok($$select public.seed_demo_pending_reports('ec000000-0000-4000-8000-000000000001')$$,'P0001','not_demo_company','demo helper refuses a real firm');
 reset role;
 select set_config('request.jwt.claims','{}',true);
-insert into public.companies(id,name,payment_status) values('a1500000-0000-4000-8000-000000000002','Demo','active');
-insert into auth.users(id,email,encrypted_password) values('ed000000-0000-4000-8000-000000000001','demo-et@demo.buildproof.test','unchanged-sentinel');
-insert into public.profiles(id,company_id,role) values('ed000000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000002','gc');
+-- Works on a clean database and on production, where the demo company and demo-et already exist (this block rolls back).
+insert into public.companies(id,name,payment_status) values('a1500000-0000-4000-8000-000000000002','Demo','active') on conflict (id) do nothing;
+update public.companies set payment_status='active' where id='a1500000-0000-4000-8000-000000000002';
+do $fx$ begin
+  insert into auth.users(id,email,encrypted_password) values('ed000000-0000-4000-8000-000000000001',
+    case when exists(select 1 from auth.users where lower(email)='demo-et@demo.buildproof.test') then 'qa-r1-demo-gc@demo.buildproof.test' else 'demo-et@demo.buildproof.test' end,
+    'unchanged-sentinel');
+end $fx$;
+insert into public.profiles(id,company_id,role,full_name) values('ed000000-0000-4000-8000-000000000001','a1500000-0000-4000-8000-000000000002','gc','QA Demo GC');
 insert into public.projects(id,company_id,name) values('ed000000-0000-4000-8000-000000000002','a1500000-0000-4000-8000-000000000002','Demo project');
 insert into public.project_stages(project_id,stage_template_id,progress_percent)
  select 'ed000000-0000-4000-8000-000000000002',id,50 from public.stage_templates where sort_order in (1,2);
-insert into public.worker_links(project_id,created_by,display_name,token_hash,expires_at)
- values('ed000000-0000-4000-8000-000000000002','ed000000-0000-4000-8000-000000000001','Demo worker',repeat('d',64),now()+interval '10 days');
+-- Existing demo links must not redirect this transactional fixture's helper call.
+update public.worker_links set revoked_at=coalesce(revoked_at,now()) where project_id in
+ (select id from public.projects where company_id='a1500000-0000-4000-8000-000000000002');
+insert into public.worker_links(project_id,created_by,display_name,token_hash,expires_at,created_at)
+ values('ed000000-0000-4000-8000-000000000002','ed000000-0000-4000-8000-000000000001','Demo worker',repeat('d',64),now()+interval '9 days',now()-interval '80 days');
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 select lives_ok($$select public.seed_demo_pending_reports('a1500000-0000-4000-8000-000000000002')$$,'creates demo review queue');
 select lives_ok($$select public.seed_demo_pending_reports('a1500000-0000-4000-8000-000000000002')$$,'rerun does not duplicate pending queue');
@@ -58,4 +67,5 @@ select is((select encrypted_password from auth.users where id='ed000000-0000-400
 select ok(not has_function_privilege('authenticated','public.seed_demo_pending_reports(uuid)','EXECUTE'),'demo helper is admin-only');
 reset role;
 select * from finish();
+
 rollback;

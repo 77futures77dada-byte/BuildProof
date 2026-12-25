@@ -35,7 +35,7 @@ console.log('R4 local: setting up two isolated companies')
 const a = randomUUID(), b = randomUUID(), pa = randomUUID(), pb = randomUUID(), stage = randomUUID()
 const owner = await account('owner'), other = await account('other')
 sql(`insert into public.companies(id,name,trial_ends_at) values ('${a}','R4 A',public.trial_end_tallinn(now())),('${b}','R4 B',public.trial_end_tallinn(now()));
-insert into public.profiles(id,company_id,role) values ('${owner.id}','${a}','gc'),('${other.id}','${b}','gc');
+insert into public.profiles(id,company_id,role,full_name) values ('${owner.id}','${a}','gc','R4 owner'),('${other.id}','${b}','gc','Other owner');
 insert into public.projects(id,company_id,name) values ('${pa}','${a}','Local A'),('${pb}','${b}','Local B');
 insert into public.project_stages(id,project_id,custom_name,progress_percent) values ('${stage}','${pa}','Stage',80);`)
 const token = randomBytes(32).toString('hex')

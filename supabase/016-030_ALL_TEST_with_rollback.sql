@@ -549,6 +549,7 @@ reset role;
 select set_config('request.jwt.claims','{}',true);
 -- Works on a clean database and on production, where the demo company and demo-et already exist (this block rolls back).
 insert into public.companies(id,name,payment_status) values('a1500000-0000-4000-8000-000000000002','Demo','active') on conflict (id) do nothing;
+update public.companies set payment_status='active' where id='a1500000-0000-4000-8000-000000000002';
 do $fx$ begin
   insert into auth.users(id,email,encrypted_password) values('ed000000-0000-4000-8000-000000000001',
     case when exists(select 1 from auth.users where lower(email)='demo-et@demo.buildproof.test') then 'qa-r1-demo-gc@demo.buildproof.test' else 'demo-et@demo.buildproof.test' end,
@@ -558,7 +559,9 @@ insert into public.profiles(id,company_id,role,full_name) values('ed000000-0000-
 insert into public.projects(id,company_id,name) values('ed000000-0000-4000-8000-000000000002','a1500000-0000-4000-8000-000000000002','Demo project');
 insert into public.project_stages(project_id,stage_template_id,progress_percent)
  select 'ed000000-0000-4000-8000-000000000002',id,50 from public.stage_templates where sort_order in (1,2);
--- the oldest active link decides which project the helper seeds: make the fixture's link the oldest
+-- Existing demo links must not redirect this transactional fixture's helper call.
+update public.worker_links set revoked_at=coalesce(revoked_at,now()) where project_id in
+ (select id from public.projects where company_id='a1500000-0000-4000-8000-000000000002');
 insert into public.worker_links(project_id,created_by,display_name,token_hash,expires_at,created_at)
  values('ed000000-0000-4000-8000-000000000002','ed000000-0000-4000-8000-000000000001','Demo worker',repeat('d',64),now()+interval '9 days',now()-interval '80 days');
 select set_config('request.jwt.claims','{"role":"service_role"}',true);

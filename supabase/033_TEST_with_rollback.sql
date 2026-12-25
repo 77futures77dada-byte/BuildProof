@@ -59,7 +59,7 @@ insert into public.tasks(project_id,title) values('ec000000-0000-4000-8000-00000
 insert into public.issues(project_id,title) values('ec000000-0000-4000-8000-000000000010','Internal issue');
 
 alter table public.profiles disable trigger profiles_reject_client_role;
-insert into public.profiles(id,company_id,role) values('ec000000-0000-4000-8000-000000000009','ec000000-0000-4000-8000-000000000001','client');
+insert into public.profiles(id,company_id,role,full_name) values('ec000000-0000-4000-8000-000000000009','ec000000-0000-4000-8000-000000000001','client','Legacy client');
 alter table public.profiles enable trigger profiles_reject_client_role;
 insert into public.project_access(project_id,user_id) values('ec000000-0000-4000-8000-000000000010','ec000000-0000-4000-8000-000000000009');
 set local role authenticated;

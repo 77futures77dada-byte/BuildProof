@@ -45,6 +45,12 @@ jobs:
       - run: supabase db reset
       - run: supabase test db
       - run: node scripts/test-sql-editor-bundles.mjs
+      - name: Prepare production-like local database
+        run: node scripts/prepare-prodlike-db.mjs
+      - name: pgTAP with production-like schema and existing demos
+        run: supabase test db
+      - name: SQL Editor bundles with production-like schema and existing demos
+        run: node scripts/test-sql-editor-bundles.mjs
       - run: node --experimental-strip-types --import ./scripts/ts-resolve-hook.mjs scripts/test-r4-local.mjs
       - if: always()
         run: supabase stop --no-backup
