@@ -35,7 +35,8 @@ test('project: unknown id shows a load-failed screen with way back, not a crash'
   assert.deepEqual(errors, [])
 }))
 
-test('project: unknown id says "not found" rather than a generic load failure', { todo: 'QA-05-4 /project/<bad id> shows "Objekti laadimine ebaõnnestus." (generic)' }, () => withPage({ locale: 'et', as: 'gc' }, async ({ page }) => {
+// QA-05-4 (R1-39): fixed in claude/qa-fix-dashboard-states (ac956a1); the todo is removed (R3, the test passes on 48f4d1f).
+test('project: unknown id says "not found" rather than a generic load failure', () => withPage({ locale: 'et', as: 'gc' }, async ({ page }) => {
   await go(page, '/project/zzz')
   assert.match(await text(page), /ei leitud|pole olemas/i)
 }))
@@ -111,7 +112,8 @@ test('stages: 150-char unbroken stage names do not overflow (pixel7 all pages; 1
     assert.deepEqual(r.wide, [], `${d} ${p}`)
   }
 })
-test('stages: 150-char unbroken stage name does not overflow worker Today at 1440', { todo: 'QA-05-3 worker Today overflows 186px with a very long stage name' }, async () => {
+// QA-05-3 (R1-39): fixed in claude/qa-fix-dashboard-states (ac956a1); the todo is removed (R3, the test passes on 48f4d1f).
+test('stages: 150-char unbroken stage name does not overflow worker Today at 1440', async () => {
   const r = await longStageCase('desktop', 'w1', '/project/p1/today')
   assert.ok(r.ovf <= 0, `page overflow ${r.ovf}px`)
 })
@@ -172,7 +174,8 @@ test('photos: picking a file opens the upload form; upload without a stage sends
   assert.equal(posts, 0)
 }))
 
-test('photos: upload without a stage shows the app message (not the browser bubble)', { todo: 'QA-05-9 stage <select required> without noValidate: app text photos.pickStage is never shown' }, () => withPage({ locale: 'et', as: 'gc' }, async ({ page }) => {
+// QA-05-9 (R1-39): fixed in claude/qa-fix-dashboard-states (ac956a1); the todo is removed (R3, the test passes on 48f4d1f).
+test('photos: upload without a stage shows the app message (not the browser bubble)', () => withPage({ locale: 'et', as: 'gc' }, async ({ page }) => {
   await go(page, '/project/p1/photos')
   await page.locator('input[type="file"]').first().setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG })
   await page.getByRole('button', { name: tr('et', 'photos.upload') }).click()
