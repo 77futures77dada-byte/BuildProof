@@ -27,6 +27,8 @@ export function ClientProjectView({ data, showTitle = false, onPhotoExpired }: C
   const disclaimerKey = disclaimerKeyFor(data.disclaimer, (k) => i18n.exists(k))
   const stage = open ? data.stages[open.stage] : null
   const photo = stage && open ? stage.photos[open.photo] : null
+  // the server sends a weighted figure (bigger stages count more, decision 4); the old fallback is a plain average
+  const weighted = data.overall_confirmed_percent !== undefined && data.overall_confirmed_percent !== null
   const summary = data.overall_confirmed_percent !== undefined
     ? data.overall_confirmed_percent === null ? null : { percent: data.overall_confirmed_percent, lastConfirmedAt: data.last_confirmed_at ?? null }
     : clientSummary(data.stages)
@@ -41,6 +43,7 @@ export function ClientProjectView({ data, showTitle = false, onPhotoExpired }: C
           <p className="m-0 text-field font-medium">
             <MonoNums text={t('clientView.summary.openStages', { count: data.stages.length, percent: summary.percent })} />
           </p>
+          {weighted && data.stages.length > 1 ? <p data-client-summary-weighted className="m-0 text-body">{t('clientView.summary.weighted')}</p> : null}
           {summary.lastConfirmedAt ? (
             <p className="m-0 text-body">{t('clientView.summary.last', { date: formatDate(summary.lastConfirmedAt) })}</p>
           ) : null}
@@ -57,6 +60,8 @@ export function ClientProjectView({ data, showTitle = false, onPhotoExpired }: C
             const name = stageLabel(s.name)
             const shown = s.photos.filter((p) => p.url)
             const missing = s.photos.length - shown.length
+            // photos of a stage come from its latest confirmed report: one shooting date (R1-41)
+            const takenAt = shown.find((p) => p.taken_at)?.taken_at ?? null
             return (
               <li key={s.stage_id} className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0">
                 <div className="flex items-baseline justify-between gap-3">
@@ -83,6 +88,7 @@ export function ClientProjectView({ data, showTitle = false, onPhotoExpired }: C
                     ) : null))}
                   </ul>
                 ) : null}
+                {shown.length && takenAt ? <p data-client-photo-date className="m-0 text-body">{t('clientView.photosTaken', { date: formatDate(takenAt) })}</p> : null}
                 {missing > 0 ? <p className="m-0 text-body">{t('clientView.photoUnavailable')}</p> : null}
               </li>
             )
@@ -97,7 +103,7 @@ export function ClientProjectView({ data, showTitle = false, onPhotoExpired }: C
           title={stageLabel(stage.name)}
           src={photo?.url ?? null}
           alt={t('clientView.photoAlt', { stage: stageLabel(stage.name) })}
-          caption={`${open.photo + 1} / ${stage.photos.length}`}
+          caption={photo?.taken_at ? `${open.photo + 1} / ${stage.photos.length} · ${t('clientView.photosTaken', { date: formatDate(photo.taken_at) })}` : `${open.photo + 1} / ${stage.photos.length}`}
           failedLabel={t('clientView.photoFailed')}
           {...(stage.photos.length > 1 ? {
             onPrev: () => setOpen({ ...open, photo: (open.photo - 1 + stage.photos.length) % stage.photos.length }),

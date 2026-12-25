@@ -783,6 +783,7 @@
     "client": {
       "shareText": "Tere! Selle lingiga näete objekti kinnitatud edenemist:",
       "emptyWarning": "Tellija näeb ainult etappe, mille avate plokis „Mida tellija näeb“. Praegu pole ühtki avatud: tellija näeks tühja lehte.",
+      "openStages": "Ava etapid tellijale",
       "chooseStages": "Vali, mida tellija näeb",
       "title": "Tellija lingid",
       "hint": "Tellija näeb ainult kinnitatud edenemist nende etappide kohta, mille allpool avate. Aegunud linki pikendada ei saa: looge uus.",
@@ -948,6 +949,7 @@
     "confirmedOn": "Kontrollitud · {{date}}",
     "confirmedPlain": "Kontrollitud",
     "photoUnavailable": "Osa fotosid pole ajutiselt saadaval. Värskendage lehte.",
+    "photosTaken": "Fotod tehtud {{date}}",
     "askContractor": "Tööde käigu kohta küsige oma töövõtjalt.",
     "invalidLink": "Link ei kehti enam. Küsige töövõtjalt uus.",
     "noLink": {
@@ -956,8 +958,9 @@
     },
     "summary": {
       "last": "Viimane kinnitus: {{date}}",
-      "openStages_one": "Avatud on {{count}} etapp, selle valmidus: {{percent}}%",
-      "openStages_other": "Avatud on {{count}} etappi, nende keskmine valmidus: {{percent}}%"
+      "weighted": "Suurem etapp loeb rohkem kui väike.",
+      "openStages_one": "Avatud on {{count}} etapp. Sellest on kinnitatult tehtud {{percent}}%.",
+      "openStages_other": "Avatud on {{count}} etappi. Nende tööst on kinnitatult tehtud {{percent}}%."
     },
     "contractor": "Töövõtja: {{name}}"
   },

@@ -783,6 +783,7 @@
     "client": {
       "shareText": "Hello! With this link you can see the confirmed progress of the site:",
       "emptyWarning": "The client sees only the stages you open in “What the client sees”. None is open yet: the client would see an empty page.",
+      "openStages": "Open stages to the client",
       "chooseStages": "Choose what the client sees",
       "title": "Client links",
       "hint": "The client sees only confirmed progress for the stages you open below. An expired link cannot be extended: create a new one.",
@@ -948,6 +949,7 @@
     "confirmedOn": "Verified · {{date}}",
     "confirmedPlain": "Verified",
     "photoUnavailable": "Some photos are temporarily unavailable. Refresh the page.",
+    "photosTaken": "Photos taken {{date}}",
     "askContractor": "Ask your contractor about the progress of the work.",
     "invalidLink": "This link no longer works. Ask your contractor for a new one",
     "noLink": {
@@ -956,8 +958,9 @@
     },
     "summary": {
       "last": "Last confirmation: {{date}}",
-      "openStages_one": "{{count}} stage is open, its progress: {{percent}}%",
-      "openStages_other": "{{count}} stages are open, their average progress: {{percent}}%"
+      "weighted": "A bigger stage counts more than a small one.",
+      "openStages_one": "{{count}} stage is open. {{percent}}% of it is confirmed as done.",
+      "openStages_other": "{{count}} stages are open. {{percent}}% of their work is confirmed as done."
     },
     "contractor": "Contractor: {{name}}"
   },
