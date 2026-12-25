@@ -12,11 +12,14 @@ insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,r
  ('14100000-0000-4000-8000-000000000002','authenticated','authenticated','foreman@hardening.test','',now(),'{}','{}',now(),now()),
  ('14100000-0000-4000-8000-000000000003','authenticated','authenticated','worker@hardening.test','',now(),'{}','{}',now(),now()),
  ('14100000-0000-4000-8000-000000000004','authenticated','authenticated','client@hardening.test','',now(),'{}','{}',now(),now());
+-- Quarantined pre-016 row: bypass only during postgres fixture creation.
+alter table public.profiles disable trigger profiles_reject_client_role;
 insert into public.profiles(id,company_id,full_name,role) values
  ('14100000-0000-4000-8000-000000000001','14000000-0000-4000-8000-000000000001','Owner 014','gc'),
  ('14100000-0000-4000-8000-000000000002','14000000-0000-4000-8000-000000000001','Foreman 014','foreman'),
  ('14100000-0000-4000-8000-000000000003','14000000-0000-4000-8000-000000000001','Worker 014','worker'),
  ('14100000-0000-4000-8000-000000000004','14000000-0000-4000-8000-000000000001','Client 014','client');
+alter table public.profiles enable trigger profiles_reject_client_role;
 insert into public.projects(id,company_id,name,status) values
  ('14200000-0000-4000-8000-000000000001','14000000-0000-4000-8000-000000000001','014 Project One','active'),
  ('14200000-0000-4000-8000-000000000002','14000000-0000-4000-8000-000000000001','014 Project Two','active'),

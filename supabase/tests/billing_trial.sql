@@ -11,11 +11,14 @@ insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,r
  ('82000000-0000-4000-8000-000000000002','authenticated','authenticated','owner-b@billing.test','',now(),'{}','{}',now(),now()),
  ('82000000-0000-4000-8000-000000000003','authenticated','authenticated','worker-a@billing.test','',now(),'{}','{}',now(),now()),
  ('82000000-0000-4000-8000-000000000004','authenticated','authenticated','client-a@billing.test','',now(),'{}','{}',now(),now());
+-- Quarantined pre-016 row: bypass only during postgres fixture creation.
+alter table public.profiles disable trigger profiles_reject_client_role;
 insert into public.profiles(id,company_id,full_name,role) values
  ('82000000-0000-4000-8000-000000000001','81000000-0000-4000-8000-000000000001','Owner A','gc'),
  ('82000000-0000-4000-8000-000000000002','81000000-0000-4000-8000-000000000002','Owner B','gc'),
  ('82000000-0000-4000-8000-000000000003','81000000-0000-4000-8000-000000000001','Worker A','worker'),
  ('82000000-0000-4000-8000-000000000004','81000000-0000-4000-8000-000000000001','Client A','client');
+alter table public.profiles enable trigger profiles_reject_client_role;
 insert into public.projects(id,company_id,name) values
  ('83000000-0000-4000-8000-000000000001','81000000-0000-4000-8000-000000000001','Billing one'),
  ('83000000-0000-4000-8000-000000000002','81000000-0000-4000-8000-000000000001','Billing two'),
@@ -93,8 +96,8 @@ select is((select (o->>'active_days')::integer from jsonb_array_elements(
   public._billing_month_total('81000000-0000-4000-8000-000000000001','2026-12-31')->'objects') o
   where o->>'project_id'='83000000-0000-4000-8000-000000000004'),1,
   'paused object is billed only for the calendar day it was active');
-select is((public._billing_month_total('81000000-0000-4000-8000-000000000001','2026-12-31')->>'amount')::numeric,90.30,
-  'paused days do not accrue billing');
+select is((public._billing_month_total('81000000-0000-4000-8000-000000000001','2026-12-31')->>'amount')::numeric,87.39,
+  'paused days do not accrue billing; December has 31 calendar days');
 insert into storage.objects(bucket_id,name,metadata) values
  ('project-photos','83000000-0000-4000-8000-000000000001/storage-limit/at-limit.bin','{"size":53687091200}'::jsonb);
 select is(public.company_storage_used('81000000-0000-4000-8000-000000000001'),53687091200::bigint,

@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
-select plan(50);
+select plan(51);
 select is(
   (select bool_and(c.relrowsecurity)
    from pg_class c join pg_namespace n on n.oid=c.relnamespace
@@ -97,12 +97,14 @@ insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,r
  ('10000000-0000-4000-8000-000000000012','authenticated','authenticated','crew@firma.ee','',now(),'{}','{}',now(),now()),
  ('10000000-0000-4000-8000-000000000013','authenticated','authenticated','oldcrew@gmail.com','',now(),'{}','{}',now(),now());
 select is((select count(*) from public.profiles where id='10000000-0000-4000-8000-000000000005'),0::bigint,
-  'signup leaves profile creation to the authenticated onboarding RPC');
+  'signup does not provision a profile while registration is closed');
 insert into public.profiles(id,company_id,full_name,role) values
  ('10000000-0000-4000-8000-000000000006',null,'Locale Owner','gc');
 insert into public.companies(id,name,trial_ends_at,payment_status) values
  ('30000000-0000-4000-8000-000000000001','Tenant A',now()+interval '30 days','trial'),('30000000-0000-4000-8000-000000000002','Tenant B',now()+interval '30 days','trial'),
  ('30000000-0000-4000-8000-000000000003','Public mail firm',now()+interval '30 days','trial'),('30000000-0000-4000-8000-000000000004','Corporate firm',now()+interval '30 days','trial');
+-- Quarantined pre-016 row: bypass only during postgres fixture creation.
+alter table public.profiles disable trigger profiles_reject_client_role;
 insert into public.profiles(id,company_id,full_name,role) values
  ('10000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001','GC A','gc'),
  ('10000000-0000-4000-8000-000000000002','30000000-0000-4000-8000-000000000001','Worker A','worker'),
@@ -112,11 +114,12 @@ insert into public.profiles(id,company_id,full_name,role) values
  ('10000000-0000-4000-8000-000000000004','30000000-0000-4000-8000-000000000001','Foreman A','foreman'),
  ('10000000-0000-4000-8000-000000000008','30000000-0000-4000-8000-000000000003','Gmail owner','gc'),
  ('10000000-0000-4000-8000-000000000009','30000000-0000-4000-8000-000000000003','Invited Gmail worker','worker'),
- ('10000000-0000-4000-8000-000000000010','30000000-0000-4000-8000-000000000003','Uninvited Gmail user','worker'),
+ ('10000000-0000-4000-8000-000000000010',null,'Unprovisioned Gmail user','worker'),
  ('10000000-0000-4000-8000-000000000011','30000000-0000-4000-8000-000000000004','Corporate owner','gc'),
  ('10000000-0000-4000-8000-000000000012','30000000-0000-4000-8000-000000000004','Corporate worker','worker'),
  ('10000000-0000-4000-8000-000000000013','30000000-0000-4000-8000-000000000003','Existing Gmail worker','worker')
 on conflict (id) do update set company_id=excluded.company_id,full_name=excluded.full_name,role=excluded.role;
+alter table public.profiles enable trigger profiles_reject_client_role;
 insert into public.invite_log(company_id,invited_by,email) values
  ('30000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000008','crew@gmail.com');
 -- Exercise the migration backfill twice for a pre-existing public-mail member.
@@ -185,7 +188,7 @@ select throws_ok($$update public.tasks set title='injected' where id='60000000-0
 select lives_ok($$update public.tasks set status='done' where id='60000000-0000-4000-8000-000000000001'$$,'worker can update assigned task status');
 
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000003","email":"client-a@test.invalid","role":"authenticated"}',true);
-select is((select count(*) from public.projects where id='40000000-0000-4000-8000-000000000001'),1::bigint,'client can read granted project');
+select is((select count(*) from public.projects where id='40000000-0000-4000-8000-000000000001'),0::bigint,'quarantined client cannot read even a formerly granted project');
 select is((select count(*) from public.projects where id='40000000-0000-4000-8000-000000000002'),0::bigint,'client cannot read an ungranted project');
 select throws_ok($$insert into public.issues(project_id,title,created_by) values ('40000000-0000-4000-8000-000000000001','forbidden',auth.uid())$$,'42501',null,'client cannot create issues');
 select throws_ok($$insert into public.photos(project_id,storage_path,uploaded_by) values ('40000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000001/no.jpg',auth.uid())$$,'42501',null,'client cannot create photos');
@@ -222,7 +225,7 @@ select is(public.current_user_company_id(),'30000000-0000-4000-8000-000000000003
  'Gmail owner retains access to own firm');
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000010","email":"stranger@gmail.com","role":"authenticated"}',true);
 select is(public.current_user_company_id(),null::uuid,
- 'different Gmail address without an exact invitation is rejected');
+ 'unprovisioned Gmail account has no company scope');
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000009","email":"crew@gmail.com","role":"authenticated"}',true);
 select is(public.current_user_company_id(),'30000000-0000-4000-8000-000000000003'::uuid,
  'exact invited Gmail address is admitted');
@@ -242,21 +245,13 @@ select is(
 );
 set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000005","email":"onboarding-a@test.invalid","role":"authenticated"}',true);
-select set_config('qa_rls.company',public.create_company_and_profile('Recovered Company','Recovered Owner')::text,true);
-select is((select c.name='Recovered Company' and p.locale='ru'
-  from public.companies c join public.profiles p on p.company_id=c.id
-  where c.id=current_setting('qa_rls.company')::uuid and p.id=auth.uid()),true,
-  'two-argument onboarding RPC creates the profile with its default Russian locale');
-select set_config('qa_rls.retry',public.create_company_and_profile('Ignored Retry Name','Ignored Retry Name')::text,true);
-select is(current_setting('qa_rls.retry')=current_setting('qa_rls.company')
-  and (select company_id from public.profiles where id=auth.uid())=current_setting('qa_rls.company')::uuid,true,
-  'onboarding RPC retry returns the same company without creating a duplicate');
+select throws_ok($$select public.create_company_and_profile('Recovered Company','Recovered Owner')$$,
+  'P0001','registration_closed','closed registration cannot create a company or profile');
+select throws_ok($$select public.create_company_and_profile('Ignored Retry Name','Ignored Retry Name')$$,
+  'P0001','registration_closed','retry cannot bypass closed registration');
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000006","email":"locale-a@test.invalid"}',true);
-select set_config('qa_rls.locale_company',public.create_company_and_profile(null,'Locale Owner','et')::text,true);
-select is((select c.name='test.invalid' and p.locale='et' and p.role::text='gc'
-  from public.companies c join public.profiles p on p.company_id=c.id
-  where c.id=current_setting('qa_rls.locale_company')::uuid and p.id=auth.uid()),true,
-  'onboarding RPC accepts p_locale and repairs a profile with no company');
+select throws_ok($$select public.create_company_and_profile(null,'Locale Owner','et')$$,
+  'P0001','registration_closed','a partial profile cannot provision its own company');
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","email":"gc-a@test.invalid","role":"authenticated"}',true);
 select is((select count(*) from public.projects where id='40000000-0000-4000-8000-000000000002'),0::bigint,'gc cannot read another tenant project');
 select throws_ok($$insert into public.project_access(project_id,user_id) values ('40000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001')$$,'42501',null,'gc cannot grant another tenant access');
@@ -265,5 +260,8 @@ select is((select count(*) from public.project_stages where project_id=current_s
   'company owner creates a project with all stages through the RPC');
 
 reset role;
+select throws_ok($$insert into public.profiles(id,company_id,role) values
+ ('10000000-0000-4000-8000-000000000005','30000000-0000-4000-8000-000000000001','client')$$,
+ 'P0001','invalid_role','legacy fixture bypass is closed before testing new client creation');
 select * from finish();
 rollback;

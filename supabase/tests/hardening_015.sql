@@ -73,11 +73,11 @@ select is((select round(sum(weight::numeric*progress_percent)/sum(weight::numeri
 set local role service_role;
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 select set_config('search_path','public,extensions,storage',true);
-select is((public.client_project_view('client-015-token',null,null)->>'overall_confirmed_percent')::integer,88,
-  'client RPC returns only the weighted all-stage aggregate');
+select is((public.client_project_view('client-015-token',null,null)->>'overall_confirmed_percent')::integer,50,
+  'client RPC excludes hidden stages from confirmed aggregate');
 select is((public.client_project_view('client-015-token',null,null)->>'last_confirmed_at')::timestamptz,
-  (select max(coalesce(reviewed_at,created_at)) from public.stage_reports where project_id='92000000-0000-4000-8000-000000000001' and status='confirmed'),
-  'client RPC returns newest confirmed timestamp across all stages');
+  (select max(sr.created_at) from public.stage_reports sr join public.project_stage_client_visibility vis on vis.project_stage_id=sr.project_stage_id and vis.visible where sr.project_id='92000000-0000-4000-8000-000000000001' and sr.status='confirmed'),
+  'client RPC returns newest visible confirmed report timestamp');
 select is(jsonb_array_length(public.client_project_view('client-015-token',null,null)->'stages'),1,
   'hidden stage does not appear in client detail output');
 select is((public.worker_link_stages('worker-015-readonly')->>'company_read_only')::boolean,true,

@@ -63,8 +63,8 @@ select set_config('search_path','public,extensions',true);
 select is((select project_id from public.authorize_worker_link('worker-good-token')),
  '92000000-0000-4000-8000-000000000001'::uuid,'worker token authorization resolves digest with public,extensions search_path');
 select is(public.worker_link_stages('worker-good-token')->>'project_id','92000000-0000-4000-8000-000000000001','worker token lists only its assigned object');
-select throws_ok($$select public.worker_link_stages('worker-revoked-token')$$,'P0001','invalid_worker_link','revoked worker token is rejected');
-select throws_ok($$select public.worker_link_stages('worker-expired-token')$$,'P0001','invalid_worker_link','expired worker token is rejected');
+select throws_ok($$select public.worker_link_stages('worker-revoked-token')$$,'P0001','worker_link_revoked','revoked worker token is rejected');
+select throws_ok($$select public.worker_link_stages('worker-expired-token')$$,'P0001','worker_link_expired','expired worker token is rejected');
 select throws_ok($$select public.submit_worker_link_report('worker-good-token','93000000-0000-4000-8000-000000000003',10,null,now(),array['92000000-0000-4000-8000-000000000001/worker-links/94000000-0000-4000-8000-000000000001/photo.jpg'],null,'97000000-0000-4000-8000-000000000001',null)$$,
  'P0001','stage_not_found','worker link cannot submit to a stage in another object');
 select is(jsonb_array_length(public.worker_link_reports('worker-good-token')),1,'worker link reads only its own recent reports');
