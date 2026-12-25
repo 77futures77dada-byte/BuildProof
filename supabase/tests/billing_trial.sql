@@ -4,8 +4,8 @@ set local search_path=public,extensions;
 select plan(23);
 
 insert into public.companies(id,name,trial_ends_at,payment_status) values
- ('81000000-0000-4000-8000-000000000001','Billing A',now()+interval '30 days','trial'),
- ('81000000-0000-4000-8000-000000000002','Billing B',now()+interval '30 days','trial');
+ ('81000000-0000-4000-8000-000000000001','Billing A',public.trial_end_tallinn(now()),'trial'),
+ ('81000000-0000-4000-8000-000000000002','Billing B',public.trial_end_tallinn(now()),'trial');
 insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values
  ('82000000-0000-4000-8000-000000000001','authenticated','authenticated','owner-a@billing.test','',now(),'{}','{}',now(),now()),
  ('82000000-0000-4000-8000-000000000002','authenticated','authenticated','owner-b@billing.test','',now(),'{}','{}',now(),now()),

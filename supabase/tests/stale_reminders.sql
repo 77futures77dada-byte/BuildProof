@@ -11,11 +11,14 @@ insert into auth.users(id,aud,role,email,encrypted_password,email_confirmed_at,r
  ('92000000-0000-4000-8000-000000000002','authenticated','authenticated','foreman-a@reminder.test','',now(),'{}','{}',now(),now()),
  ('92000000-0000-4000-8000-000000000003','authenticated','authenticated','owner-b@reminder.test','',now(),'{}','{}',now(),now()),
  ('92000000-0000-4000-8000-000000000004','authenticated','authenticated','client-a@reminder.test','',now(),'{}','{}',now(),now());
+-- Historical client fixture only; application checks run with the trigger enabled.
+alter table public.profiles disable trigger profiles_reject_client_role;
 insert into public.profiles(id,company_id,full_name,role) values
  ('92000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000001','Owner A','gc'),
  ('92000000-0000-4000-8000-000000000002','91000000-0000-4000-8000-000000000001','Foreman A','foreman'),
  ('92000000-0000-4000-8000-000000000003','91000000-0000-4000-8000-000000000002','Owner B','gc'),
  ('92000000-0000-4000-8000-000000000004','91000000-0000-4000-8000-000000000001','Client A','client');
+alter table public.profiles enable trigger profiles_reject_client_role;
 insert into public.projects(id,company_id,name,created_at) values
  ('93000000-0000-4000-8000-000000000001','91000000-0000-4000-8000-000000000001','A old site',now()-interval '12 days'),
  ('93000000-0000-4000-8000-000000000002','91000000-0000-4000-8000-000000000001','A new site',now()-interval '2 days'),
