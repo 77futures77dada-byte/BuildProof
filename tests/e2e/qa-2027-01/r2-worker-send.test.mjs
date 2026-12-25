@@ -73,14 +73,16 @@ test('R1-12: chosen photos survive a reload; «Jätka aruannet» opens them agai
   try {
     await startReport(page)
     await sheet(page).locator('img').first().waitFor()
-    await page.waitForTimeout(800) // the draft write is async (IndexedDB)
+    await page.waitForTimeout(1500) // the draft write is async (IndexedDB)
     await page.reload({ waitUntil: 'networkidle' })
     const half = page.locator('[data-link-half-done]')
     await half.waitFor({ timeout: 10000 })
     assert.match(await half.innerText(), /Katus/)
     await half.getByRole('button', { name: 'Jätka aruannet' }).click()
     await sheet(page).waitFor()
-    assert.equal(await sheet(page).locator('img').count() >= 1, true, 'the photo is not back in the form')
+    // the photo comes back from IndexedDB after the sheet opens: wait for it, a slow runner needs more than a frame
+    const back = await sheet(page).locator('img').first().waitFor({ timeout: 10000 }).then(() => true, () => false)
+    assert.equal(back, true, 'the photo is not back in the form')
   } finally { await ctx.close() }
 })
 

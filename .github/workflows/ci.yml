@@ -39,7 +39,6 @@ jobs:
     env:
       QA_BASE: http://127.0.0.1:4317
       QA_CONCURRENCY: '2'
-      CHROME_PATH: /usr/bin/google-chrome
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -53,6 +52,12 @@ jobs:
           VITE_SUPABASE_URL: https://fixture.supabase.co
           VITE_SUPABASE_ANON_KEY: fixture
           ALLOW_PLACEHOLDERS: '1'
+      # The runner has no GPU: Chrome only gets WebGL (the 3D house) through SwiftShader when asked to.
+      - name: Chrome with software WebGL
+        run: |
+          printf '#!/bin/sh\nexec /usr/bin/google-chrome --enable-unsafe-swiftshader --use-angle=swiftshader "$@"\n' > "$RUNNER_TEMP/chrome"
+          chmod +x "$RUNNER_TEMP/chrome"
+          echo "CHROME_PATH=$RUNNER_TEMP/chrome" >> "$GITHUB_ENV"
       - name: Serve fixture build
         run: |
           nohup npx vite preview --port 4317 --strictPort --host 127.0.0.1 > preview.log 2>&1 &
