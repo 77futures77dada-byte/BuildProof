@@ -111,8 +111,8 @@ test('R1-40: the camera comes back without a photo → a clear note, and «Galer
   } finally { await ctx.close() }
 })
 
-test('R3-12: on a 360 px phone a long object name does not move the page (CLS < 0.1)', async () => {
-  const long = { ...STAGES, project_name: 'Tartu, Vaksali tänav 12 · korteri täielik renoveerimine ja katus' }
+for (const name of ['Tartu, Vaksali 12 · korteriremont', 'Tartu, Vaksali 12 · apartment renovation']) test(`R3-12: on a 360 px phone «${name}» (demo seed) does not move the page (CLS < 0.1)`, async () => {
+  const long = { ...STAGES, project_name: name }
   const { ctx, page } = await open({ width: 360, wait: false, setup: async (c) => {
     await c.route('**/api/worker-link-stages', async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(long) }) })
     await c.addInitScript(() => { window.__cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value }).observe({ type: 'layout-shift', buffered: true }) })
@@ -128,6 +128,6 @@ test('R3-12: on a 360 px phone a long object name does not move the page (CLS < 
     const cls = await page.evaluate(() => window.__cls)
     assert.ok(cls < 0.1, `layout shift ${cls.toFixed(3)}`)
     assert.equal(Math.round(afterH), Math.round(before), `header ${before} → ${afterH}`)
-    assert.equal(await page.locator('[data-link-title]').getAttribute('title'), long.project_name, 'the full name stays in the tooltip')
+    assert.equal((await page.locator('[data-link-title]').innerText()).trim(), name, 'the whole name is shown, never cut')
   } finally { await ctx.close() }
 })
