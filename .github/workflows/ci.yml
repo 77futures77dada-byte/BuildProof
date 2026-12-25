@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, codex/ci-db-tests]
+    branches: [main]
 
 jobs:
   web:

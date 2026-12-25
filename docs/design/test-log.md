@@ -683,3 +683,12 @@ SQL seeds were not run against a database.
 ## Codex QA R1 backend ? 2026-12-21
 
 C1?C15 backend branch: 016?030 migration/APPLY/rollback-test bundles. Full verification and limits appended to [test-log-codex.md](test-log-codex.md#codexqa-r1-backend--2026-12-21-c1c15). [SQL Editor order and outstanding manual work](../qa/2027-01/backend-r1-runbook.md). No database, Storage or Auth changes were applied.
+
+## Codex database CI repair — 2026-12-25
+
+- Rebased `codex/ci-db-tests` onto `origin/main` at `8cd51e6`. CI matches main except the database-test coverage step; the temporary branch push trigger is removed.
+- All 192 existing pgTAP assertions retained. Supabase CI on SQL revision `ca5d2d0`: 191 PASS, one genuine permission failure (`rls.sql`, assertion 25). No remaining syntax errors, fixture failures or incomplete plans. [Database job](https://github.com/77futures77dada-byte/BuildProof/actions/runs/51792939981/job/160118291523).
+- The remaining failure is `client` inserting an issue: migration 011 dropped the role restriction from 001. The assertion remains a hard failure; no migrations 000–015 changed. A backend correction belongs in 016+ before merge.
+- Local CLI startup was attempted and blocked by absent Docker/Podman/WSL. No hosted database accessed; no local-green claim.
+- Offline SQL parsing, fixture arity, plan counts and coverage-gate checks passed. Prepared branches contain all 16 standalone files for 016–031 (180 planned assertions).
+- [Full report](../qa/2027-01/ci-db-tests.md). No merge while database CI is red.
