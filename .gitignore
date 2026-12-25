@@ -2,6 +2,7 @@
 logs
 *.log
 npm-debug.log*
+__pycache__/
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*

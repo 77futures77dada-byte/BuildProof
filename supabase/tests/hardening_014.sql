@@ -82,7 +82,8 @@ select is((public.reserve_worker_link_report_upload('worker-014-token','14600000
   true,'retry with the same request ID returns the existing report and retained photos');
 select is((select length(content_hash)=64 from public.stage_reports where client_request_id='14600000-0000-4000-8000-000000000001'),
   true,'content_hash contains a full SHA-256 digest');
-select is(public.worker_link_reports('worker-014-token')->'0'->>'review_note',null::text,
+select is((public.worker_link_reports('worker-014-token')->0 ? 'review_note')
+  and (public.worker_link_reports('worker-014-token')->0->>'review_note' is null),true,
   'worker reports include a review_note field');
 select is((public.worker_link_stages('worker-014-two-token')->>'project_name'='014 Project Two')
   and public.worker_link_stages('worker-014-two-token')->>'project_status'='active'
@@ -90,12 +91,12 @@ select is((public.worker_link_stages('worker-014-two-token')->>'project_name'='0
   true,'worker stage response includes project name/status and link expiry');
 
 insert into public.stage_reports(id,project_stage_id,project_id,reporter_id,old_percent,new_percent,claimed_percent,
-  previous_confirmed_percent,status,confirmed_percent,comment)
+  previous_confirmed_percent,status,confirmed_percent,comment,created_at)
 values
  ('14700000-0000-4000-8000-000000000001','14300000-0000-4000-8000-000000000002','14200000-0000-4000-8000-000000000002',
-  '14100000-0000-4000-8000-000000000003',0,50,50,0,'pending',0,'old pending'),
+   '14100000-0000-4000-8000-000000000003',0,50,50,0,'pending',0,'old pending',now()-interval '2 hours'),
  ('14700000-0000-4000-8000-000000000002','14300000-0000-4000-8000-000000000002','14200000-0000-4000-8000-000000000002',
-  '14100000-0000-4000-8000-000000000003',60,70,70,60,'accepted',70,'small report');
+   '14100000-0000-4000-8000-000000000003',60,70,70,60,'accepted',70,'small report',now()-interval '1 hour');
 update public.project_stages set progress_percent=60 where id='14300000-0000-4000-8000-000000000002';
 select set_config('request.jwt.claims','{"role":"service_role"}',true);
 reset role;
@@ -138,10 +139,10 @@ select throws_ok($$select public.review_stage_report((select id from public.stag
 select lives_ok($$select public.update_stage_progress('14300000-0000-4000-8000-000000000002',80)$$,
   'legacy update_stage_progress remains available through the same confirmed-report path');
 
-insert into public.project_stage_client_visibility(project_id,project_stage_id,visible,photos_visible,updated_by)
- values('14200000-0000-4000-8000-000000000002','14300000-0000-4000-8000-000000000002',true,true,'14100000-0000-4000-8000-000000000001');
 reset role;
 select set_config('request.jwt.claims','{}',true);
+insert into public.project_stage_client_visibility(project_id,project_stage_id,visible,photos_visible,updated_by)
+ values('14200000-0000-4000-8000-000000000002','14300000-0000-4000-8000-000000000002',true,true,'14100000-0000-4000-8000-000000000001');
 -- Simulate legacy corrupt metadata as postgres, never as an app user.
 alter table public.photos disable trigger photo_project_path_guard;
 insert into public.photos(project_id,project_stage_id,storage_path,uploaded_by,report_id)

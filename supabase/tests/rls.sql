@@ -230,12 +230,17 @@ select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-00000000
 select is(public.current_user_company_id(),'30000000-0000-4000-8000-000000000004'::uuid,
  'corporate domain member is admitted by matching firm domain');
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000013","email":"oldcrew@gmail.com","role":"authenticated"}',true);
+select set_config('qa_rls.backfilled_company',public.current_user_company_id()::text,true);
+-- Worker scope is captured above under authenticated; invite-log deduplication
+-- is inspected as postgres because that table is deliberately owner-readable.
+reset role;
 select is(
-  public.current_user_company_id()='30000000-0000-4000-8000-000000000003'::uuid
+  current_setting('qa_rls.backfilled_company')::uuid='30000000-0000-4000-8000-000000000003'::uuid
   and (select count(*)=1 from public.invite_log where company_id='30000000-0000-4000-8000-000000000003' and email='oldcrew@gmail.com'),
   true,
   'backfilled exact invite preserves access for an existing public-mail worker without duplicates'
 );
+set local role authenticated;
 select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000005","email":"onboarding-a@test.invalid","role":"authenticated"}',true);
 select set_config('qa_rls.company',public.create_company_and_profile('Recovered Company','Recovered Owner')::text,true);
 select is((select c.name='Recovered Company' and p.locale='ru'
