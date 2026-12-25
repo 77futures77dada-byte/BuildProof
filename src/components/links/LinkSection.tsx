@@ -253,7 +253,7 @@ function CreateLinkSheet({ kind, projectId, open, clientVisible, onClose, onCrea
           error={daysError ? t('links.error.invalid_expiry') : undefined}
           onChange={(e) => { setDays(e.target.value); setDaysError(false) }}
         />
-        {kind === 'client' && clientVisible === 0 ? <ClientEmptyWarning /> : null}
+        {kind === 'client' && clientVisible === 0 ? <ClientEmptyWarning onOpenStages={() => goToClientVisibility(onClose)} /> : null}
         {!online ? <p className="m-0 text-body font-medium text-fg" data-offline-hint>{t('links.offline')}</p> : null}
         {failed ? <p role="alert" className="m-0 text-body font-medium text-fg">{failed}</p> : null}
       </form>
@@ -261,14 +261,28 @@ function CreateLinkSheet({ kind, projectId, open, clientVisible, onClose, onCrea
   )
 }
 
-/** No stage is open to the client yet: the link would show an empty page (R1-18). */
-function ClientEmptyWarning() {
+/**
+ * No stage is open to the client yet: the link would show an empty page (R1-18). With `onOpenStages`
+ * (the create form) it also takes the owner straight to «What the client sees» (round 4).
+ */
+function ClientEmptyWarning({ onOpenStages }: { onOpenStages?: () => void }) {
   const { t } = useTranslation()
   return (
-    <p data-client-empty-warning role="status" className="m-0 rounded-card border border-warn-border bg-warn-bg p-3 text-body font-medium text-fg">
-      {t('links.client.emptyWarning')}
-    </p>
+    <div data-client-empty-warning role="status" className="flex flex-col items-start gap-3 rounded-card border border-warn-border bg-warn-bg p-3 text-body font-medium text-fg">
+      <p className="m-0">{t('links.client.emptyWarning')}</p>
+      {onOpenStages ? <Button variant="secondary" data-open-stages onClick={onOpenStages}>{t('links.client.openStages')}</Button> : null}
+    </div>
   )
+}
+
+/** Close the sheet, then bring «What the client sees» into view and focus its heading. */
+function goToClientVisibility(close: () => void) {
+  close()
+  window.setTimeout(() => {
+    const title = document.getElementById('client-visibility-title')
+    title?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+    if (title) { title.tabIndex = -1; title.focus({ preventScroll: true }) }
+  }, 150)
 }
 
 /**
