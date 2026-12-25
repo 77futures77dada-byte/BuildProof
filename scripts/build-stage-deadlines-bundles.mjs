@@ -16,7 +16,7 @@ const body = test.replace(/^begin;\s*/, '').replace(/rollback;\s*$/, '')
 const apply = `-- 031: prerequisite 030 applied. Atomic; safe to reapply. No seeds or backfills.\nbegin;\n${migration}\ncommit;\n`
 const editorTest = `-- 031: prerequisite 030 applied. Run this entire file in SQL Editor as postgres.
 -- PASS and FAIL both end with an INTENTIONAL SQL exception to roll everything back.
--- Success: "031 PASSED / ??????: ${expected}/${expected}". Any other error is NOT a pass.
+-- Success: "031 PASSED / ПРОШЛО: ${expected}/${expected}". Any other error is NOT a pass.
 -- No permanent changes, no Storage/Auth API calls, no passwords.
 begin;
 ${migration}
@@ -45,7 +45,7 @@ $qa031_body$;
   end;
   -- The subtransaction above restores roles, GUCs and fixtures. Variables survive.
   if v_runtime is not null then
-    raise exception '031 FAILED / ?????: runtime error %. Nothing saved (rolled back).',v_runtime;
+    raise exception '031 FAILED / УПАЛО: runtime error %. Nothing saved (rolled back).',v_runtime;
   end if;
   foreach v_line in array coalesce(v_lines,array[]::text[]) loop
     if v_line = '1..${expected}' then
@@ -61,9 +61,9 @@ $qa031_body$;
     end if;
   end loop;
   if v_plan=1 and v_bad=0 and v_ok=${expected} and v_detail='' then
-    raise exception '031 PASSED / ??????: %/${expected} checks. Nothing saved (rolled back). Run 031_APPLY.sql separately when approved.',v_ok;
+    raise exception '031 PASSED / ПРОШЛО: %/${expected} checks. Nothing saved (rolled back). Run 031_APPLY.sql separately when approved.',v_ok;
   else
-    raise exception '031 FAILED / ?????: % ok, % failed, expected ${expected}, plans %. Nothing saved (rolled back).%',v_ok,v_bad,v_plan,left(v_detail,10000);
+    raise exception '031 FAILED / УПАЛО: % ok, % failed, expected ${expected}, plans %. Nothing saved (rolled back).%',v_ok,v_bad,v_plan,left(v_detail,10000);
   end if;
 end $qa031$;
 rollback;

@@ -10,7 +10,7 @@ test('client view signs only same-project paths and removes internal fields and 
         project_id: 'project-a',
         overall_confirmed_percent: 88,
         last_confirmed_at: '2026-12-01T10:00:00.000Z',
-        stages: [{ photos: [
+        stages: [{ review_code: 'internal-review', review_note: 'private note', photos: [
           { path: 'project-a/report/photo.jpg' },
           { path: 'project-b/foreign.jpg' },
           { path: 'project-a/../project-b/traversal.jpg' },

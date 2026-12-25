@@ -131,6 +131,23 @@ test('invalid JSON is 400, not a size error', async () => {
   const h = harness(); await h.handler({ ...h.req, body: '{bad' }, h.response)
   assert.equal(h.response.code, 400); assert.deepEqual(h.response.body, { error: 'invalid_json' }); assert.equal(h.calls.length, 0)
 })
+
+test('lazy platform JSON parsing failure is 400 before any backend call', async () => {
+  const h = harness()
+  const req = { ...h.req, get body() { throw new SyntaxError('Unexpected token') } }
+  await h.handler(req, h.response)
+  assert.equal(h.response.code, 400)
+  assert.deepEqual(h.response.body, { error: 'invalid_json' })
+  assert.deepEqual(h.calls, [])
+})
+
+test('raw body uses actual bytes, without JSON string escaping inflation', async () => {
+  const h = harness()
+  await h.handler({ ...h.req, body: '\\'.repeat(3 * 1024 * 1024) }, h.response)
+  assert.equal(h.response.code, 400)
+  assert.deepEqual(h.response.body, { error: 'invalid_json' })
+  assert.deepEqual(h.calls, [])
+})
 test('rate limit includes retry_after', async () => {
   const h = harness({ error: { message: 'worker_link_rate_limit' } }); await h.handler(h.req, h.response)
   assert.deepEqual(h.response.body, { error: 'worker_link_rate_limit', retry_after: 3600 })

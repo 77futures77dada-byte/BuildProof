@@ -32,6 +32,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: python3 scripts/check-db-test-coverage.py
       - uses: supabase/setup-cli@v1
         with:
@@ -39,5 +44,6 @@ jobs:
       - run: supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor
       - run: supabase db reset
       - run: supabase test db
+      - run: node scripts/test-r4-local.mjs
       - if: always()
         run: supabase stop --no-backup

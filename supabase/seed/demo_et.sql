@@ -1,6 +1,6 @@
 -- Language-matched BuildProof demo seed: eesti.
--- Run the whole file in the Supabase SQL Editor after migrations 000–015.
--- Reset: rerun this file. Existing Auth passwords and link credentials are preserved.
+-- Run the whole file in the Supabase SQL Editor after migrations 000–034.
+-- Reset: rerun this file. Existing Auth passwords and published stages/photos are preserved; all links are rotated.
 -- A one-time result set returns the generated account password and link tokens; save them securely.
 begin;
 set local search_path = public, extensions, auth, storage;
@@ -24,6 +24,7 @@ declare
   v_client_token text := lower(replace(gen_random_uuid()::text,'-','') || replace(gen_random_uuid()::text,'-',''));
   v_worker_link_id uuid;
   v_client_link_id uuid;
+  v_visible_stages uuid[];
   v_stage_id uuid;
   v_report_id uuid;
   v_old_percent integer;
@@ -81,7 +82,7 @@ begin
   end if;
 
   insert into public.companies(id,name,trial_ends_at,payment_status)
-    values(v_company_id,'Tartu Ehitus',now()+interval '30 days','trial')
+    values(v_company_id,'Tartu Ehitus',public.trial_end_tallinn(now()),'trial')
     on conflict(id) do update set name=excluded.name,trial_ends_at=excluded.trial_ends_at,payment_status='trial';
 
   v_existing_user := exists(select 1 from auth.users where id=v_owner_id);
@@ -130,34 +131,32 @@ begin
     raise exception 'Expected seven stage templates for each of the three demo projects';
   end if;
 
-  -- Replace only generated rows attached to the three reserved demo projects.
-  delete from public.stage_history where project_stage_id in (select id from public.project_stages where project_id=any(v_project_ids));
-  delete from public.photos where project_id=any(v_project_ids);
-  delete from public.stage_reports where project_id=any(v_project_ids);
+  -- Preserve published data and remove every previous link, including revoked QA links.
+  v_visible_stages := public.prepare_demo_reseed(v_company_id);
   delete from public.issues where project_id=any(v_project_ids);
   delete from public.tasks where project_id=any(v_project_ids);
   delete from public.project_access where project_id=any(v_project_ids);
-  -- Preserve existing link IDs, hashes and expiry dates.
+  -- New links below always expire thirty days from this reseed.
 
   insert into public.project_access(project_id,user_id) select unnest(v_project_ids),v_owner_id;
 
   update public.project_stages ps set progress_percent=v_progress[array_position(v_project_ids,ps.project_id)][st.sort_order],
     updated_at=now(),updated_by=v_owner_id,created_at=now()
-  from public.stage_templates st where st.id=ps.stage_template_id and ps.project_id=any(v_project_ids);
+  from public.stage_templates st where st.id=ps.stage_template_id and ps.project_id=any(v_project_ids) and not ps.id=any(v_visible_stages);
   -- Project 2 has one stage with no report for 30 days, beyond the seven-day threshold.
   update public.project_stages ps set created_at=now()-interval '30 days'
-  from public.stage_templates st where ps.project_id=v_project_ids[2] and st.id=ps.stage_template_id and st.sort_order=1;
+  from public.stage_templates st where ps.project_id=v_project_ids[2] and st.id=ps.stage_template_id and st.sort_order=1 and not ps.id=any(v_visible_stages);
 
-  select id into v_worker_link_id from public.worker_links where project_id=v_project_ids[1] and revoked_at is null and expires_at>now() order by created_at limit 1;
-  if v_worker_link_id is null then
   v_worker_link_id := public.create_worker_link(v_project_ids[1],v_owner_id,'Mart Sepp — meeskond',encode(digest(v_worker_token,'sha256'),'hex'),now()+interval '30 days');
-  else v_worker_token:=null; end if;
 
   -- Six confirmed, photo-linked reports with the same percentages and relative dates in all locales.
   for v_idx in 1..6 loop
     select ps.id,ps.progress_percent into v_stage_id,v_old_percent
     from public.project_stages ps join public.stage_templates st on st.id=ps.stage_template_id
     where ps.project_id=v_project_ids[1] and st.sort_order=case when v_idx<=2 then 1 when v_idx<=4 then 2 else 3 end;
+    if v_stage_id=any(v_visible_stages) and exists(
+      select 1 from public.stage_reports where project_stage_id=v_stage_id and status='confirmed'
+    ) then continue; end if;
     v_new_percent := case when mod(v_idx,2)=1 then 25 else 50 end;
     v_report_day := v_report_days[v_idx];
     v_report_id := gen_random_uuid();
@@ -191,10 +190,7 @@ begin
   from public.project_stages ps join public.stage_templates st on st.id=ps.stage_template_id
   where ps.project_id=v_project_ids[3] and st.sort_order=3;
 
-  select id into v_client_link_id from public.client_links where project_id=v_project_ids[1] and revoked_at is null and expires_at>now() order by created_at limit 1;
-  if v_client_link_id is null then
   v_client_link_id := public.create_client_link(v_project_ids[1],v_owner_id,'Tellija — Vaksali 12',encode(digest(v_client_token,'sha256'),'hex'),now()+interval '30 days');
-  else v_client_token:=null; end if;
 
   -- Database-side alphabet/placeholder test, scoped only to this seed's own rows.
   for v_text in
@@ -218,11 +214,11 @@ begin
      or (select count(*) from public.issues where project_id=any(v_project_ids) and priority='high')<>1
      or (select count(*) from public.worker_links where project_id=any(v_project_ids))<1
      or (select count(*) from public.client_links where project_id=any(v_project_ids))<1
-     or (select count(*) from public.stage_reports where project_id=any(v_project_ids) and status='confirmed')<6
+     or (select count(*) from public.stage_reports where project_id=any(v_project_ids) and status='confirmed')<1
      or (select count(*) from public.photos ph join public.stage_reports sr on sr.id=ph.report_id
-         where sr.project_id=any(v_project_ids) and sr.status='confirmed' and ph.storage_path like '%/demo-placeholder/%')<6
+         where sr.project_id=any(v_project_ids) and sr.status='confirmed')<1
      or not exists(select 1 from public.project_stages ps join public.stage_templates st on st.id=ps.stage_template_id
-         where ps.project_id=v_project_ids[2] and st.sort_order=1 and ps.created_at<now()-interval '7 days') then
+         where ps.project_id=v_project_ids[2] and st.sort_order=1 and (ps.id=any(v_visible_stages) or ps.created_at<now()-interval '7 days')) then
     raise exception 'Demo data structure check failed';
   end if;
 
