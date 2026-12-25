@@ -1,5 +1,5 @@
+import { uploadValidatedPhoto } from './photoUpload'
 import { supabase } from './supabaseClient'
-import { PHOTOS_BUCKET } from './storage'
 import type { DraftError, DraftTransport } from './drafts'
 
 /** No answer within 20 s = `unknown` (01 §3.4). */
@@ -55,7 +55,7 @@ export const supabaseDraftTransport: DraftTransport = {
   },
   async upload(path, photo) {
     const { error } = await timed(
-      supabase.storage.from(PHOTOS_BUCKET).upload(path, photo, { contentType: 'image/jpeg', upsert: false }),
+      uploadValidatedPhoto(path, photo),
     )
     // «already exists» = an earlier attempt uploaded it: success (01 §3.4).
     if (error && !/exist|duplicate|409/i.test(`${error.message} ${(error as { statusCode?: string }).statusCode ?? ''}`)) throw error

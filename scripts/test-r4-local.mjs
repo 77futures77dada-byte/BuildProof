@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { randomBytes, randomUUID, createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createClient } from '@supabase/supabase-js'
+import { createPhotoUploadHandler } from '../api/photo-upload.ts'
 
 const config = JSON.parse(execFileSync('supabase', ['status', '-o', 'json'], { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }))
 for (const key of ['API_URL', 'DB_URL']) {
@@ -41,6 +42,19 @@ const token = randomBytes(32).toString('hex')
 const link = await good(admin.rpc('create_worker_link', { p_project_id: pa, p_created_by: owner.id, p_display_name: 'Local worker',
   p_token_hash: createHash('sha256').update(token).digest('hex'), p_expires_at: new Date(Date.now() + 30 * 86400000).toISOString() }), 'worker link')
 const jpeg = readFileSync('supabase/seed/photos/1.jpg')
+const uploadHandler = createPhotoUploadHandler(() => ({ admin, caller: token => createClient(config.API_URL, config.ANON_KEY,
+  { ...options, global: { headers: { Authorization: `Bearer ${token}` } } }) }))
+async function uploadApi(client, path, bytes) {
+  const { data } = await client.auth.getSession()
+  const response = { code: 0, body: null, status(code) { this.code = code; return this }, json(body) { this.body = body } }
+  await uploadHandler({ method: 'POST', headers: { authorization: `Bearer ${data.session.access_token}` },
+    body: { path, content_type: 'image/jpeg', base64: bytes.toString('base64') } }, response)
+  return response
+}
+assert.equal((await uploadApi(owner.client, `${pa}/${stage}/valid.jpg`, jpeg)).code, 201, 'real session uploads through validated API')
+assert.equal((await uploadApi(owner.client, `${pa}/${stage}/valid.jpg`, jpeg)).code, 409, 'same path is an idempotent retry conflict')
+assert.equal((await uploadApi(other.client, `${pa}/${stage}/foreign.jpg`, jpeg)).code, 403, 'foreign account denied by live RLS')
+assert.equal((await uploadApi(owner.client, `${pa}/${stage}/html.jpg`, Buffer.from('<html>spoof</html>'))).code, 400, 'API also rejects MIME spoof')
 await good(admin.storage.from('project-photos').upload(`${pb}/keep.jpg`, jpeg, { contentType: 'image/jpeg' }), 'other company photo')
 console.log('R4 local: explicit decrease through reserve, upload, submit and owner review')
 for (const [percent, reason, expected] of [[70, 'count_error', 'accepted'], [30, 'demolition', 'pending']]) {
@@ -69,6 +83,7 @@ console.log(spoofRejected ? 'PASS: direct MIME spoof rejected' : 'FAIL: direct S
 
 console.log('R4 local: actual deletion CLI, including bytes, Auth and retry')
 sql(`update public.projects set status='paused' where id='${pa}';`)
+assert.equal((await uploadApi(owner.client, `${pa}/${stage}/paused.jpg`, jpeg)).code, 409, 'paused project denied')
 const deletionEnv = { ...process.env, SUPABASE_URL: config.API_URL, SUPABASE_SERVICE_ROLE_KEY: config.SERVICE_ROLE_KEY }
 function deleteCli(execute) {
   try {

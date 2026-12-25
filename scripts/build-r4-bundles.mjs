@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 
-const specs = [['032', 'client_review_privacy', 7], ['033', 'issue_author_roles', 8], ['034', 'demo_reseed_contract', 13]]
+const specs = [['032', 'client_review_privacy', 7], ['033', 'issue_author_roles', 8], ['034', 'demo_reseed_contract', 13], ['035', 'validated_photo_uploads', 6]]
 for (const [number, slug, expected] of specs) {
   const migration = (await readFile(`supabase/migrations/${number}_${slug}.sql`, 'utf8')).replaceAll('\r\n', '\n')
   const test = (await readFile(`supabase/tests/qa_${number}.sql`, 'utf8')).replaceAll('\r\n', '\n')

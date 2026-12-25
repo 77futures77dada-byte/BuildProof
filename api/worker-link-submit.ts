@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { bearer, clients, publicError, UUID, type ApiRequest, type ApiResponse } from './_lib/backend.js'
+import { sanitizePhoto } from './_lib/photo.js'
 
 const MAX_FILE = 2 * 1024 * 1024
 const MAX_TOTAL = 3 * 1024 * 1024
@@ -76,6 +77,11 @@ export function createWorkerLinkSubmitHandler(getClients: typeof clients = clien
   const { data: linkRows, error: authError } = await admin.rpc('authorize_worker_link', { p_token: token })
   const link = Array.isArray(linkRows) ? linkRows[0] : null
   if (authError || !link) return res.status(401).json({ error: authError ? publicError(authError) : 'worker_link_not_found' })
+  try {
+    for (const photo of photos) photo.data = await sanitizePhoto(photo.data, photo.mime)
+  } catch { return res.status(400).json({ error: 'invalid_photo' }) }
+  if (photos.reduce((sum, photo) => sum + photo.data.length, 0) > MAX_TOTAL)
+    return res.status(413).json({ error: 'total_photo_size_exceeded' })
   const { data: reservation, error: reservationError } = await admin.rpc('reserve_worker_link_report_upload', {
     p_token: token, p_client_request_id: body.client_request_id,
   })

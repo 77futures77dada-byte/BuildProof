@@ -1,3 +1,4 @@
+import { uploadValidatedPhoto } from './photoUpload'
 import i18n from '../i18n'
 import { supabase } from './supabaseClient'
 import { PHOTOS_BUCKET } from './storage'
@@ -46,9 +47,7 @@ export async function createIssue(input: NewIssueInput): Promise<void> {
     }
 
     photoPath = buildIssuePhotoPath(input.projectId, input.file.name)
-    const { error: uploadError } = await supabase.storage
-      .from(PHOTOS_BUCKET)
-      .upload(photoPath, blob, { contentType: 'image/jpeg', upsert: false })
+    const { error: uploadError } = await uploadValidatedPhoto(photoPath, blob)
     if (uploadError) {
       console.warn('issue photo upload failed:', uploadError)
       throw new Error(i18n.t('issues.uploadPhotoFailed'))

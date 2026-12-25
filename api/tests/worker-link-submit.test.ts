@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { readFileSync } from 'node:fs'
+import sharp from 'sharp'
 import { createWorkerLinkSubmitHandler } from '../worker-link-submit.js'
 
 const token = 'w'.repeat(43)
 const requestId = '20000000-0000-4000-8000-000000000001'
 const stageId = '30000000-0000-4000-8000-000000000001'
-const photo = { content_type: 'image/jpeg', base64: Buffer.from([0xff, 0xd8, 0xff]).toString('base64') }
+const photo = { content_type: 'image/jpeg', base64: (await sharp(readFileSync('supabase/seed/photos/1.jpg')).jpeg().toBuffer()).toString('base64') }
 
 function harness(
   reserveResult: { data?: unknown; error?: { message: string; code?: string } | null } = { data: { reserved: true }, error: null },
