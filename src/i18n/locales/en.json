@@ -406,6 +406,8 @@
     "loading": "Loading stages…",
     "readOnly": "View only",
     "history": "Change history",
+    "historySent": "Report by {{name}}",
+    "historyConfirmed": "Confirmed by {{name}}",
     "historyLoading": "Loading history…",
     "historyEmpty": "No changes yet.",
     "unknownUser": "Unknown",
@@ -423,7 +425,20 @@
     "accessHint": "Choose who in your company sees this site and can report.",
     "loading": "Loading team…",
     "empty": "There is nobody else in your company yet.",
-    "accessFor": "Site access: {{name}}"
+    "accessFor": "Site access: {{name}}",
+    "contact": {
+      "title": "Contact for your client",
+      "hint": "One contact for the whole company. Your client sees it on the project page and can call or write right away.",
+      "phone": "Phone",
+      "email": "Email",
+      "empty": "No contact yet: your client sees only the company name.",
+      "saved": "Saved. Your client sees the new contact on their page.",
+      "phoneInvalid": "Phone: digits, spaces and + - ( ) only, up to 40 characters.",
+      "emailInvalid": "Check the address: use an email like name@domain.ee",
+      "loadFailed": "Could not load the current contact.",
+      "invalid": "Check the phone and the email.",
+      "loading": "Loading the contact…"
+    }
   },
   "tariff": {
     "invoiceAfterTrial": "After the trial we send an invoice: {{price}} € per site per month, at most {{cap}} € + VAT. It is paid by bank transfer; there is no payment in the app.",
