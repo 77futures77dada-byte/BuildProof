@@ -268,6 +268,11 @@ const DRAFT_CODES: Record<string, DraftError> = {
   // the firm's photo storage is full: the owner frees space or extends it; waits 10 min between tries (R1-14)
   storage_limit_exceeded: 'storage_full',
   company_storage_limit_exceeded: 'storage_full',
+  // more active objects than the plan allows (009): the owner has to complete or pause one (R3-13)
+  company_project_limit_exceeded: 'project_limit',
+  // the platform's body limit (Vercel answers 413 without our JSON) (R3-13)
+  payload_too_large: 'too_large',
+  FUNCTION_PAYLOAD_TOO_LARGE: 'too_large',
   stage_not_found: 'stage_not_found',
   project_paused: 'project_paused',
   company_read_only: 'read_only',
@@ -287,6 +292,7 @@ export function classifyLinkError(err: unknown): DraftError {
     if (err.code in DRAFT_CODES) return DRAFT_CODES[err.code]
     // a 5xx is the server, not the phone's network: say so (R1-14); a 429 without a code is the rate limit
     if (err.status === 429) return 'rate_limit'
+    if (err.status === 413) return 'too_large'
     return err.status >= 500 ? 'server' : 'other'
   }
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'network'
@@ -314,6 +320,8 @@ export function linkDraftErrorKey(e: DraftError | null): string | null {
     case 'invalid_percent': return 'linkPage.error.percent'
     case 'server': return 'linkPage.error.server'
     case 'storage_full': return 'linkPage.error.storageFull'
+    case 'project_limit': return 'linkPage.error.projectLimit'
+    case 'too_large': return 'linkPage.error.tooLarge'
     default: return 'linkPage.error.generic'
   }
 }

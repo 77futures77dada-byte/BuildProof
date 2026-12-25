@@ -851,6 +851,7 @@
     "newReport": "Make a report",
     "takePhoto": "Take a photo",
     "fromGallery": "From gallery",
+    "cameraCancelled": "The camera did not open or the shot was cancelled. Choose a photo from the gallery, or allow the camera for your browser in the phone settings.",
     "photosCount": "Photos: {{count}} of {{max}}",
     "removePhoto": "Remove photo {{n}}",
     "maxPhotos": "One report takes at most {{max}} photos.",
@@ -909,6 +910,8 @@
     "error": {
       "server": "The server did not answer. The report is saved on this phone; we will try again.",
       "storageFull": "The company’s photo storage is full. The report is saved on this phone. Tell the owner; we try again every 10 minutes.",
+      "projectLimit": "The company has more active projects than its plan allows. The report is saved on the phone. Tell the owner: once they complete or pause a project, press “Send again”.",
+      "tooLarge": "The photos are too large, the server did not accept the report. It is saved on the phone. Delete it and send the stage again with 1–2 photos.",
       "invalidLink": "This link no longer works. Ask the owner for a new one",
       "rateLimit": "Too many reports this hour. The report is saved on this phone; we will try again in 10 minutes.",
       "photo": "The photo was not accepted. Retake it and send again.",

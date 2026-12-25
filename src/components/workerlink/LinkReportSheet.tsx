@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { effectiveSeenPercent, newDraftId } from '../../lib/drafts'
 import type { Draft, SendOutcome } from '../../lib/drafts'
@@ -60,6 +60,17 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
   const [draftId, setDraftId] = useState(newDraftId)
   const busy = useRef(false)
   const camera = useRef<HTMLInputElement>(null)
+  // The camera picker came back without a photo (permission denied, camera busy, or the worker cancelled):
+  // say so and point to the gallery instead of silence (QA 2027-01 R1-40). File inputs fire `cancel`
+  // (Chrome 113+, Safari 16.4+); React has no prop for it on <input>, so it is attached by hand.
+  const [cameraNote, setCameraNote] = useState(false)
+  const cameraRef = useCallback((el: HTMLInputElement | null) => {
+    camera.current = el
+    if (!el) return
+    const onCancel = () => setCameraNote(true)
+    el.addEventListener('cancel', onCancel)
+    return () => el.removeEventListener('cancel', onCancel)
+  }, [])
   const gallery = useRef<HTMLInputElement>(null)
 
   const stage = stages.find((s) => s.id === stageId) ?? null
@@ -129,6 +140,7 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
 
   const addFiles = async (list: FileList | null) => {
     if (!list?.length) return
+    setCameraNote(false)
     const picked = [...list]
     const typed = picked.filter((f) => f.type.startsWith('image/') || f.type === '')
     // the phone must be able to open it as a picture (R1-40)
@@ -285,14 +297,15 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
               </ul>
             ) : null}
             <div className="flex flex-wrap gap-3">
-              <Button variant={files.length ? 'secondary' : 'primary'} touch disabled={sending || files.length >= MAX_PHOTOS} onClick={() => camera.current?.click()}>
+              <Button variant={files.length || cameraNote ? 'secondary' : 'primary'} touch disabled={sending || files.length >= MAX_PHOTOS} onClick={() => { setCameraNote(false); camera.current?.click() }}>
                 {t('workerLink.takePhoto')}
               </Button>
-              <Button variant="secondary" touch disabled={sending || files.length >= MAX_PHOTOS} onClick={() => gallery.current?.click()}>
+              <Button variant={cameraNote && !files.length ? 'primary' : 'secondary'} touch disabled={sending || files.length >= MAX_PHOTOS} onClick={() => gallery.current?.click()}>
                 {t('workerLink.fromGallery')}
               </Button>
             </div>
-            <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void addFiles(e.target.files); e.target.value = '' }} />
+            {cameraNote ? <p data-camera-cancelled role="status" className="m-0 text-body text-fg">{t('workerLink.cameraCancelled')}</p> : null}
+            <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { void addFiles(e.target.files); e.target.value = '' }} />
             <input ref={gallery} type="file" accept="image/jpeg,image/png,image/webp,image/*" multiple hidden onChange={(e) => { void addFiles(e.target.files); e.target.value = '' }} />
           </div>
 

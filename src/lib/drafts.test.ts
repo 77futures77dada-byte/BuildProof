@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  needsWorker, sendable, shotTarget, singleFlight,
+  needsWorker, sendable, shotTarget, singleFlight, manualRetryable, explainsOwnRetry,
   decideBeforeSend, effectiveSeenPercent, expireEditing, flushQueue, memoryStore, nextRetryDelay,
   overLimit, pausedHold, resolveStale, DRAFT_LIMIT, EDITING_TTL_MS, PAUSED_RETRY_MS,
 } from './drafts'
@@ -269,5 +269,18 @@ describe('persona audit 5.5 / 5.6: read-only firm, paused object, one object per
     expect(sendable([a, b], 'u1', { projectId: 'p2' })).toEqual([b])
     expect(sendable([a, b], 'u1', { projectId: null })).toEqual([])
     expect(sendable([a, b], 'u1')).toHaveLength(2)
+  })
+})
+
+describe('R3-13: project limit and too-large reports are not retried on their own', () => {
+  it('project_limit waits for the worker, «Отправить снова» stays; too_large has no retry at all', async () => {
+    const limit = draft({ lastError: 'project_limit' })
+    const big = draft({ lastError: 'too_large' })
+    expect(needsWorker(limit)).toBe(true)
+    expect(manualRetryable(limit)).toBe(true)
+    expect(needsWorker(big)).toBe(true)
+    expect(manualRetryable(big)).toBe(false)
+    expect(explainsOwnRetry(draft({ lastError: 'rate_limit' }))).toBe(true)
+    expect(explainsOwnRetry(draft({ lastError: 'server' }))).toBe(false)
   })
 })
