@@ -3,6 +3,7 @@ import type { ChangeEvent } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../hooks/useAuth'
+import { useWriteLock } from '../hooks/useWriteLock'
 import { useTasks } from '../hooks/useTasks'
 import type { TaskItem } from '../hooks/useTasks'
 import { useProjectStages } from '../hooks/useProjectStages'
@@ -125,6 +126,9 @@ export function Today() {
       null
     )
   }, [stages.stages, chosenStageId, active, lastReport, id])
+
+  // read-only firm: the report is still kept on the phone and goes out once access is extended (R3-9)
+  const readOnly = useWriteLock() === 'read_only'
 
   // Only workers have this tab; anyone else lands on the overview.
   if (profile && profile.role !== 'worker') return <Navigate to={`/project/${id}`} replace />
@@ -318,6 +322,7 @@ export function Today() {
         ) : (
           <>
             {paused ? <p className="m-0 flex items-center gap-2 text-field font-medium"><StatusIcon kind="paused" />{t('report.paused')}</p> : null}
+            {readOnly ? <p data-write-lock="read_only" className="m-0 text-field font-medium">{t('today.readOnlyNote')}</p> : null}
             <p className="m-0 text-field font-medium [overflow-wrap:anywhere]" data-today-stage>{t('report.stage', { stage: defaultStage ? stageLabel(defaultStage.name) : '' })}</p>
             <Button variant={bannerHasMain ? 'secondary' : 'primary'} size="main" block onClick={() => openCamera()}>
               {t('today.report')}

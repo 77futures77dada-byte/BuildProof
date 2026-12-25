@@ -12,6 +12,8 @@ import { usePendingReviewCount } from '../hooks/usePendingReviewCount'
 import { isReportReviewOn } from '../lib/reportReview'
 import { writeLockKey } from '../lib/writeLock'
 import { useProjectWriteLock } from '../hooks/useWriteLock'
+import { WriteLockNote } from '../components/AccountBanners'
+import type { WriteLock } from '../lib/writeLock'
 import type { AccessRow } from '../hooks/useProjectAccessSettings'
 import type { UserRole } from '../types'
 import { formatDate, formatDateTimeSmart, formatDayMonth, toErrorMessage } from '../lib/format'
@@ -406,6 +408,7 @@ export function ProjectDashboardView({
       rows={known}
       take={take}
       dense={desktop}
+      lock={lock}
       onAdd={async (row) => {
         await access.toggleAccess(row.userId, true)
       }}
@@ -578,7 +581,8 @@ function FeedList({ id, entries, dense = false }: { id?: string; entries: FeedEn
   )
 }
 
-function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false }: { rows: AccessRow[]; onAdd: (row: AccessRow) => Promise<void>; allTo: string; take?: number; dense?: boolean }) {
+/** «Add to site» on the overview. In read-only / paused / completed the server refuses project_access: no button, the reason instead (QA 2027-01 R3-9). */
+function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false, lock = null }: { rows: AccessRow[]; onAdd: (row: AccessRow) => Promise<void>; allTo: string; take?: number; dense?: boolean; lock?: WriteLock | null }) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -592,13 +596,14 @@ function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false }: { rows: Ac
       more={dense ? undefined : <Link to={allTo} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('people.all')}</Link>}
     >
       {dense ? null : <p className="m-0 text-body">{t('known.hint')}</p>}
+      <WriteLockNote lock={lock} />
       <ul className={dense ? 'm-0 flex list-none flex-col p-0' : 'm-0 flex list-none flex-col gap-3 p-0'}>
         {rows.slice(0, take).map((row) => (
           <li key={row.userId} className={dense ? 'flex items-center justify-between gap-3 border-t border-line py-3' : 'flex flex-wrap items-center justify-between gap-3 rounded-control border border-line p-3'}>
             <span className={dense ? 'min-w-0 text-body [overflow-wrap:anywhere]' : 'min-w-0 text-field [overflow-wrap:anywhere]'}>
               {row.name} · {t(`roles.${row.role}`)}
             </span>
-            <Button
+            {lock ? null : <Button
               variant="secondary"
               className={dense ? 'size-12 shrink-0 px-0 pointer-fine:size-10' : undefined}
               aria-label={dense ? `${t('known.add')}: ${row.name}` : undefined}
@@ -618,7 +623,7 @@ function KnownPeople({ rows, onAdd, allTo, take = 3, dense = false }: { rows: Ac
               }}
             >
               {dense ? (busy === row.userId ? null : <PlusIcon size={20} />) : t('known.add')}
-            </Button>
+            </Button>}
           </li>
         ))}
       </ul>

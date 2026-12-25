@@ -276,6 +276,7 @@
     "clientPaused": "Work is paused"
   },
   "today": {
+    "readOnlyNote": "The trial is over: the report stays on the phone and goes out once access is extended.",
     "loadingProgress": "Loading progress…",
     "report": "Take a photo",
     "myTasks": "My tasks",
