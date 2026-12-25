@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isProfileConfigured } from './profile'
+import { isProfileConfigured, isRegistrationClosed, isRetiredClient, needsCompany } from './profile'
 import type { Profile } from '../types'
 import { routeAfterSignIn } from './roleRoute'
 import {
@@ -19,8 +19,19 @@ describe('routeAfterSignIn', () => {
   it('foreman with one site goes to the overview', () => {
     expect(routeAfterSignIn('foreman', ['p1'])).toBe('/project/p1')
   })
-  it('legacy client profiles cannot enter the authenticated app', () => {
-    expect(isProfileConfigured({ role: 'client', company_id: 'p' } as unknown as Profile)).toBe(false)
+  it('legacy client profiles cannot enter the authenticated app and get the closed-account screen (R3-1)', () => {
+    const client = { role: 'client', company_id: 'p' } as unknown as Profile
+    expect(isProfileConfigured(client)).toBe(false)
+    expect(isRetiredClient(client)).toBe(true)
+    expect(needsCompany(client)).toBe(false) // no onboarding attempt for a readable client row
+    expect(isRetiredClient({ role: 'gc', company_id: 'c' } as Profile)).toBe(false)
+    expect(isRetiredClient(null)).toBe(false)
+  })
+  it('a hidden client row (migration 016) is recognised by the registration_closed answer (R3-1)', () => {
+    expect(isRegistrationClosed({ message: 'registration_closed', code: 'P0001' })).toBe(true)
+    expect(isRegistrationClosed({ message: 'email_not_confirmed' })).toBe(false)
+    expect(isRegistrationClosed(new Error('network'))).toBe(false)
+    expect(isRegistrationClosed(null)).toBe(false)
   })
   it('owner always goes to the list', () => {
     expect(routeAfterSignIn('gc', ['p1'])).toBe('/dashboard')
