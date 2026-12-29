@@ -18,6 +18,8 @@ interface UseProjectAccessSettingsResult {
   loading: boolean
   error: string | null
   reload: () => void
+  /** Refetch behind the shown list: no loading state, and a failed refetch keeps the list. */
+  refresh: () => void
   /** Optimistic insert/delete in project_access with rollback; rejects on failure. */
   toggleAccess: (userId: string, next: boolean) => Promise<void>
 }
@@ -37,7 +39,13 @@ export function useProjectAccessSettings(
   const [nonce, setNonce] = useState(0)
   const rowsRef = useRef<AccessRow[]>([])
 
+  const quietRef = useRef(false)
+
   const reload = useCallback(() => setNonce((n) => n + 1), [])
+  const refresh = useCallback(() => {
+    quietRef.current = true
+    setNonce((n) => n + 1)
+  }, [])
 
   useEffect(() => {
     rowsRef.current = rows
@@ -46,6 +54,8 @@ export function useProjectAccessSettings(
   useEffect(() => {
     if (!projectId || !companyId) return
     let active = true
+    const quiet = quietRef.current
+    quietRef.current = false
 
     async function fetchRows(): Promise<AccessRow[]> {
       const [profilesRes, accessRes, historyRes] = await Promise.all([
@@ -86,15 +96,17 @@ export function useProjectAccessSettings(
 
     // Entering the loading state as we kick off a request to an external
     // system (Supabase) is exactly what this effect is for.
-    // oxlint-disable-next-line react/set-state-in-effect
-    setLoading(true)
-    setError(null)
+    if (!quiet) {
+      // oxlint-disable-next-line react/set-state-in-effect
+      setLoading(true)
+      setError(null)
+    }
     withTimeout(fetchRows())
       .then((next) => {
         if (active) setRows(next)
       })
       .catch((err) => {
-        if (!active) return
+        if (!active || quiet) return
         setRows([])
         setError(toErrorMessage(err))
       })
@@ -135,5 +147,5 @@ export function useProjectAccessSettings(
     [projectId],
   )
 
-  return { rows, loading, error, reload, toggleAccess }
+  return { rows, loading, error, reload, refresh, toggleAccess }
 }

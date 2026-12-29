@@ -515,6 +515,11 @@
     "invalidEmail": "Check the email address.",
     "invalidName": "Enter a name: 1 to 80 characters.",
     "failed": "Not sent. Try again.",
+    "sendFailed": "The email was not sent: the mail service did not accept it. Try again in an hour. If it happens again, write to BuildProof support.",
+    "notCreated": "The email was not sent: the invitation was not created. Check the address: a work email must be on your company’s domain.",
+    "setupFailed": "The invitation did not work. If the email arrived, its code is not valid. Invite them again.",
+    "setupStuck": "The invitation did not work and the code in the email is not valid. Write to BuildProof support before inviting this address again.",
+    "noAnswer": "The server did not answer. It is not known whether the email was sent. Reload the page: if the person is in the list, the invitation was created.",
     "forbidden": "Only the owner can invite."
   },
   "send": {
