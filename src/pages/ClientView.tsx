@@ -1,3 +1,5 @@
+import '../styles/jobLinks.css'
+import { ThemeSwitcher } from '../components/ThemeSwitcher'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ClientProjectView } from '../components/client/ClientProjectView'
@@ -75,7 +77,7 @@ export default function ClientViewPage() {
 
   const title = load.state === 'ready' ? load.data.project_name : t('clientView.title')
   return (
-    <div className="min-h-dvh bg-page text-fg">
+    <div data-job-root="" className="bp-ink bp-job bp-client min-h-dvh bg-page text-fg">
       <ClientHeader contact={load.state === 'ready' ? load.data.contractor_contact : null} loading={!!session && load.state === 'loading'} />
       <main className="mx-auto flex max-w-[880px] flex-col gap-6 px-4 pt-6 pb-10">
         <h1 data-link-title className="m-0 text-h1 font-medium [overflow-wrap:anywhere]">{title}</h1>
@@ -101,6 +103,7 @@ export default function ClientViewPage() {
               ) : null}
             </>
           )}
+        <ThemeSwitcher className="self-start" />
       </main>
     </div>
   )

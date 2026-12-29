@@ -320,7 +320,7 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
       {/* a dead link has no stages to show: no empty «Этапы» heading under the «link no longer works» message */}
       {invalid ? null : <section aria-labelledby="link-stages-title" className="flex flex-col gap-3">
         <h2 id="link-stages-title" className="m-0 text-h3 font-medium text-fg">{t('workerLink.stagesTitle')}</h2>
-        {data?.stages.length && blocked !== 'completed' ? <p className="m-0 text-body text-fg">{t('workerLink.stagesHint')}</p> : null}
+        {load.state === 'loading' || (data?.stages.length && blocked !== 'completed') ? <p className="m-0 text-body text-fg">{t('workerLink.stagesHint')}</p> : null}
         <input ref={cameraRef} data-stage-camera-input type="file" accept="image/*" capture="environment" hidden onChange={(e) => {
           const files = [...(e.target.files ?? [])]
           e.target.value = ''
@@ -421,4 +421,3 @@ function HalfDoneReport({ draft, onOpen }: { draft: Draft; onOpen: () => void })
     </section>
   )
 }
-
