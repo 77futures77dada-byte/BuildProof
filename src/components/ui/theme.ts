@@ -13,5 +13,5 @@ export const THEME_ROOT_ID = 'bp-root'
 
 /** Portal target: the themed root, or body before it mounts (tests). */
 export function portalTarget(): HTMLElement {
-  return document.querySelector<HTMLElement>('[data-office-root]') ?? document.getElementById(THEME_ROOT_ID) ?? document.body
+  return document.querySelector<HTMLElement>('[data-job-root], [data-office-root]') ?? document.getElementById(THEME_ROOT_ID) ?? document.body
 }

@@ -18,7 +18,7 @@ import { EmptyState, StatusIcon, cx } from '../ui'
  */
 export function LinkPageShell({ title, subtitle, reserveSubtitle = false, reserveTitle = false, bottom, children }: { bottom?: ReactNode; title: ReactNode; subtitle?: ReactNode; reserveSubtitle?: boolean; reserveTitle?: boolean; children: ReactNode }) {
   return (
-    <div className="bp-ink bp-job bp-worker flex min-h-dvh flex-col bg-page text-fg">
+    <div data-job-root="" className="bp-ink bp-job bp-worker flex min-h-dvh flex-col bg-page text-fg">
       <header className="border-b border-line bg-surface">
         <div className={cx('mx-auto flex max-w-[720px] items-start justify-between gap-3 px-4 py-3', reserveTitle && 'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2')}>
           <div className={cx('flex min-w-0 flex-col gap-1', reserveTitle && 'max-sm:contents')}>
