@@ -416,3 +416,46 @@
   --rust: #ffa378;
   --shade: #00000052;
 }
+
+/* Multi-storey study. Reuse the local Onest faces without loading Astra v1. */
+.bp2 {
+  --font-site: "Onest", var(--font-sans);
+  --canvas: #f6f6f1;
+  --sheet: #ffffff;
+  --subtle: #eceee8;
+  --text: #152820;
+  --body: #43554e;
+  --muted: #506159;
+  --edge: #d3dad3;
+  --control: #677870;
+  --green: #086347;
+  --mint: #d6f1e2;
+  --clay: #9c3816;
+  --peach: #ffe6d7;
+  --hot: #ff702f;
+  --over-hot: #ff8a4c;
+  --dark-ink: #16231d;
+  --night: #102f29;
+  --milk: #fffef7;
+  --cloud: #d1e5da;
+  --depth: #15282014;
+  --shadow-deep: #15282026;
+  --scrim2: #07171299;
+}
+.bp2[data-mode="dark"] {
+  --canvas: #101b19;
+  --sheet: #1a2a27;
+  --subtle: #233632;
+  --text: #f6f8ef;
+  --body: #d1dbd6;
+  --muted: #b6c8c0;
+  --edge: #3a5049;
+  --control: #9eb4ab;
+  --green: #8de6bd;
+  --mint: #164a39;
+  --clay: #ffaf80;
+  --peach: #502f21;
+  --night: #0c3028;
+  --depth: #00000036;
+  --shadow-deep: #00000052;
+}

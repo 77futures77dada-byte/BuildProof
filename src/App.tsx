@@ -17,6 +17,7 @@ const ClientViewPage = lazy(() => import('./pages/ClientView'))
 // Tingimused, Privaatsus, Andmetöötlus, Kontakt: public, no Supabase (QA 2027-01 R1-2).
 const LegalPage = lazy(() => import('./features/legal/LegalPage'))
 const Concept = lazy(() => import('./features/concept/Concept'))
+const Concept2 = lazy(() => import('./features/concept2/Concept2'))
 
 export default function App() {
   return <BrowserRouter>
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="/ru" element={<LandingPage />} />
           <Route path="/access" element={<AccessPage />} />
           <Route path="/concept/*" element={<Concept />} />
+          <Route path="/concept2/*" element={<Concept2 />} />
           <Route path="/w" element={<WorkerLinkPage />} />
           <Route path="/c" element={<ClientViewPage />} />
           {LEGAL_DOC_IDS.flatMap((doc) => [LEGAL_PATHS[doc], LEGAL_ALIASES[doc]].map((path) => (
