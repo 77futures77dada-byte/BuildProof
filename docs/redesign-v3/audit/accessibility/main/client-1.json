@@ -1,0 +1,114 @@
+{
+  "v": "main",
+  "name": "client",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 6284,
+  "cls": 0.0004,
+  "shifts": 1,
+  "element": "P m-0",
+  "until": 7956,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "min-h-12 0.15s",
+        "relative 0.3s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 25,
+    "minPx": 18,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "E-post: andres@example.test",
+      "px": 18,
+      "ratio": 8.917,
+      "limit": 4.5,
+      "fg": "rgb(10, 68, 120)",
+      "bg": "238,243,249"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [
+      "min-h-12 0.15s",
+      "relative 0.3s"
+    ],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "BUTTON",
+      "text": "ET",
+      "visible": true,
+      "outline": "3px solid rgb(247, 249, 251)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "RU",
+      "visible": true,
+      "outline": "3px solid rgb(11, 43, 75)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "EN",
+      "visible": true,
+      "outline": "3px solid rgb(11, 42, 74)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "E-post: andres@example.test",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Telefon: +372 5646 9689",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "E-post: 77futures77dada@gmail.com",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

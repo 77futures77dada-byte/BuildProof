@@ -1,0 +1,115 @@
+{
+  "v": "v1",
+  "name": "worker",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 7416,
+  "cls": 0.00004,
+  "shifts": 1,
+  "element": "P ",
+  "until": 11245,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "a-logo 0.16s, 0.16s, 0.16s, 0.16s",
+        "BUTTON 0.16s, 0.16s, 0.16s, 0.16s",
+        "a-menu 0.16s, 0.16s, 0.16s, 0.16s",
+        "A 0.16s, 0.16s, 0.16s, 0.16s",
+        "a-add 0.16s, 0.16s, 0.16s, 0.16s",
+        "a-btn 0.16s, 0.16s, 0.16s, 0.16s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 14,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Näidisfoto",
+      "px": 17,
+      "ratio": 6.803,
+      "limit": 4.5,
+      "fg": "rgb(84, 93, 89)",
+      "bg": "255,255,255"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta keel vene keeleks",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "80%",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "90%",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "100%",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Lisa foto\nNäidisfoto",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

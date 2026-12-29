@@ -1,0 +1,108 @@
+{
+  "v": "prod",
+  "name": "access",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 7712,
+  "cls": 0,
+  "shifts": 0,
+  "element": "P ",
+  "until": 10770,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [],
+      "scroll": "smooth",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 30,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Avame BuildProofi praegu firmadele ükshaaval: lo",
+      "px": 18,
+      "ratio": 8.14,
+      "limit": 4.5,
+      "fg": "rgb(157, 179, 204)",
+      "bg": "6,26,48"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof — tagasi algusesse",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "ET",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "RU",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "EN",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Logi sisse",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "INPUT",
+      "text": "",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "INPUT",
+      "text": "",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "INPUT",
+      "text": "",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

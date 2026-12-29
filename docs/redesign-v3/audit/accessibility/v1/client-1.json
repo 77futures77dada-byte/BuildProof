@@ -1,0 +1,113 @@
+{
+  "v": "v1",
+  "name": "client",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 7672,
+  "cls": 0.00005,
+  "shifts": 1,
+  "element": "IMG a-photo",
+  "until": 9543,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "a-logo 0.16s, 0.16s, 0.16s, 0.16s",
+        "BUTTON 0.16s, 0.16s, 0.16s, 0.16s",
+        "a-menu 0.16s, 0.16s, 0.16s, 0.16s",
+        "A 0.16s, 0.16s, 0.16s, 0.16s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 17,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Kinnitatud",
+      "px": 18,
+      "ratio": 6.66,
+      "limit": 4.5,
+      "fg": "rgb(16, 100, 71)",
+      "bg": "247,247,243"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta keel vene keeleks",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Karkass · 50%\n16.06.2026",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "rgba(26, 27, 23, 0.11) 0px 2px 6px 0px",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vundament · 100%\n04.06.2026",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "rgba(26, 27, 23, 0.11) 0px 2px 6px 0px",
+      "onscreen": true
+    },
+    {
+      "tag": "BODY",
+      "text": "BuildProof\nET\nTAMM EHITUS OÜ · DEMOO",
+      "visible": false,
+      "outline": "3px none rgb(238, 243, 249)",
+      "shadow": "none",
+      "onscreen": false
+    },
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

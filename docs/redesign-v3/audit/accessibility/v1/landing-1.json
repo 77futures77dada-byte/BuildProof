@@ -1,0 +1,116 @@
+{
+  "v": "v1",
+  "name": "landing",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 13848,
+  "cls": 0.00091,
+  "shifts": 1,
+  "element": "IMG a-house",
+  "until": 16951,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "a-logo 0.16s, 0.16s, 0.16s, 0.16s",
+        "BUTTON 0.16s, 0.16s, 0.16s, 0.16s",
+        "a-btn 0.16s, 0.16s, 0.16s, 0.16s",
+        "a-menu 0.16s, 0.16s, 0.16s, 0.16s",
+        "A 0.16s, 0.16s, 0.16s, 0.16s",
+        "a-link 0.16s, 0.16s, 0.16s, 0.16s",
+        "a-float 0.16s, 0.16s, 0.16s, 0.16s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 25,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "0 1",
+      "px": 17,
+      "ratio": 5.884,
+      "limit": 4.5,
+      "fg": "rgb(156, 61, 18)",
+      "bg": "255,235,221"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta keel vene keeleks",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "30 päeva tasuta",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Ava demo",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Karkass · 50%\nKinnitatud",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "rgba(26, 27, 23, 0.11) 0px 12px 32px 0px",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "01\nTööline\n\nAvab isikliku lingi, lis",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "rgba(26, 27, 23, 0.11) 0px 1px 3px 0px",
+      "onscreen": true
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "v": "main",
+  "name": "landing",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 3272,
+  "cls": 0.00554,
+  "shifts": 1,
+  "element": "IMG ",
+  "until": 11836,
+  "normal": {
+    "motion": {
+      "running": [
+        "lp-draw",
+        "lp-draw",
+        "lp-draw",
+        "lp-draw",
+        "lp-draw",
+        "lp-show",
+        "lp-show",
+        "lp-show",
+        "lp-show"
+      ],
+      "transitions": [],
+      "scroll": "smooth",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 324,
+    "minPx": 10.12,
+    "small": 71,
+    "examples": [
+      {
+        "text": "1",
+        "px": 10.12,
+        "ratio": 14.54,
+        "limit": 4.5,
+        "fg": "rgb(11, 42, 74)",
+        "bg": "255,255,255"
+      },
+      {
+        "text": "2",
+        "px": 10.12,
+        "ratio": 14.54,
+        "limit": 4.5,
+        "fg": "rgb(11, 42, 74)",
+        "bg": "255,255,255"
+      },
+      {
+        "text": "3",
+        "px": 10.12,
+        "ratio": 14.54,
+        "limit": 4.5,
+        "fg": "rgb(11, 42, 74)",
+        "bg": "255,255,255"
+      },
+      {
+        "text": "4",
+        "px": 10.12,
+        "ratio": 14.54,
+        "limit": 4.5,
+        "fg": "rgb(11, 42, 74)",
+        "bg": "255,255,255"
+      }
+    ],
+    "unknown": 0,
+    "lowest": {
+      "text": "○ ootab kontrolli",
+      "px": 12.64,
+      "ratio": 6.329,
+      "limit": 4.5,
+      "fg": "rgb(138, 83, 0)",
+      "bg": "255,255,255"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof — tagasi algusesse",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "ET",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "RU",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "EN",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Logi sisse",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Alusta — 30 päeva tasuta",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Vaata objekti 30 sekundiga",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Uus maja",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "headline",
+    "before": "Хватит обзванивать прорабов. Следите за ходом работ на всех объектах по фото и отчётам.",
+    "et": "Millised aknad on juba paigas?",
+    "ru": "Какие окна уже поставили?",
+    "en": "Which windows are in?"
+  },
+  {
+    "id": "intro",
+    "before": "Вся стройка перед глазами.",
+    "et": "Brigaad saadab objektilt foto. Töödejuhataja kontrollib, kui palju on tehtud.",
+    "ru": "Бригада присылает фото с объекта. Прораб сверяет, сколько сделали.",
+    "en": "The crew sends a site photo. The foreman checks how much is done."
+  },
+  {
+    "id": "access",
+    "before": "Начать — 30 дней бесплатно",
+    "et": "Taotle ligipääsu ettevõttele",
+    "ru": "Запросить доступ для фирмы",
+    "en": "Request access for your company"
+  },
+  {
+    "id": "pricing",
+    "before": "30 дней бесплатно · без карты · потом от 29 € за объект, не больше 99 € + НДС",
+    "et": "Esimesed 30 päeva on tasuta. Kaarti pole vaja. Seejärel maksab ettevõte iga aktiivse aadressi eest 29 € kuus, kokku kuni 99 € kuus. Lisandub käibemaks. Töölistele ja tellijatele on teenus tasuta.",
+    "ru": "Первые 30 дней бесплатно, без карты. Потом фирма платит 29 € в месяц за каждый активный адрес, всего до 99 € в месяц плюс НДС. Рабочим и заказчикам бесплатно.",
+    "en": "The first 30 days are free. No card needed. Your company then pays €29 per active address per month, capped at €99 a month, plus VAT. Workers and clients use it free."
+  },
+  {
+    "id": "request",
+    "before": "Сейчас подключаем фирмы по одной: создаём аккаунт и помогаем завести первый объект.",
+    "et": "Saatke taotlus. Avame teie ettevõttele konto ja aitame lisada esimese objekti.",
+    "ru": "Оставьте заявку. Мы откроем фирме доступ и поможем добавить первый объект.",
+    "en": "Send a request. We’ll open your company account and help you add your first site."
+  },
+  {
+    "id": "worker",
+    "before": "Фото, этап, на сколько продвинулись",
+    "et": "Valige tööetapp, pildistage tehtud tööd ja märkige, mitu protsenti on valmis.",
+    "ru": "Выберите этап, сфотографируйте работу и укажите, сколько процентов уже готово.",
+    "en": "Choose the stage, take a photo and enter the total percentage complete."
+  },
+  {
+    "id": "roof",
+    "before": "было 60%, станет 60%",
+    "et": "Katus · Arvesse läks 60%. Kui palju on praeguseks valmis?",
+    "ru": "Кровля · Учтено 60%. Сколько готово сейчас?",
+    "en": "Roof · 60% recorded. How much is complete now?"
+  },
+  {
+    "id": "threshold",
+    "before": "Скачок больше 25% ждёт проверки",
+    "et": "Kui valmidus kasvab üle 25 protsendipunkti, kontrollib aruannet töödejuhataja või omanik.",
+    "ru": "Если прибавили больше 25 процентных пунктов, отчёт проверит прораб или владелец.",
+    "en": "If progress rises by more than 25 percentage points, the foreman or owner reviews the report."
+  },
+  {
+    "id": "pending",
+    "before": "В главную цифру идёт принятое и проверенное, ждущее проверки показано отдельно.",
+    "et": "Akende paigaldusest on arvesse läinud 40%. Brigaad märkis 75%. Kontrollige fotot.",
+    "ru": "По окнам учтено 40%. Бригада указала 75%. Сверьте с фото.",
+    "en": "Window installation stands at 40%. The crew reported 75%. Check the photo."
+  },
+  {
+    "id": "windows",
+    "before": "Окна · 75%",
+    "et": "A-sektsioon · 4. korrus · Aknad. Arvesse läks 40%. Aruandes on 75%, mis ootab kontrolli.",
+    "ru": "Секция A · 4-й этаж · Окна. Учтено 40%. Заявлено 75% — ждёт проверки.",
+    "en": "Section A · Floor 4 · Windows. 40% recorded. The crew’s 75% is awaiting review."
+  },
+  {
+    "id": "balconies",
+    "before": "Видит все объекты и проверяет по фото большие скачки прогресса.",
+    "et": "B-sektsioon · 3. korrus · Rõdud. Seni oli valmis 40%, brigaadi sõnul nüüd 75%. Enne kinnitamist kontrollige fotot.",
+    "ru": "Секция B · 3-й этаж · Балконы. В отчёте бригады 40% → 75%. Перед подтверждением сверьте с фото.",
+    "en": "Section B · Floor 3 · Balconies. The crew reported a change from 40% to 75%. Check the photo before confirming."
+  },
+  {
+    "id": "pipes",
+    "before": "Крупные кнопки +10, +25 и 100% работают в перчатках.",
+    "et": "Enne šahti sulgemist pildistage PVC-torude ühendusi, et omanikujärelevalve saaks neid kontrollida.",
+    "ru": "Перед тем как зашить шахту, снимите стыки ПВХ-труб для технадзора.",
+    "en": "Photograph the PVC pipe joints for the site inspector before closing up the shaft."
+  },
+  {
+    "id": "sharing",
+    "before": "По ссылке видит подтверждённый прогресс и открытые ему фото.",
+    "et": "Valite ise, milliseid tööetappe tellijale näidata. Lingilt näeb ta kinnitatud tulemusi ja fotosid.",
+    "ru": "Вы выбираете, какие этапы показать заказчику. По ссылке он увидит подтверждённый процент по каждому этапу и фото.",
+    "en": "You choose which stages to share. The client’s link shows confirmed progress and photos for those stages."
+  },
+  {
+    "id": "client",
+    "before": "Здесь только подтверждённые фирмой и открытые вам работы.",
+    "et": "Siin näete töid, mille ehitaja on kinnitanud ja teiega jaganud.",
+    "ru": "Подрядчик выбрал для вас эти работы и подтвердил, сколько сделано.",
+    "en": "You can see the work your contractor has confirmed and shared with you."
+  },
+  {
+    "id": "act",
+    "before": "Процент не равен счёту. Это ход работ, а не сумма к оплате.",
+    "et": "Protsent näitab, kui palju on tehtud. See ei asenda tööde üleandmise-vastuvõtmise akti ega anna alust maksmiseks.",
+    "ru": "Процент показывает, сколько сделали. Он не заменяет акт приёмки и не служит основанием для оплаты.",
+    "en": "The percentage shows how much work is complete. It does not replace a signed acceptance certificate or authorise payment."
+  }
+]

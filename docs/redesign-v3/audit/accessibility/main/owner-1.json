@@ -1,0 +1,116 @@
+{
+  "v": "main",
+  "name": "owner",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 14292,
+  "cls": 0,
+  "shifts": 0,
+  "element": "H3 m-0",
+  "until": 16228,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "inline-flex 0.15s",
+        "min-h-12 0.15s",
+        "relative 0.3s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 34,
+    "minPx": 18,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Tartu, Vaksali 12 · korteriremont",
+      "px": 18,
+      "ratio": 8.062,
+      "limit": 4.5,
+      "fg": "rgb(46, 75, 107)",
+      "bg": "238,243,249"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [
+      "inline-flex 0.15s",
+      "min-h-12 0.15s",
+      "relative 0.3s"
+    ],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof\n· Objektide juurde",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(11, 43, 75)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Loo objekt",
+      "visible": true,
+      "outline": "3px solid rgb(11, 42, 74)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "3 aruannet ootab kontrolli",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "1 kiire probleem\nTartu, Vaksali 12 ·",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "2 avatud probleemi\nVõru, Jüri 8 · ka",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Tartu, Vaksali 12 · korteriremont",
+      "visible": true,
+      "outline": "3px none rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "1 kiire probleem",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

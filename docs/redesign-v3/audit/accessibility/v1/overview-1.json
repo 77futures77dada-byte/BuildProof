@@ -1,0 +1,115 @@
+{
+  "v": "v1",
+  "name": "overview",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 12600,
+  "cls": 0.00038,
+  "shifts": 1,
+  "element": "IMG ",
+  "until": 15807,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "a-logo 0.16s, 0.16s, 0.16s, 0.16s",
+        "BUTTON 0.16s, 0.16s, 0.16s, 0.16s",
+        "a-menu 0.16s, 0.16s, 0.16s, 0.16s",
+        "A 0.16s, 0.16s, 0.16s, 0.16s",
+        "a-link 0.16s, 0.16s, 0.16s, 0.16s",
+        "a-btn 0.16s, 0.16s, 0.16s, 0.16s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 29,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Kontrolli",
+      "px": 19,
+      "ratio": 6.148,
+      "limit": 4.5,
+      "fg": "rgb(22, 22, 17)",
+      "bg": "255,100,45"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta keel vene keeleks",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Objektid",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Tellija vaade · Männi 12, Viimsi",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Kontrolli",
+      "visible": true,
+      "outline": "3px solid rgb(156, 61, 18)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BODY",
+      "text": "BuildProof\nET\nObjektid\nMänni 12, Vii",
+      "visible": false,
+      "outline": "3px none rgb(238, 243, 249)",
+      "shadow": "none",
+      "onscreen": false
+    }
+  ]
+}

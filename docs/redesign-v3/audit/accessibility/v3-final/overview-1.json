@@ -1,0 +1,114 @@
+{
+  "v": "v3",
+  "name": "overview",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 6508,
+  "cls": 0.00064,
+  "shifts": 1,
+  "element": "P ",
+  "until": 9546,
+  "port": 5205,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "BUTTON 0.18s, 0.18s",
+        "f3-menu 0.18s, 0.18s",
+        "f3-action 0.18s, 0.18s",
+        "f3-text 0.18s, 0.18s"
+      ],
+      "scroll": "auto",
+      "canvas": 1
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 51,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Kinnitatud",
+      "px": 17,
+      "ratio": 6.771,
+      "limit": 4.5,
+      "fg": "rgb(8, 99, 71)",
+      "bg": "247,247,242"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 1
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Keel",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Objektid",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Tellija vaade · Veski 18, Tallinn",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Sektsioon A",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Sektsioon B",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

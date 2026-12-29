@@ -1,0 +1,158 @@
+{
+  "moves": [
+    {
+      "at": 2946,
+      "value": 0.18669,
+      "sources": [
+        {
+          "node": "DIV",
+          "cls": "f3-offer",
+          "from": [
+            17,
+            533,
+            356,
+            311
+          ],
+          "to": [
+            18,
+            509,
+            355,
+            335
+          ]
+        },
+        {
+          "node": "FIGURE",
+          "cls": "f3-proof",
+          "from": [
+            17,
+            256,
+            356,
+            264
+          ],
+          "to": [
+            18,
+            232,
+            355,
+            264
+          ]
+        }
+      ]
+    },
+    {
+      "at": 3119,
+      "value": 0.00037,
+      "sources": [
+        {
+          "node": "#text",
+          "from": [
+            18,
+            561,
+            355,
+            72
+          ],
+          "to": [
+            18,
+            561,
+            355,
+            72
+          ]
+        },
+        {
+          "node": "svg",
+          "from": [
+            290,
+            702,
+            24,
+            24
+          ],
+          "to": [
+            294,
+            702,
+            24,
+            24
+          ]
+        }
+      ]
+    }
+  ],
+  "fonts": [
+    [
+      "/fonts/fira-sans/fira-sans-latin-400-normal.woff2",
+      1190
+    ],
+    [
+      "/fonts/fira-sans/fira-sans-cyrillic-400-normal.woff2",
+      1183
+    ],
+    [
+      "/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2",
+      1204
+    ],
+    [
+      "/fonts/plex-site/latin-400.woff2",
+      2899
+    ],
+    [
+      "/fonts/plex-site/latin-500.woff2",
+      2910
+    ],
+    [
+      "/fonts/plex-site/latin-ext-400.woff2",
+      2924
+    ]
+  ],
+  "playing": [
+    "0,0 sek",
+    "1,2 sek"
+  ],
+  "reduced": [
+    "12,4 sek",
+    "12,4 sek"
+  ],
+  "scene": [
+    {
+      "text": "A4 · Aknad",
+      "px": 17,
+      "fill": "rgb(250, 251, 247)",
+      "box": [
+        128,
+        342,
+        83,
+        22
+      ]
+    },
+    {
+      "text": "75%",
+      "px": 21.25,
+      "fill": "rgb(250, 251, 247)",
+      "box": [
+        302,
+        337,
+        45,
+        28
+      ]
+    },
+    {
+      "text": "Ootab kontrolli",
+      "px": 17,
+      "fill": "rgb(250, 251, 247)",
+      "box": [
+        170,
+        384,
+        113,
+        22
+      ]
+    },
+    {
+      "text": "Mart Sepp · 14:30",
+      "px": 17,
+      "fill": "rgb(250, 251, 247)",
+      "box": [
+        170,
+        406,
+        137,
+        22
+      ]
+    }
+  ]
+}

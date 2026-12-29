@@ -1,0 +1,112 @@
+{
+  "v": "prod",
+  "name": "privacy",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 9720,
+  "cls": 0,
+  "shifts": 0,
+  "element": "P m-0",
+  "until": 13331,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "min-h-12 0.15s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 51,
+    "minPx": 18,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Versioon: eelnõu, 20.12.2026",
+      "px": 18,
+      "ratio": 7.555,
+      "limit": 4.5,
+      "fg": "rgb(157, 179, 204)",
+      "bg": "8,33,59"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [
+      "min-h-12 0.15s"
+    ],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "Avalehele",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "ET",
+      "visible": true,
+      "outline": "3px solid rgb(89, 156, 193)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "RU",
+      "visible": true,
+      "outline": "3px solid rgb(238, 243, 249)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "EN",
+      "visible": true,
+      "outline": "3px solid rgb(238, 243, 249)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Tingimused",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Privaatsus",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Andmetöötlus",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Kontakt",
+      "visible": true,
+      "outline": "3px solid rgb(125, 211, 252)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

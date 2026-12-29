@@ -1,0 +1,114 @@
+{
+  "v": "v2",
+  "name": "landing",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 9100,
+  "cls": 0.00323,
+  "shifts": 1,
+  "element": "IMG ",
+  "until": 14007,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "BUTTON 0.18s, 0.18s",
+        "b-menu 0.18s, 0.18s",
+        "b-action 0.18s, 0.18s",
+        "b-callout 0.18s, 0.18s",
+        "IMG 0.35s"
+      ],
+      "scroll": "auto",
+      "canvas": 1
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 159,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Taotle ligipääsu — 30 päeva tasuta",
+      "px": 17,
+      "ratio": 5.889,
+      "limit": 4.5,
+      "fg": "rgb(22, 35, 29)",
+      "bg": "255,112,47"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 1
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Keel",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Taotle ligipääsu — 30 päeva tasuta",
+      "visible": true,
+      "outline": "3px solid rgb(22, 35, 29)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Ava demo",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "A · 4. korrus\nAknad · 75%\nOotab kont",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "rgba(21, 40, 32, 0.15) 0px 12px 35px 0px",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Sektsioon A",
+      "visible": true,
+      "outline": "3px solid rgb(246, 246, 241)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

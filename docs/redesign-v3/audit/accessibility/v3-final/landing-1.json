@@ -1,0 +1,142 @@
+{
+  "v": "v3",
+  "name": "landing",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 5120,
+  "cls": 0.01418,
+  "shifts": 1,
+  "element": "IMG ",
+  "until": 6754,
+  "port": 5205,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "BUTTON 0.18s, 0.18s",
+        "f3-menu 0.18s, 0.18s",
+        "f3-action 0.18s, 0.18s",
+        "IMG 0.35s"
+      ],
+      "scroll": "auto",
+      "canvas": 1
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 161,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "1",
+      "px": 17,
+      "ratio": 6.628,
+      "limit": 4.5,
+      "fg": "rgb(20, 79, 156)",
+      "bg": "224,235,249"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 1
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Keel",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Sektsioon A · 4. korrus · Aknad",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Kontakt · Artemi Nikolajev, Tallinn",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Taotle ligipääsu ettevõttele",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Ava demo",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ],
+  "loop": {
+    "reduced": [
+      "12,4 sek",
+      "12,4 sek"
+    ],
+    "visibleText": [
+      {
+        "text": "A4 · Aknad",
+        "px": 17
+      },
+      {
+        "text": "75%",
+        "px": 21.25
+      },
+      {
+        "text": "Ootab kontrolli",
+        "px": 17
+      },
+      {
+        "text": "Mart Sepp · 14:30",
+        "px": 17
+      }
+    ],
+    "playing": [
+      "12,7 sek",
+      "13,7 sek"
+    ]
+  }
+}

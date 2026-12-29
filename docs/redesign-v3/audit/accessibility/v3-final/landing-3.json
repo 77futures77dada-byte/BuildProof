@@ -1,0 +1,12 @@
+{
+  "v": "v3",
+  "name": "landing",
+  "round": 3,
+  "chrome": "159.0.8154.113",
+  "lcp": 1780,
+  "cls": 0.014,
+  "shifts": 1,
+  "element": "IMG ",
+  "until": 3518,
+  "port": 5205
+}

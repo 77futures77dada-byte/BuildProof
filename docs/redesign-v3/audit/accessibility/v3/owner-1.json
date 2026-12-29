@@ -1,0 +1,113 @@
+{
+  "v": "v3",
+  "name": "owner",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 2752,
+  "cls": 0.00026,
+  "shifts": 1,
+  "element": "IMG f3-photo",
+  "until": 4227,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "BUTTON 0.18s, 0.18s",
+        "f3-menu 0.18s, 0.18s",
+        "f3-action 0.18s, 0.18s",
+        "f3-text 0.18s, 0.18s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 26,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "( 2 )",
+      "px": 26,
+      "ratio": 6.775,
+      "limit": 3,
+      "fg": "rgb(70, 90, 94)",
+      "bg": "247,247,242"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Keel",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Tellija vaade · Veski 18, Tallinn",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Kontrolli",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Näita veel (1)",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Veski 18, Tallinn\n\nA / B · 1. korrus",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": false
+    }
+  ]
+}

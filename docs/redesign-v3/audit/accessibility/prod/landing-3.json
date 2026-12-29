@@ -1,0 +1,11 @@
+{
+  "v": "prod",
+  "name": "landing",
+  "round": 3,
+  "chrome": "159.0.8154.113",
+  "lcp": 5808,
+  "cls": 0.00554,
+  "shifts": 1,
+  "element": "IMG ",
+  "until": 10012
+}

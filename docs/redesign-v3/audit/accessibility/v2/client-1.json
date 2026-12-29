@@ -1,0 +1,112 @@
+{
+  "v": "v2",
+  "name": "client",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 16352,
+  "cls": 0.00032,
+  "shifts": 1,
+  "element": "IMG b-photo",
+  "until": 18474,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "BUTTON 0.18s, 0.18s",
+        "b-menu 0.18s, 0.18s",
+        "b-paper 0.18s, 0.18s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 53,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Järgmine versioon · Demoobjekt",
+      "px": 17,
+      "ratio": 6.062,
+      "limit": 4.5,
+      "fg": "rgb(80, 97, 89)",
+      "bg": "246,246,241"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Keel",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Sektsioon A",
+      "visible": true,
+      "outline": "3px solid rgb(246, 246, 241)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Sektsioon B",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Kõik",
+      "visible": true,
+      "outline": "3px solid rgb(246, 246, 241)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "4. korrus",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

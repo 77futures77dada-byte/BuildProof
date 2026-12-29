@@ -1,0 +1,12 @@
+{
+  "v": "v3",
+  "name": "worker",
+  "round": 2,
+  "chrome": "159.0.8154.113",
+  "lcp": 1332,
+  "cls": 0.00024,
+  "shifts": 2,
+  "element": "P ",
+  "until": 3089,
+  "port": 5205
+}

@@ -1,0 +1,118 @@
+{
+  "v": "main",
+  "name": "overview",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 7140,
+  "cls": 0.09258,
+  "shifts": 1,
+  "element": "H1 m-0",
+  "until": 12727,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "inline-flex 0.15s",
+        "min-h-12 0.15s",
+        "relative 0.3s",
+        "transition-transform 0.15s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 66,
+    "minPx": 18,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Tartu, Vaksali 12",
+      "px": 18,
+      "ratio": 8.994,
+      "limit": 4.5,
+      "fg": "rgb(46, 75, 107)",
+      "bg": "255,255,255"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [
+      "inline-flex 0.15s",
+      "min-h-12 0.15s",
+      "relative 0.3s",
+      "transition-transform 0.15s"
+    ],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "Objektide juurde",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(11, 42, 74)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Ülevaade",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Etapid",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Fotod",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Ülesanded",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Probleemid",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Inimesed",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "v": "v2",
+  "name": "owner",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 3304,
+  "cls": 0.00118,
+  "shifts": 1,
+  "element": "IMG b-photo",
+  "until": 7498,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "BUTTON 0.18s, 0.18s",
+        "b-menu 0.18s, 0.18s",
+        "b-action 0.18s, 0.18s",
+        "b-text 0.18s, 0.18s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 23,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Kontrolli",
+      "px": 17,
+      "ratio": 5.889,
+      "limit": 4.5,
+      "fg": "rgb(22, 35, 29)",
+      "bg": "255,112,47"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Keel",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Tellija vaade",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Kontrolli",
+      "visible": true,
+      "outline": "3px solid rgb(22, 35, 29)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Kontrollimist ootavad aruanded (2)",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Veski 18, Tallinn\n\nA / B · 1. korrus",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "v": "v2",
+  "name": "worker",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 5580,
+  "cls": 0.00018,
+  "shifts": 1,
+  "element": "P ",
+  "until": 7204,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "BUTTON 0.18s, 0.18s",
+        "b-menu 0.18s, 0.18s",
+        "b-add 0.18s, 0.18s",
+        "b-action 0.18s, 0.18s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 11,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Saada aruanne",
+      "px": 17,
+      "ratio": 5.621,
+      "limit": 4.5,
+      "fg": "rgb(80, 97, 89)",
+      "bg": "236,238,232"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Keel",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "A · 4. korrus · Aknad\nA · 4. korrus ",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Lisa näidisfoto",
+      "visible": true,
+      "outline": "3px solid rgb(8, 99, 71)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "50%",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "75%",
+      "visible": true,
+      "outline": "3px solid rgb(246, 246, 241)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

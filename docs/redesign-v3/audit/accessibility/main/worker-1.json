@@ -1,0 +1,116 @@
+{
+  "v": "main",
+  "name": "worker",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 4288,
+  "cls": 0.03176,
+  "shifts": 1,
+  "element": "SPAN min-w-0",
+  "until": 6414,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "min-h-12 0.15s",
+        "inline-flex 0.15s",
+        "relative 0.3s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 33,
+    "minPx": 18,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Tee aruanne",
+      "px": 20,
+      "ratio": 9.318,
+      "limit": 4.5,
+      "fg": "rgb(11, 42, 74)",
+      "bg": "255,199,44"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [
+      "min-h-12 0.15s",
+      "inline-flex 0.15s",
+      "relative 0.3s"
+    ],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "BUTTON",
+      "text": "ET",
+      "visible": true,
+      "outline": "3px solid rgb(85, 125, 161)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "RU",
+      "visible": true,
+      "outline": "3px solid rgb(11, 54, 94)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "EN",
+      "visible": true,
+      "outline": "3px solid rgb(11, 42, 74)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Tee aruanne",
+      "visible": true,
+      "outline": "3px solid rgb(11, 43, 75)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vundament\n100%",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Katus\n60%",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Elekter — kilp, korruste juhtmestik ",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Viimistlus\n0%",
+      "visible": true,
+      "outline": "3px solid rgb(10, 68, 120)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

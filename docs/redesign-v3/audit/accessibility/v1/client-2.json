@@ -1,0 +1,11 @@
+{
+  "v": "v1",
+  "name": "client",
+  "round": 2,
+  "chrome": "159.0.8154.113",
+  "lcp": 1628,
+  "cls": 0.00005,
+  "shifts": 1,
+  "element": "IMG a-photo",
+  "until": 3102
+}

@@ -1,0 +1,11 @@
+{
+  "v": "main",
+  "name": "worker",
+  "round": 3,
+  "chrome": "159.0.8154.113",
+  "lcp": 1536,
+  "cls": 0,
+  "shifts": 0,
+  "element": "SPAN min-w-0",
+  "until": 3783
+}

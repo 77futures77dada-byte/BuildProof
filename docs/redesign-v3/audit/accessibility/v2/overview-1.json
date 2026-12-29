@@ -1,0 +1,113 @@
+{
+  "v": "v2",
+  "name": "overview",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 6160,
+  "cls": 0.00027,
+  "shifts": 1,
+  "element": "IMG ",
+  "until": 7466,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "BUTTON 0.18s, 0.18s",
+        "b-menu 0.18s, 0.18s",
+        "b-action 0.18s, 0.18s",
+        "b-text 0.18s, 0.18s"
+      ],
+      "scroll": "auto",
+      "canvas": 1
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 47,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Kontrolli",
+      "px": 17,
+      "ratio": 5.889,
+      "limit": 4.5,
+      "fg": "rgb(22, 35, 29)",
+      "bg": "255,112,47"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 1
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Keel",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Objektid",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "A",
+      "text": "Tellija vaade",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Sektsioon A",
+      "visible": true,
+      "outline": "3px solid rgb(246, 246, 241)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Sektsioon B",
+      "visible": true,
+      "outline": "3px solid rgb(21, 40, 32)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "v": "v3",
+  "name": "worker",
+  "round": 1,
+  "chrome": "159.0.8154.113",
+  "lcp": 3900,
+  "cls": 0.00024,
+  "shifts": 2,
+  "element": "P ",
+  "until": 6350,
+  "port": 5205,
+  "normal": {
+    "motion": {
+      "running": [],
+      "transitions": [
+        "BUTTON 0.18s, 0.18s",
+        "f3-menu 0.18s, 0.18s",
+        "f3-add 0.18s, 0.18s",
+        "f3-text 0.18s, 0.18s",
+        "f3-action 0.18s, 0.18s"
+      ],
+      "scroll": "auto",
+      "canvas": 0
+    },
+    "lang": "et",
+    "overflow": 0,
+    "count": 12,
+    "minPx": 17,
+    "small": 0,
+    "examples": [],
+    "unknown": 0,
+    "lowest": {
+      "text": "Uuenda aruannet",
+      "px": 20,
+      "ratio": 6.116,
+      "limit": 4.5,
+      "fg": "rgb(70, 90, 94)",
+      "bg": "232,236,236"
+    },
+    "weak": 0,
+    "failures": []
+  },
+  "reduced": {
+    "running": [],
+    "transitions": [],
+    "scroll": "auto",
+    "canvas": 0
+  },
+  "tabs": [
+    {
+      "tag": "A",
+      "text": "BuildProof",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Keel",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Vaheta teemat",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Menüü",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Sektsioonid",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Korrused",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "SELECT",
+      "text": "Töö liik",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    },
+    {
+      "tag": "BUTTON",
+      "text": "Lisa foto",
+      "visible": true,
+      "outline": "3px solid rgb(25, 37, 38)",
+      "shadow": "none",
+      "onscreen": true
+    }
+  ]
+}

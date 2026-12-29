@@ -1,0 +1,12 @@
+{
+  "v": "v3",
+  "name": "client",
+  "round": 2,
+  "chrome": "159.0.8154.113",
+  "lcp": 2484,
+  "cls": 0.02043,
+  "shifts": 2,
+  "element": "IMG f3-photo",
+  "until": 4511,
+  "port": 5205
+}
