@@ -457,4 +457,3 @@ html:has(.lp) { scroll-behavior: smooth; }
  .lp .building figcaption { grid-row:1; margin-bottom:8px }
 }
 
-.lp.bp-ink { --mono: ui-monospace, monospace; }
