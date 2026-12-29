@@ -370,3 +370,49 @@
 /* hatching fills (status «ждёт проверки») */
 .hatch-pending { background-image: var(--hatch-pending); }
 .hatch-line { background-image: var(--hatch-line); }
+
+/* /concept only. Onest files from the repository type specimen, OFL. */
+@font-face {
+  font-family: "Onest"; font-weight: 400 500; font-display: swap;
+  src: url("../../docs/design/type-test/fonts/onest-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Onest"; font-weight: 400 500; font-display: swap;
+  src: url("../../docs/design/type-test/fonts/onest-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-0130,U+0132-0151,U+0154-024F,U+1E00-1EFF;
+}
+@font-face {
+  font-family: "Onest"; font-weight: 400 500; font-display: swap;
+  src: url("../../docs/design/type-test/fonts/onest-cyrillic-wght-normal.woff2") format("woff2");
+  unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
+}
+.astra {
+  --font-astra: "Onest", var(--font-sans);
+  --paper: #f7f7f3;
+  --panel: #ffffff;
+  --ink: #1b201f;
+  --soft: #545d59;
+  --rule: #d7dad4;
+  --mark: #ff642d;
+  --press: #ff8248;
+  --on-mark: #161611;
+  --good: #106447;
+  --mint: #e0f3e7;
+  --warm: #ffebdd;
+  --rust: #9c3d12;
+  --shade: #1a1b171c;
+  --veil: #13171899;
+}
+.astra[data-mode="dark"] {
+  --paper: #151918;
+  --panel: #212725;
+  --ink: #f8f8f3;
+  --soft: #bbc3bd;
+  --rule: #3b433e;
+  --good: #8de5b7;
+  --mint: #15382b;
+  --warm: #442b20;
+  --rust: #ffa378;
+  --shade: #00000052;
+}
