@@ -3,17 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { LOCALES, changeLocale, pathLocale } from '../../i18n'
 import type { Locale } from '../../i18n'
 
-/** House-with-check mark used in the header logo. */
-export function LogoMark() {
-  return (
-    <i aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 18 18">
-        <path d="M2 16V8l7-6 7 6v8" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinejoin="round" />
-        <path d="M6.2 11l2.2 2.2 4-4.4" fill="none" stroke="var(--inverse-fg)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </i>
-  )
-}
+export { WindowMark as LogoMark } from '../../components/WindowMark'
 
 export function CheckIcon() {
   return (

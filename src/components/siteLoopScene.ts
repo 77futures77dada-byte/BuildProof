@@ -1,5 +1,5 @@
 /**
- * Imperative scene for the landing hero animation (see SiteLoop.tsx).
+ * Imperative scene for the apartment block animation (see SiteLoop.tsx).
  *
  * The static backdrop lives in JSX; this module builds the moving parts
  * (crew, window panes, report card…) into the `data-layer` groups of that
@@ -13,10 +13,10 @@
 import type { SiteLoopText } from './siteLoopText'
 
 export const LOOP_SECONDS = 15
-/** Frame shown when motion is reduced: report card at 100%, readiness chip in. */
+/** Frame shown when motion is reduced: report card at 75%, waiting for review. */
 export const STILL_FRAME = 12.4
 
-const CARD_TITLE_MIN_PX = 12
+const MIN_TYPE = 17
 const NS = 'http://www.w3.org/2000/svg'
 const TAU = Math.PI * 2
 
@@ -55,8 +55,8 @@ const shade = (hex: string, k: number) => {
 const LOOP_KEYS = ['line', 'glass', 'steel', 'hardhat', 'paper', 'white', 'vest-orange', 'frame-light', 'pants-blue', 'wall-dark', 'text-soft', 'navy', 'pane-edge', 'skin-1', 'text-bright', 'skin-2', 'pane', 'skin-3', 'text-muted', 'slab', 'mouth', 'roof', 'eye', 'shed', 'wall-mid', 'card', 'stage-electric', 'vest-amber', 'stage-frame', 'stage-roof', 'skin-4', 'stage-finish', 'stage-foundation', 'bucket', 'vest-lime', 'brick', 'cloud', 'handle', 'sweat', 'brick-edge', 'bucket-edge', 'text-faint', 'pants-gray', 'stage-plumbing', 'mouth-open', 'pants-navy', 'arm-front', 'boot-front', 'plan-line', 'arm-back', 'boot-back', 'brow', 'bar-track', 'wheel', 'sky-bottom', 'ground-top', 'door', 'phone', 'silhouette', 'ground-bottom', 'opening', 'foot-shadow'] as const
 type LoopColors = Record<(typeof LOOP_KEYS)[number], string>
 /** Read the --loop-* tokens once at scene start (shade() needs resolved hex). */
-const readLoopColors = (): LoopColors => {
-  const cs = getComputedStyle(document.documentElement)
+const readLoopColors = (svg: SVGSVGElement): LoopColors => {
+  const cs = getComputedStyle(svg)
   const out = {} as LoopColors
   for (const k of LOOP_KEYS) out[k] = cs.getPropertyValue('--loop-' + k).trim()
   return out
@@ -138,7 +138,7 @@ export interface SiteLoopScene {
 const BUILT_LAYERS = ['crane', 'win2', 'openings', 'panesBack', 'actors', 'panes', 'fx', 'ui']
 
 export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): SiteLoopScene {
-  const C = readLoopColors()
+  const C = readLoopColors(svg)
   const layer = (name: string) => {
     const el = svg.querySelector<SVGGElement>(`[data-layer="${name}"]`)
     if (!el) throw new Error(`SiteLoop: missing layer "${name}"`)
@@ -394,44 +394,26 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
     return { x: p.x + p.dir * fig.sc * 30, y: fig.y - fig.sc * 54 - 2 * Math.abs(Math.sin(TAU * 4 * t)) }
   }
 
-  /* ---------- UI overlay: stage strip, report card, chip, bubbles, viewfinder, flash ---------- */
-  const STAGE_COLORS = [C['stage-foundation'], C['stage-frame'], C['stage-roof'], C['glass'], C['stage-electric'], C['stage-plumbing'], C['stage-finish']]
-  const strip = mk('g', {}, uiG)
-  mk('text', { x: 40, y: 50, class: 't-mono', 'font-size': 12, fill: C['text-muted'], 'letter-spacing': 1 }, strip).textContent = text.stage
-  const stripFill = STAGE_COLORS.map((c, i) => {
-    mk('rect', { x: 40 + i * 42, y: 62, width: 36, height: 9, rx: 2, fill: c, opacity: 0.16 }, strip)
-    return mk('rect', { x: 40 + i * 42, y: 62, width: 0, height: 9, rx: 2, fill: c }, strip)
-  })
-
+  /* ---------- UI overlay: report card, bubbles, viewfinder, flash ---------- */
   function thumbIcon(parent: Element, w: number, h: number) {
     const g = mk('g', {}, parent)
     mk('rect', { width: w, height: h, rx: 4, fill: C['wall-dark'], stroke: C['line'], 'stroke-opacity': 0.8 }, g)
     mk('rect', { y: h * 0.72, width: w, height: h * 0.28, fill: C['navy'] }, g)
-    mk('polygon', { points: `${w * 0.18},${h * 0.42} ${w * 0.5},${h * 0.14} ${w * 0.82},${h * 0.42}`, fill: C['roof'] }, g)
-    mk('rect', { x: w * 0.22, y: h * 0.42, width: w * 0.56, height: h * 0.3, fill: C['wall-mid'] }, g)
-    for (const x of [0.27, 0.46, 0.65]) mk('rect', { x: w * x, y: h * 0.5, width: w * 0.11, height: h * 0.14, fill: C['glass'] }, g)
+    for (let y = .1; y < .69; y += .21)
+      for (const x of [.15,.37,.59,.81]) mk('rect', { x: w*x, y:h*y, width:w*.11, height:h*.14, fill:C['glass'] }, g)
     return g
   }
   const card = mk('g', { opacity: 0 }, uiG)
-  mk('rect', { width: 350, height: 156, rx: 14, fill: C['card'], stroke: C['line'], 'stroke-opacity': 0.55 }, card)
-  mk('circle', { cx: 30, cy: 34, r: 12, fill: C['glass'] }, card)
-  mk('path', { d: 'M24 34 l5 5 l9 -10', stroke: C['navy'], 'stroke-width': 1, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, card)
-  mk('text', { x: 52, y: 41, class: 't-sans', 'font-size': 21, 'font-weight': 500, fill: C['text-bright'] }, card).textContent = text.cardTitle
-  const pct = mk('text', { x: 330, y: 46, 'text-anchor': 'end', class: 't-sans', 'font-size': 36, 'font-weight': 500, fill: C['glass'] }, card)
-  mk('rect', { x: 20, y: 64, width: 310, height: 10, rx: 5, fill: C['bar-track'] }, card)
-  const barFill = mk('rect', { x: 20, y: 64, width: 0, height: 10, rx: 5, fill: C['glass'] }, card)
+  mk('rect', { width: 350, height: 146, rx: 2, fill: C['card'], stroke: C['line'] }, card)
+  const type = { 'font-size': 24, fill: C['text-bright'] }
+  mk('text', { ...type, x: 20, y: 38 }, card).textContent = text.cardTitle
+  const pct = mk('text', { ...type, x: 330, y: 39, 'text-anchor': 'end', 'font-size': 30 }, card)
+  mk('rect', { x: 20, y: 55, width: 310, height: 9, fill: C['bar-track'] }, card)
+  const barFill = mk('rect', { x: 20, y: 55, width: 0, height: 9, fill: C['hardhat'] }, card)
   const cardThumbHolder = mk('g', { transform: 'translate(20 92)', opacity: 0 }, card)
   thumbIcon(cardThumbHolder, 46, 34)
-  mk('text', { x: 78, y: 106, class: 't-sans', 'font-size': 14, 'font-weight': 500, fill: C['text-soft'] }, card).textContent = text.photoAttached
-  mk('text', { x: 78, y: 124, class: 't-mono', 'font-size': 12, fill: C['text-muted'] }, card).textContent = `${text.author} · 14:32`
-  mk('text', { x: 330, y: 144, 'text-anchor': 'end', class: 't-mono', 'font-size': 10, fill: C['text-faint'], 'letter-spacing': 1.2 }, card).textContent = text.exampleData
-
-  const chip = mk('g', { opacity: 0 }, uiG)
-  mk('rect', { width: 350, height: 46, rx: 12, fill: C['card'], stroke: C['line'], 'stroke-opacity': 0.55 }, chip)
-  mk('text', { x: 18, y: 29, class: 't-sans', 'font-size': 15, fill: C['text-soft'] }, chip).textContent = text.overall
-  const gain = mk('text', { x: 256, y: 29, 'text-anchor': 'end', class: 't-mono', 'font-size': 13, fill: C['glass'] }, chip)
-  gain.textContent = '▲ +6'
-  const overall = mk('text', { x: 332, y: 31, 'text-anchor': 'end', class: 't-sans', 'font-size': 20, 'font-weight': 500, fill: C['text-bright'] }, chip)
+  mk('text', { ...type, x: 80, y: 98 }, card).textContent = text.photoAttached
+  mk('text', { ...type, x: 80, y: 128 }, card).textContent = 'Mart Sepp · 14:30'
 
   const flight = mk('g', { opacity: 0 }, uiG)
   thumbIcon(flight, 46, 34)
@@ -461,8 +443,6 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
   const clouds = layer('clouds')
   const hook = layer('hook')
 
-  /* narrow screens: enlarge the report card so its 21-unit title renders at
-     >= CARD_TITLE_MIN_PX on screen (capped so it never covers the whole scene) */
   let S = 1
 
   /* ---------- render ---------- */
@@ -496,10 +476,6 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
       p.ring.setAttribute('opacity', (rp > 0 && rp < 1 ? (1 - rp) * 0.8 : 0).toFixed(2))
     }
 
-    // reported progress strip: stages 1-3 done, 4 = last reported value
-    const reported = t < 11 ? 0.67 : t < 14 ? lerp(0.67, 1, ease(seg(t, 11, 11.7))) : lerp(1, 0.67, ease(seg(t, 14, 14.8)))
-    stripFill.forEach((r, i) => r.setAttribute('width', (36 * (i < 3 ? 1 : i === 3 ? reported : 0)).toFixed(1)))
-
     // viewfinder + flash
     finder.setAttribute('opacity', (seg(t, 9.05, 9.3) * (1 - seg(t, 9.65, 9.8))).toFixed(2))
     flash.setAttribute('opacity', (t >= 9.7 && t < 10.15 ? 0.55 * (1 - seg(t, 9.7, 10.15)) : 0).toFixed(2))
@@ -517,23 +493,17 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
     const ci = ease(seg(t, 10.7, 11.2)), co = 1 - seg(t, 13.7, 14.3)
     card.setAttribute('transform', `translate(${(1240 - 350 * S).toFixed(1)} ${(36 - (1 - ci) * 24).toFixed(1)}) scale(${S})`)
     card.setAttribute('opacity', (ci * co).toFixed(2))
-    const val = Math.round(lerp(67, 100, ease(seg(t, 11, 11.7))))
+    const val = Math.round(lerp(text.accepted, text.reported, ease(seg(t, 11, 11.7))))
     pct.textContent = val + '%'
     barFill.setAttribute('width', ((310 * val) / 100).toFixed(1))
     cardThumbHolder.setAttribute('opacity', seg(t, 10.8, 11.1).toFixed(2))
 
-    const ki = ease(seg(t, 11.9, 12.4)), ko = 1 - seg(t, 13.7, 14.3)
-    chip.setAttribute('transform', `translate(${(1240 - 350 * S).toFixed(1)} ${(36 + 156 * S + 12 - (1 - ki) * 14).toFixed(1)}) scale(${S})`)
-    chip.setAttribute('opacity', (ki * ko).toFixed(2))
-    overall.textContent = 58 + Math.round(6 * ease(seg(t, 12.1, 12.7))) + '%'
-    gain.setAttribute('opacity', seg(t, 12.5, 12.8).toFixed(2))
-
     // foreman bubbles + sweat
     const fx = P.w4.x, fy = F.w4.y - 108 * F.w4.sc
     const bo = (a: number, b: number) => (seg(t, a, a + 0.15) * (1 - seg(t, b - 0.15, b))).toFixed(2)
-    bub1.setAttribute('transform', `translate(${fx.toFixed(1)} ${fy.toFixed(1)})`)
+    bub1.setAttribute('transform', `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) scale(${Math.max(1, S * 24/13)})`)
     bub1.setAttribute('opacity', bo(1.0, 2.0))
-    bub2.setAttribute('transform', `translate(${fx.toFixed(1)} ${fy.toFixed(1)})`)
+    bub2.setAttribute('transform', `translate(${fx.toFixed(1)} ${fy.toFixed(1)}) scale(${Math.max(1, S * 24/13)})`)
     bub2.setAttribute('opacity', bo(6.3, 7.3))
     const sw = (t % 1.5) / 1.5
     sweat.setAttribute('transform', `translate(${(fx + 13).toFixed(1)} ${(F.w4.y - 98 * F.w4.sc + sw * 16).toFixed(1)})`)
@@ -547,7 +517,9 @@ export function createSiteLoopScene(svg: SVGSVGElement, text: SiteLoopText): Sit
   return {
     render,
     setWidth(px) {
-      if (px > 0) S = clamp(CARD_TITLE_MIN_PX / ((21 * px) / 1280), 1, 2.2)
+      if (px <= 0) return
+      S = clamp(MIN_TYPE * 1280 / (24 * px), 1, 3.45)
+      for (const b of [bub1,bub2]) b.style.display = px < 550 ? 'none' : ''
     },
     destroy() {
       for (const name of BUILT_LAYERS) layer(name).replaceChildren()

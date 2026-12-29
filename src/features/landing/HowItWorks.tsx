@@ -34,6 +34,11 @@ export function HowItWorks({ copy, locale }: { copy: LandingCopy; locale: Locale
           <h2 id="how-title">{c.title}</h2>
           <p>{c.lead}</p>
         </div>
+        <div className="crew-demo">
+        <figure className="loopfig" aria-label={c.loopTitle}>
+          <LazySiteLoop locale={locale} loadingLabel={c.loopLoading} />
+          <figcaption className="loopcap">{c.loopCaption}</figcaption>
+        </figure>
         <div className="steps">
           {c.steps.map((step, i) => (
             <div className="step" key={step.who}>
@@ -58,6 +63,7 @@ export function HowItWorks({ copy, locale }: { copy: LandingCopy; locale: Locale
             </div>
           ))}
         </div>
+        </div>
         <figure className="shot listshot">
           <div className="shot-frame">
             <ListShot theme="light" copy={copy} locale={locale} />
@@ -67,10 +73,7 @@ export function HowItWorks({ copy, locale }: { copy: LandingCopy; locale: Locale
             <span className="demo-tag">{copy.hero.demoTag}</span> {c.listCaption}
           </figcaption>
         </figure>
-        <figure className="loopfig" aria-label={c.loopTitle}>
-          <LazySiteLoop locale={locale} loadingLabel={c.loopLoading} />
-          <figcaption className="loopcap">{c.loopCaption}</figcaption>
-        </figure>
+
       </div>
     </section>
   )

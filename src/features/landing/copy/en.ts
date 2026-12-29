@@ -1,6 +1,6 @@
 /** Landing copy, English. Same shape as ru.ts (the source). */
 
-import { PRICING, monthlyPriceEur, proratedPriceEur } from '../../../config/pricing'
+import { billingDays, PRICING, monthlyPriceEur, proratedPriceEur } from '../../../config/pricing'
 import { REVIEW_THRESHOLD } from '../demoObjects'
 import type { CopyItem, FaqItem, LandingCopy } from './ru'
 
@@ -20,14 +20,14 @@ export const en: LandingCopy = {
     cta: `Start — ${P.trialDays} days free`,
   },
   hero: {
-    title: 'Stop calling for updates. See progress across every site through photos and reports.',
+    title: "Stop calling for updates.",
     subLead: 'Workers send photos through a personal link.',
     subStrong: 'You see what is accepted and what is waiting for review.',
     subTail: 'Free for workers.',
     ctaMain: `Start — ${P.trialDays} days free`,
     ctaExample: 'See a site in 30 seconds',
     trustStrong: `${P.trialDays} days free`,
-    trust: ` · no card · then from ${P.perObjectEur}${nbsp}€ per${nbsp}site, never more than ${P.capEur}${nbsp}€ + VAT`,
+    trust: ` · no card needed. Then ${P.perObjectEur}${nbsp}€ per active site per month, capped at ${P.capEur}${nbsp}€ a month plus VAT.`,
     demoTag: 'Demo site',
     shotAlt: 'App screenshot of the demo site “Tartu, Vaksali 12 · apartment renovation”: 44% done, report today, the “Close the urgent issue” button; on a wide screen also the 3D model and the seven stages with percentages',
     shotCaption: '“Tartu, Vaksali 12” — a screenshot of the app. The site, people and data are made up.',
@@ -62,7 +62,7 @@ export const en: LandingCopy = {
     listAlt: 'App screenshot of the site list: “Needs attention” on top with 1 urgent issue at “Tartu, Vaksali 12” and 2 open issues at “Warehouse, Rae”, then four active sites with their progress and last report',
     listCaption: 'Your list of sites: what needs attention comes first, then every active site with its progress.',
     loopTitle: 'Animation: workers photograph a window, the stage updates',
-    loopCaption: 'What one report looks like on site: a photo, a report card, the stage grows. 15 seconds, then it repeats.',
+    loopCaption: "Example. Windows were at 40%. The crew reported 75% with a photo. The report awaits review. The animation repeats every 15 seconds.",
     loopLoading: 'Loading the animation…',
   },
   firstDay: {
@@ -171,8 +171,8 @@ export const en: LandingCopy = {
     capRow: `${P.capFromObjects} or more (up to ${P.capMaxObjects} sites and ${P.capStorageGb} GB; more — write to us and we will agree)`,
     invoice: `After the trial we send an invoice: ${P.perObjectEur}\u00a0€ per site a month, up to ${P.capEur}\u00a0€ + VAT. One invoice a month, paid by bank transfer.`,
     exampleEyebrow: 'Example',
-    exampleTitle: `Bathroom renovation, 3 weeks ≈ ${Math.round(proratedPriceEur(exampleDays))}\u00a0€`,
-    exampleMath: `${exampleDays} days × ${P.perObjectEur}\u00a0€ ÷ ${P.daysPerMonth}, plus VAT.`,
+    exampleTitle: `Bathroom renovation, 3 weeks · ${proratedPriceEur(exampleDays).toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2})}\u00a0€`,
+    exampleMath: `${exampleDays} days × ${P.perObjectEur}\u00a0€ ÷ ${billingDays()}, plus VAT.`,
     included: [
       `Up to ${P.includedManagers} owners and foremen`,
       'Workers on personal links, no limit',

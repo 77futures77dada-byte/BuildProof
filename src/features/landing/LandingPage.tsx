@@ -15,9 +15,7 @@ const Footer = lazy(() => loadBelowFold().then((m) => ({ default: m.Footer })))
  * prototype's order: header, hero, how it works (with the animation), example
  * object, trust and data, price, FAQ, final call to action, footer.
  *
- * Loaded as its own chunk. The hero has no animation and no Supabase; the
- * blocks below it come in a second chunk right after, so the first screen
- * paints sooner on slow phones.
+ * The preview loads its WebGL scene independently of the page content.
  */
 export function LandingPage() {
   const { copy, locale } = useLandingCopy()
@@ -26,7 +24,7 @@ export function LandingPage() {
   const [signedIn] = useState(hasStoredSession)
 
   return (
-    <div className="lp">
+    <div className="lp bp-ink">
       <header className="nav">
         <div className="in">
           <a className="logo" href="#top" aria-label={n.home}>

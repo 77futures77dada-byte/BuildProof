@@ -8,16 +8,17 @@ import type { SiteLoopLang } from './siteLoopText'
 interface SiteLoopProps {
   /** Language of the copy inside the scene (defaults to English). */
   lang?: SiteLoopLang
+  mode?: string
   className?: string
 }
 
 /**
- * Landing hero animation: a 15 s seamless loop of a crew installing windows,
- * photographing the result and the report card reaching 100%.
+ * Apartment block animation: a 15 s seamless loop of a crew installing windows,
+ * photographing the result and sending a 75% report for review.
  *
  * Plays on its own and pauses while scrolled out of view. With reduced motion
  * it starts paused on a single still frame; the Pause / Play button lets
- * anyone stop or start it, and the scrubber is hidden on screens ≤ 640 px.
+ * anyone stop or start it. The scrubber also works while paused.
  */
 /** Seconds with the language's decimal separator and unit (one formatter per language). */
 const SECONDS = new Map<string, Intl.NumberFormat>()
@@ -30,7 +31,7 @@ function secondsFmt(lang: string): Intl.NumberFormat {
   return f
 }
 
-export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
+export function SiteLoop({ lang = 'en', className = '', mode }: SiteLoopProps) {
   const text = siteLoopText(lang)
   const svgRef = useRef<SVGSVGElement>(null)
   const sceneRef = useRef<SiteLoopScene | null>(null)
@@ -87,7 +88,7 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
       scene.destroy()
       sceneRef.current = null
     }
-  }, [text])
+  }, [text, mode])
 
   useEffect(() => {
     if (reducedMotion && pausedByViewer === null) drawStill(STILL_FRAME)
@@ -111,7 +112,7 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
 
   return (
     <div className={`site-loop ${className}`}>
-      <div className="overflow-hidden rounded-card border border-inverse-line bg-[var(--illu-plan)] leading-[0]">
+      <div className="f3-screen">
         <svg
           ref={svgRef}
           viewBox="0 0 1280 720"
@@ -120,26 +121,7 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
           aria-label={text.ariaLabel}
           className="block h-auto w-full"
         >
-          <defs>
-            <linearGradient id="site-loop-sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--loop-navy)" />
-              <stop offset="1" stopColor="var(--loop-sky-bottom)" />
-            </linearGradient>
-            <linearGradient id="site-loop-ground" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--loop-ground-top)" />
-              <stop offset="1" stopColor="var(--loop-ground-bottom)" />
-            </linearGradient>
-            <pattern id="site-loop-grid" width="64" height="64" patternUnits="userSpaceOnUse">
-              <path d="M64 0H0V64" fill="none" stroke="var(--loop-line)" strokeOpacity=".08" />
-            </pattern>
-            <pattern id="site-loop-gravel" width="23" height="15" patternUnits="userSpaceOnUse">
-              <circle cx="4" cy="4" r="1.3" fill="var(--loop-line)" fillOpacity=".2" />
-              <circle cx="16" cy="10" r="1" fill="var(--loop-line)" fillOpacity=".15" />
-            </pattern>
-          </defs>
-
-          <rect width="1280" height="720" fill="url(#site-loop-sky)" />
-          <rect width="1280" height="610" fill="url(#site-loop-grid)" />
+          <rect width="1280" height="720" fill="var(--loop-navy)" />
           <g data-layer="clouds" fill="var(--loop-cloud)" opacity=".09">
             <ellipse cx="260" cy="110" rx="150" ry="26" />
             <ellipse cx="360" cy="96" rx="90" ry="22" />
@@ -147,13 +129,14 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
             <ellipse cx="1010" cy="92" rx="100" ry="20" />
             <ellipse cx="1180" cy="250" rx="120" ry="18" />
           </g>
-          <g fill="var(--loop-silhouette)" opacity=".9">
-            <rect x="20" y="470" width="86" height="140" />
-            <rect x="112" y="505" width="64" height="105" />
-            <rect x="1075" y="450" width="70" height="160" />
-            <rect x="1150" y="490" width="110" height="120" />
-          </g>
-
+          {/* Opposite stairwell, six storeys behind the installation deck. */}
+          {[0,1,2,3,4,5].map(level => <g key={level} transform={'translate(0 ' + (272 + level * 57) + ')'}>
+            <rect x="1010" y="0" width="270" height="56" fill="var(--loop-silhouette)"/>
+            {[1040,1116,1192].map(x => <g key={x}>
+              <rect x={x} y="12" width="44" height="32" fill="var(--loop-shed)"/>
+              <path d={'M'+ (x+22) +' 12v32'} stroke="var(--loop-frame-light)" strokeWidth="2"/>
+            </g>)}
+          </g>)}
           <g data-layer="crane" stroke="var(--loop-line)" strokeOpacity=".4" fill="none" strokeWidth="1" />
           <g data-layer="hook" stroke="var(--loop-line)" strokeOpacity=".55" fill="none" strokeWidth="1">
             <line x1="540" y1="164" x2="540" y2="320" />
@@ -161,17 +144,22 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
             <rect x="518" y="330" width="44" height="14" fill="var(--loop-wall-dark)" />
           </g>
 
-          <rect y="610" width="1280" height="110" fill="url(#site-loop-ground)" />
-          <rect y="610" width="1280" height="110" fill="url(#site-loop-gravel)" />
+          <rect y="610" width="1280" height="110" fill="var(--loop-ground-top)" />
           <line x1="0" y1="610" x2="1280" y2="610" stroke="var(--loop-line)" strokeOpacity=".5" />
+          {/* Raised work deck, rear guardrails and the slab below the crew. */}
+          <path d="M0 529H604M0 569H604M1026 529H1280M1026 569H1280" stroke="var(--loop-vest-orange)" strokeWidth="5"/>
+          {[12,142,272,402,532,602,1030,1150,1270].map(x =>
+            <path key={x} d={'M'+x+' 526v84'} stroke="var(--loop-steel)" strokeWidth="6"/>)}
+          <rect y="694" width="1280" height="26" fill="var(--loop-shed)"/>
+          <path d="M0 694H1280" strokeWidth="8" stroke="var(--loop-hardhat)" strokeDasharray="48 12"/>
+          {[45,245,445,645,845,1045,1245].map(x =>
+            <path key={x} d={'M'+x+' 699v21m-42 0l42-21 42 21'} stroke="var(--loop-slab)" fill="none" strokeWidth="6"/>)}
 
           {/* window rack and crate */}
           <g>
             <rect x="38" y="568" width="72" height="42" fill="var(--loop-shed)" stroke="var(--loop-line)" strokeOpacity=".6" />
             <line x1="38" y1="589" x2="110" y2="589" stroke="var(--loop-line)" strokeOpacity=".35" />
-            <text x="74" y="583" textAnchor="middle" className="t-mono" fontSize="9" fill="var(--loop-frame-light)" letterSpacing=".8">
-              {text.crate}
-            </text>
+            <path d="M56 575v8m36-8v8m-14-4v-8" stroke="var(--loop-paper)" strokeWidth="3"/>
             <rect x="120" y="596" width="140" height="8" fill="var(--loop-slab)" />
             <rect x="122" y="548" width="4" height="48" fill="var(--loop-steel)" />
             <rect x="254" y="548" width="4" height="48" fill="var(--loop-steel)" />
@@ -192,18 +180,14 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
             <rect x="604" y="598" width="422" height="14" fill="var(--loop-slab)" />
             <rect x="620" y="470" width="390" height="128" fill="var(--loop-wall-dark)" stroke="var(--loop-line)" strokeOpacity=".7" strokeWidth="1" />
             <rect x="620" y="340" width="390" height="130" fill="var(--loop-wall-mid)" stroke="var(--loop-line)" strokeOpacity=".7" strokeWidth="1" />
-            <polygon points="598,342 815,236 1032,342" fill="var(--loop-roof)" stroke="var(--loop-line)" strokeOpacity=".85" strokeWidth="1" />
-            <g stroke="var(--loop-line)" strokeOpacity=".25">
-              <line x1="640" y1="326" x2="990" y2="326" />
-              <line x1="680" y1="304" x2="950" y2="304" />
-              <line x1="720" y1="282" x2="910" y2="282" />
-              <line x1="760" y1="260" x2="870" y2="260" />
-            </g>
-            <rect x="930" y="262" width="24" height="52" fill="var(--loop-shed)" stroke="var(--loop-line)" strokeOpacity=".6" />
+            <rect x="620" y="210" width="390" height="130" fill="var(--loop-wall-mid)"/>
+            {[620,735,856,997].map(x => <rect key={x} x={x} y="210" width="13" height="130" fill="var(--loop-slab)"/>)}
+            {[645,780,915].map(x => <rect key={x} x={x} y="238" width="70" height="68" fill="var(--loop-opening)"/>)}
+            {[200,330,464].map(y => <rect key={y} x="606" y={y} width="418" height="12" fill="var(--loop-slab)"/>)}
+            <path d="M610 200v-34h412v34m-310 0v-34m103 34v-34m104 34v-34" stroke="var(--loop-vest-orange)" fill="none" strokeWidth="5"/>
             <g data-layer="win2" />
             <g data-layer="openings" />
-            <rect x="835" y="520" width="50" height="78" fill="var(--loop-door)" stroke="var(--loop-text-soft)" strokeOpacity=".7" strokeWidth="1" />
-            <circle cx="875" cy="562" r="2.5" fill="var(--loop-hardhat)" />
+            <rect x="820" y="500" width="70" height="60" fill="var(--loop-opening)"/>
           </g>
 
           <g data-layer="panesBack" />
@@ -214,12 +198,12 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
         </svg>
       </div>
 
-      <div className="mt-3 flex items-center gap-3 font-mono text-body">
+      <div className="f3-playback">
         <button
           type="button"
           onClick={() => setPausedByViewer(!paused)}
           aria-pressed={paused}
-          className="min-h-12 shrink-0 rounded-control border border-current px-4"
+          className="f3-loop-control"
         >
           {paused ? text.play : text.pause}
         </button>
@@ -231,13 +215,13 @@ export function SiteLoop({ lang = 'en', className = '' }: SiteLoopProps) {
           step={0.01}
           defaultValue={0}
           aria-label={text.timeLabel}
-          className="min-h-12 min-w-0 flex-1 accent-current max-[640px]:hidden"
+          className="f3-scrub"
           onInput={(e) => {
             setPausedByViewer(true)
             drawStill(Number(e.currentTarget.value))
           }}
         />
-        <output ref={clockRef} className="w-14 text-right max-[640px]:hidden">
+        <output ref={clockRef} className="f3-clock">
           0.0 s
         </output>
       </div>

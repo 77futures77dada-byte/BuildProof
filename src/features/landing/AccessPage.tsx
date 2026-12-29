@@ -67,7 +67,7 @@ export function AccessPage() {
   }
 
   return (
-    <div className="lp">
+    <div className="lp bp-ink">
       <header className="nav">
         <div className="in">
           <Link className="logo" to="/" aria-label={copy.nav.home}>

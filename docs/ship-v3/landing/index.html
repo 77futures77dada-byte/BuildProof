@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BuildProof · Публичные страницы</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;background:#f7f7f2;color:#192526;font:17px/1.45 Arial,sans-serif}
+header,form,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{margin:18px 3vw;justify-content:space-between}
+h1{font-size:23px;margin:0}
+form{gap:9px}
+select,a,button{color:#144f9c;border:1px solid #677b80;background:white;padding:10px 12px;font:inherit;border-radius:3px}
+a{text-decoration:none;display:inline-block}
+button{cursor:pointer}
+button[aria-pressed=true]{color:white;background:#144f9c}
+main{overflow:auto;display:flex;padding:16px 3vw;gap:20px;align-items:flex-start}
+figure{margin:0;width:min(var(--width),calc(47vw - 10px));min-width:min(var(--width),360px);flex-shrink:0}
+main[data-actual=true] figure{width:var(--width)}
+figure:first-child{margin-left:auto}
+figure:last-child{margin-right:auto}
+img{width:100%;height:auto;display:block;border:1px solid #c3cccb}
+figcaption{font-size:20px;margin-bottom:12px}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #144f9c;outline-offset:3px}
+nav{margin:0 3vw 24px}
+@media(max-width:720px){main{flex-direction:column;align-items:center}figure{min-width:0;width:min(var(--width),100%);margin:auto}main[data-actual=true]{align-items:flex-start}}
+</style>
+<header><h1>BuildProof · Публичные страницы</h1>
+<form>
+<select id="screen" aria-label="Страница"><option value="home" selected>Главная</option><option value="crew">Монтаж окон</option><option value="access">Заявка</option><option value="login">Вход</option><option value="code">Код входа</option><option value="invite">Приглашение</option><option value="terms">Условия</option><option value="privacy">Конфиденциальность</option><option value="dpa">Обработка данных</option><option value="contact">Контакты</option></select>
+<select id="theme" aria-label="Тема"><option value="light">Светлая</option><option value="dark">Тёмная</option></select>
+<select id="size" aria-label="Ширина"><option>390</option><option>360</option><option>1440</option></select>
+<button type="button" aria-pressed="false">Масштаб 1:1</button></form></header>
+<main><figure><figcaption>Было · main</figcaption><img alt="До изменений"></figure>
+<figure><figcaption>Стало · v3</figcaption><img alt="С новым оформлением"></figure></main>
+<nav><a id="before">Открыть исходный снимок</a><a id="after">Открыть новый снимок</a></nav>
+<script>
+const main=document.querySelector('main'), btn=document.querySelector('button')
+document.querySelector('#screen').add(new Option('Цена','price'))
+document.querySelector('#screen').add(new Option('Тариф','tariff'))
+document.querySelector('#screen').add(new Option('Ввод кода','enter'))
+document.querySelector('#screen').add(new Option('Сброс доступа','reset'))
+function draw(){
+ const [name,theme,size]=Array.from(document.querySelectorAll('select'),el=>el.value)
+ main.style.setProperty('--width',size+'px')
+ document.querySelectorAll('img').forEach((img,i)=>{
+  const which=i?'after':'before'
+  const src=which+'/'+[name,'ru',theme,size].join('-')+'.webp'
+  document.getElementById(which).href=src
+  img.src=src
+ })
+}
+document.querySelector('form').onchange=draw
+btn.onclick=()=>{main.dataset.actual=main.dataset.actual!=='true';btn.setAttribute('aria-pressed',main.dataset.actual)}
+draw()
+</script>
+</html>

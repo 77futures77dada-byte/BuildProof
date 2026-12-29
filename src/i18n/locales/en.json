@@ -464,7 +464,7 @@
     "capNote": "cap {{eur}}\u00a0€",
     "dayRule": "A site is billed per day ({{price}}\u00a0€ ÷ {{divisor}} a day while it is active), capped at {{cap}}\u00a0€ a month.",
     "dayExample": "Example: 1 site for a whole {{days}}-day month: {{price}}\u00a0€ ÷ {{divisor}} × {{days}} = {{eur}}\u00a0€ + VAT.",
-    "dayNote": "The table above is for a 30-day month. A day counts if the site was active for any part of it."
+    "dayNote": "We divide by the number of calendar days in the month. A day counts if the site was active for any part of it."
   },
   "onboarding": {
     "title": "Your company was not set up",

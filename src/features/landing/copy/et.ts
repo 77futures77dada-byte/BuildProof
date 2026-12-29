@@ -7,7 +7,7 @@
  * screen); a native proofread before launch is still welcome.
  */
 
-import { PRICING, monthlyPriceEur, proratedPriceEur } from '../../../config/pricing'
+import { billingDays, PRICING, monthlyPriceEur, proratedPriceEur } from '../../../config/pricing'
 import { REVIEW_THRESHOLD } from '../demoObjects'
 import type { CopyItem, FaqItem, LandingCopy } from './ru'
 
@@ -27,14 +27,14 @@ export const et: LandingCopy = {
     cta: `Alusta — ${P.trialDays} päeva tasuta`,
   },
   hero: {
-    title: 'Lõpetage brigadiride läbihelistamine. Vaadake kõigi objektide käiku fotode ja aruannete järgi.',
+    title: "Lõpetage brigadiride läbihelistamine.",
     subLead: 'Töölised saadavad fotod isikliku lingi kaudu.',
     subStrong: 'Te näete, mis on vastu võetud ja mis ootab kontrolli.',
     subTail: 'Töölistele tasuta.',
     ctaMain: `Alusta — ${P.trialDays} päeva tasuta`,
     ctaExample: 'Vaata objekti 30 sekundiga',
     trustStrong: `${P.trialDays} päeva tasuta`,
-    trust: ` · ilma kaardita · edasi alates ${P.perObjectEur}${nbsp}€ objekti${nbsp}kohta, kokku mitte üle ${P.capEur}${nbsp}€ + km`,
+    trust: ` · ilma kaardita. Edasi ${P.perObjectEur}${nbsp}€ objekti kohta kuus, kokku kuni ${P.capEur}${nbsp}€ kuus + km.`,
     demoTag: 'Demoobjekt',
     shotAlt: 'Rakenduse kuvatõmmis demoobjektist „Tartu, Vaksali 12 · korteriremont“: 44% valmis, aruanne täna, nupp „Sulge kiire probleem“; laial ekraanil ka 3D-mudel ja seitse etappi protsentidega',
     shotCaption: '„Tartu, Vaksali 12“ — kuvatõmmis rakendusest. Objekt, inimesed ja andmed on välja mõeldud.',
@@ -69,7 +69,7 @@ export const et: LandingCopy = {
     listAlt: 'Rakenduse kuvatõmmis objektide nimekirjast: üleval „Vajab tähelepanu“ — 1 kiire probleem objektil „Tartu, Vaksali 12“ ja 2 avatud probleemi objektil „Ladu, Rae“, allpool neli käimasolevat objekti valmiduse ja viimase aruandega',
     listCaption: 'Teie objektide nimekiri: kõigepealt see, mis vajab tähelepanu, siis iga käimasolev objekt koos valmidusega.',
     loopTitle: 'Animatsioon: töölised pildistavad akent, etapp uueneb',
-    loopCaption: 'Nii näeb üks aruanne objektil välja: foto, aruande kaart, etapp kasvab. 15 sekundit, siis kordub.',
+    loopCaption: "Näide. Akendest oli arvestatud 40%. Brigaad teatas 75%. Foto ootab kontrolli. Animatsioon kordub iga 15 sekundi järel.",
     loopLoading: 'Animatsiooni laaditakse…',
   },
   firstDay: {
@@ -178,8 +178,8 @@ export const et: LandingCopy = {
     capRow: `${P.capFromObjects} või rohkem (kuni ${P.capMaxObjects} objekti ja ${P.capStorageGb} GB; rohkem — kirjutage meile, lepime kokku)`,
     invoice: `Pärast prooviperioodi saadame arve: ${P.perObjectEur}\u00a0€ objekti kohta kuus, kuni ${P.capEur}\u00a0€ + km. Üks arve kuus, tasumine pangaülekandega.`,
     exampleEyebrow: 'Näide',
-    exampleTitle: `Vannitoa remont, 3 nädalat ≈ ${Math.round(proratedPriceEur(exampleDays))}\u00a0€`,
-    exampleMath: `${exampleDays} päeva × ${P.perObjectEur}\u00a0€ ÷ ${P.daysPerMonth}, lisandub km.`,
+    exampleTitle: `Vannitoa remont, 3 nädalat · ${proratedPriceEur(exampleDays).toLocaleString('et', {minimumFractionDigits: 2, maximumFractionDigits: 2})}\u00a0€`,
+    exampleMath: `${exampleDays} päeva × ${P.perObjectEur}\u00a0€ ÷ ${billingDays()}, lisandub km.`,
     included: [
       `Kuni ${P.includedManagers} omanikku ja brigadiri`,
       'Töölised isiklike linkidega, piiranguta',

@@ -5,18 +5,9 @@ import { AppLoading } from '../components/AppLoading'
 import { buttonClass, cx, MonoNums, NetBar } from '../components/ui'
 import { useAuth } from '../hooks/useAuth'
 import { founderName, legalContact } from '../lib/emailGate'
-import { PRICING, priceTable, proratedPriceEur } from '../config/pricing'
+import { billingDays, PRICING, priceTable, proratedPriceEur } from '../config/pricing'
 import { AccountSummary, ReadOnlyBanner, TrialEndingBanner } from '../components/AccountBanners'
 
-/**
- * 03 §4.6 «Тариф» (gc only): only the owner's decisions — price, the table with
- * the cap row, the trial, «оплаты в приложении нет». The billing-days rule
- * waits for K19; `tariff.included` / `tariff.invoice` are not shown. Main
- * action «Написать о продолжении» only when legal.ts has an e-mail; «К
- * объектам» is always there. Without a contact the cap row does not promise
- * «по договорённости».
- */
-/** 29.97 → «29,97» (ru/et) or «29.97» (en). */
 function eur(value: number, lang: string): string {
   return new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)
 }
@@ -25,6 +16,7 @@ export function Tariff() {
   const { t, i18n } = useTranslation()
   const { profile } = useAuth()
   const p = PRICING
+  const days = billingDays()
   const { email } = legalContact()
 
   if (!profile) return <AppLoading />
@@ -68,13 +60,13 @@ export function Tariff() {
 
         <div className="flex flex-col gap-4">
           <p className="m-0 text-body text-fg">{t('tariff.trial', { count: p.trialDays })}</p>
-          {/* the server bills per calendar day (docs/contracts/billing.md): say so, with a 31-day month (persona audit 2.2) */}
+          {/* the server bills per calendar day (docs/contracts/billing.md): say so, with the current month (persona audit 2.2) */}
           <div data-tariff-days className="flex flex-col gap-2">
-            <p className="m-0 text-body text-fg">{t('tariff.dayRule', { price: p.perObjectEur, divisor: p.daysPerMonth, cap: p.capEur })}</p>
+            <p className="m-0 text-body text-fg">{t('tariff.dayRule', { price: p.perObjectEur, divisor: days, cap: p.capEur })}</p>
             <p className="m-0 text-body text-fg">
               <MonoNums text={t('tariff.dayExample', {
-                price: p.perObjectEur, divisor: p.daysPerMonth, days: 31,
-                eur: eur(proratedPriceEur(31), i18n.language),
+                price: p.perObjectEur, divisor: days, days,
+                eur: eur(proratedPriceEur(days, days), i18n.language),
               })} />
             </p>
             <p className="m-0 text-body text-fg">{t('tariff.dayNote')}</p>

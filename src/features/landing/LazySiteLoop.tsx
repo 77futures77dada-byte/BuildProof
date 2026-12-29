@@ -4,7 +4,7 @@ import type { Locale } from '../../i18n'
 const SiteLoop = lazy(() => import('../../components/SiteLoop').then((m) => ({ default: m.SiteLoop })))
 
 /** Start fetching the animation chunk this far before the box scrolls into view. */
-const PRELOAD_MARGIN = '600px 0px'
+const PRELOAD_MARGIN = '40px 0px'
 
 /**
  * The SiteLoop animation, loaded only when its box nears the viewport. Until
@@ -13,6 +13,16 @@ const PRELOAD_MARGIN = '600px 0px'
  * and reduced motion are handled by SiteLoop itself.
  */
 export function LazySiteLoop({ locale, loadingLabel }: { locale: Locale; loadingLabel: string }) {
+  const [mode, setMode] = useState('')
+  useEffect(() => {
+    const system = matchMedia('(prefers-color-scheme: dark)')
+    const sync = () => setMode(document.documentElement.dataset.theme ?? (system.matches ? 'dark' : 'light'))
+    const observer = new MutationObserver(sync)
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+    system.addEventListener('change', sync)
+    sync()
+    return () => { observer.disconnect(); system.removeEventListener('change', sync) }
+  }, [])
   const boxRef = useRef<HTMLDivElement>(null)
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined')
 
@@ -43,7 +53,7 @@ export function LazySiteLoop({ locale, loadingLabel }: { locale: Locale; loading
     <div ref={boxRef} className="loopbox">
       {near ? (
         <Suspense fallback={poster}>
-          <SiteLoop lang={locale} />
+          <SiteLoop lang={locale} mode={mode} />
         </Suspense>
       ) : (
         poster

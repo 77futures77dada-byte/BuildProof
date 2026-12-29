@@ -8,7 +8,7 @@
    product; dark by system or data-theme). The landing rewrite replaces these
    local aliases with the token names. */
 .lp {
-  --ink: var(--fg); --ink-2: var(--muted-strong); --paper: var(--bg); --surface: var(--surface); --line: var(--line);
+  --ink: var(--fg); --ink-2: var(--muted-strong); --paper: var(--bg);
   --yellow: var(--accent); --yellow-ink: var(--on-accent);
   --ok: var(--ok-ink); --warn: var(--pending-ink); --bad: var(--stale-ink);
   --ok-bg: color-mix(in srgb, var(--ok-ink) 12%, var(--bg)); --bad-bg: color-mix(in srgb, var(--stale-ink) 10%, var(--bg));
@@ -365,4 +365,94 @@ html:has(.lp) { scroll-behavior: smooth; }
   .lp .hero-visual .anim { grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); grid-template-rows: auto 1fr; column-gap: 24px; align-items: start; }
   .lp .hero-visual .anim svg { grid-row: 1 / span 2; max-width: 260px; }
   .lp .hero-visual .anim-stages { flex-direction: column; gap: 8px; }
+}
+
+.lp.bp-ink {
+  --night: var(--surface);
+  --night-text: var(--fg);
+  --night-muted: var(--muted-strong);
+  --inverse-bg: var(--surface);
+  --inverse-deep: var(--bg);
+  --inverse-fg: var(--fg);
+  --inverse-muted: var(--muted);
+  --inverse-line: var(--line-strong);
+  --inverse-field: var(--bg);
+  --inverse-warn: var(--stale-ink);
+}
+.lp .eyebrow, .lp .step .who, .lp .demo-tag { text-transform:none; letter-spacing:0; color:var(--link); font-family:var(--font-sans) }
+.lp .demo-tag { background:var(--ink-mark); color:var(--mark-fg); border:none; padding:4px 8px; font-weight:500 }
+.lp .nav .in { min-height:68px; height:auto }
+.lp .logo { letter-spacing:-.04em }
+.lp .lang { border:none }
+.lp .lang button[aria-pressed=true] { color:var(--link); background:var(--ink-tint) }
+.lp .btn { border-radius:3px; padding-inline:16px }
+.lp .btn-ghost { border-color:transparent; color:var(--link) }
+.lp .hero { padding-block:24px 12px }
+.lp .hero > .in { align-items:center; gap:18px }
+.lp .hero-copy { gap:12px }
+.lp h1 { font-size:clamp(34px,4.2vw,60px); line-height:1.07; letter-spacing:-.04em }
+.lp h2 { letter-spacing:-.03em }
+.lp .trust { border-top:1px solid var(--line); padding-top:16px; font-family:var(--font-sans); font-weight:400; color:var(--fg); font-size:18px }
+.lp .trust b { color:var(--link) }
+.lp .byline { display:inline-flex; align-items:center; min-height:48px; color:var(--link); text-underline-offset:4px }
+.lp .ctas { gap:4px }
+.lp .building { display:grid; justify-items:center; margin:0; min-width:0 }
+.lp .building-image { width:min(100%,520px); aspect-ratio:1; position:relative }
+.lp .building-image :is(picture,img,canvas) { width:100%; height:100%; position:absolute; inset:0; object-fit:contain }
+.lp .building-image[data-live=true] canvas { cursor:pointer; touch-action:manipulation }
+.lp .building-image[data-live=true] picture { visibility:hidden }
+.lp .building figcaption { font-size:17px; color:var(--muted) }
+.lp .levels { display:flex; flex-wrap:wrap; gap:4px; min-height:48px; margin-block:12px }
+.lp .levels button { min-width:48px; min-height:48px; background:var(--surface); border:1px solid var(--line-strong); border-radius:3px; cursor:pointer }
+.lp .levels button[aria-pressed=true] { background:var(--accent); color:var(--on-accent); border-color:var(--accent) }
+.lp .hero .interface-demo { display:block; border-top:1px solid var(--line); margin-top:16px }
+.lp .interface-demo summary { cursor:pointer; padding-block:14px; color:var(--link); font-weight:500 }
+.lp .interface-grid, .lp .crew-demo { display:grid; gap:28px; margin-block:20px; align-items:start }
+.lp .app-dark { display:none }
+:root[data-theme=dark] .lp .app-dark {display:block}
+:root[data-theme=dark] .lp .app-light {display:none}
+@media (prefers-color-scheme:dark) {
+ :root:not([data-theme=light]) .lp .app-dark {display:block}
+ :root:not([data-theme=light]) .lp .app-light {display:none}
+}
+.lp .sec { padding-block:clamp(36px,5vw,70px) }
+.lp .card, .lp .card.no { border:0; border-top:1px solid var(--line); padding:18px 0; border-radius:0; background:transparent }
+.lp .card.wide::before { display:none }
+.lp .loopbox { padding:0; margin-top:0; background:transparent; border:0 }
+.lp .loopcap { font-family:var(--font-sans); font-weight:400 }
+.lp .f3-playback { display:flex; align-items:center; gap:12px; margin-block:8px }
+.lp .f3-loop-control { min-height:48px; border:1px solid var(--line-strong); padding-inline:14px; border-radius:3px; cursor:pointer }
+.lp .f3-scrub { accent-color:var(--link); min-width:0; flex:1; height:48px }
+.lp .f3-clock { width:88px; text-align:right; font:400 17px var(--mono) }
+.lp .f3-screen { overflow:hidden }
+.lp .crew-demo .steps { grid-template-columns:1fr }
+.lp .step { border-top-color:var(--line) }
+.lp .final { border-top:1px solid var(--line) }
+.lp .access { padding-block:clamp(24px,4vw,60px); background:var(--bg) }
+.lp .access .in { max-width:760px }
+.lp .access h1 { font-size:clamp(32px,3vw,44px) }
+.lp .signup input { background:var(--surface) }
+.lp .signup label,.lp .signup .hint { font-family:var(--font-sans) }
+@media(min-width:900px){
+ .lp .hero > .in { grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:5% }
+ .lp .hero-copy { gap:18px }
+ .lp .sub { font-size:clamp(19px,1.55vw,24px) }
+ .lp .interface-grid,.lp .crew-demo { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:5% }
+ .lp .crew-demo .loopfig { position:sticky; top:88px }
+ .lp .hero .ctas { display:flex; flex-wrap:wrap }
+}
+@media(max-width:480px){
+ .lp .hero-copy { gap:6px }
+ .lp .sub { font-size:18px }
+ .lp .trust { margin-top:6px; padding-top:12px; font-size:17px }
+ .lp .levels { gap:2px }
+ .lp .hero .ctas { gap:0 }
+ .lp .building-image { width:min(100%,310px) }
+}
+
+.lp.bp-ink { font-weight:400 }
+.lp .sub, .lp .byline { font-weight:400 }
+.lp .hero .btn-main svg { flex:none }
+@media(max-width:899px){
+ .lp .building figcaption { grid-row:1; margin-bottom:8px }
 }
