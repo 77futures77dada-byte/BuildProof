@@ -9,7 +9,7 @@ const month = new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Tallinn' }).fo
 const days = new Date(Date.UTC(+month[0], +month[1], 0)).getUTCDate()
 const browser = await chromium.launch({executablePath: await findChrome()})
 try {
- for(const [which,port] of [['before',5210],['after',5211]]) {
+ for(const [which,port] of (process.env.AFTER ? [['after',Number(process.env.APP_PORT || 5211)]] : [['before',5210],['after',5211]])) {
   for(const theme of ['light','dark']){
    const base = 'http://127.0.0.1:'+port
    const ctx = await browser.newContext({locale:'ru',colorScheme:theme,reducedMotion:'reduce'})
@@ -31,7 +31,8 @@ try {
       if(name==='tariff') assert.ok(value.includes('29,00'),value)
       else {
         assert.ok(value.includes((29*21/days).toFixed(2).replace('.',',')),value)
-        assert.equal(await p.locator('.levels button').count(),0)
+        await p.locator('.levels button').first().click()
+        await p.waitForFunction(() => document.querySelectorAll('.levels button').length === 0)
         await p.locator('.building-image img:visible').first().evaluate(n=>n.decode())
       }
     }

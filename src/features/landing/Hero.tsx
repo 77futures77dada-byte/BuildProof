@@ -20,16 +20,16 @@ function Preview({ locale }: { locale: Locale }) {
   const [selected, select] = useState<string | null>(null)
   const [live, setLive] = useState<{scene: Scene; block: Block} | null>(null)
   const [soon, floor, alt] = labels[locale]
+  const [requested, request] = useState(false)
+  const [unavailable, setUnavailable] = useState(false)
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
   const theme = activeShotTheme()
   useEffect(() => {
     const canvas = ref.current!
-    if (navigator.hardwareConcurrency <= 2 || !window.IntersectionObserver) return
+    if (!requested || saveData) return
     const controller = new AbortController()
     let scene: Scene | undefined
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      observer.disconnect()
-      void Promise.all([import('./preview/scene'), import('./preview/model')]).then(async ([mod, { preview }]) => {
+    void Promise.all([import('./preview/scene'), import('./preview/model')]).then(async ([mod, { preview }]) => {
         if (controller.signal.aborted) return
         scene = await mod.createScene(canvas, id => {
           const key = id.split('-').slice(0, 2).join('-')
@@ -38,11 +38,9 @@ function Preview({ locale }: { locale: Locale }) {
         if (controller.signal.aborted) return scene.dispose()
         scene.update(preview, null)
         setLive({scene,block:preview})
-      }).catch(() => { /* Keep the pre-rendered building if WebGL or the module is unavailable. */ })
-    })
-    observer.observe(canvas)
-    return () => { observer.disconnect(); controller.abort(); scene?.dispose() }
-  }, [])
+      }).catch(() => { if (!controller.signal.aborted) setUnavailable(true) })
+    return () => { controller.abort(); scene?.dispose() }
+  }, [requested, saveData])
   useEffect(() => { live?.scene.update(live.block, selected) }, [live, selected])
   return <figure className="building" onKeyDown={e => { if (e.key === 'Escape') select(null) }}>
     <div className="building-image" data-live={!!live}>
@@ -55,10 +53,10 @@ function Preview({ locale }: { locale: Locale }) {
     </div>
     <figcaption><span className="demo-tag">{soon}</span> {alt}</figcaption>
     <div className="levels" role="group" aria-label={floor}>
-      {live && [1,2,3,4,5,6].map(n => {
+      {!unavailable && !saveData && [1,2,3,4,5,6].map(n => {
         const key = (selected?.[0] ?? 'A') + '-' + n
         return <button type="button" key={n} aria-label={floor + ' ' + n} aria-pressed={selected === key}
-          onClick={() => select(selected === key ? null : key)}>{n}</button>
+          onClick={() => { request(true); select(selected === key ? null : key) }}>{n}</button>
       })}
     </div>
   </figure>
@@ -75,7 +73,7 @@ export function Hero({ copy, locale }: { copy: LandingCopy; locale: Locale }) {
           <p className="trust"><b>{h.trustStrong}</b>{h.trust}</p>
           {FOUNDER && <a className="byline" href="#founder">{labels[locale][4]} · {FOUNDER.name}</a>}
           <div className="ctas">
-            <Link className="btn btn-main" to="/access">{h.ctaMain}<ArrowRightIcon /></Link>
+            <Link className="btn btn-main" to="/access">{copy.nav.cta}<ArrowRightIcon /></Link>
             <a className="btn btn-ghost" href="#object">{h.ctaExample}</a>
           </div>
         </div>

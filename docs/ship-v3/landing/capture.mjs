@@ -90,10 +90,10 @@ async function shot(which,port,width,theme,locale) {
    if(codes)assert.equal(await page.locator('input[type=password]').count(),0)
    if(name==='home'&&which==='after'){
     await page.locator('.building').scrollIntoViewIfNeeded()
-    await page.waitForSelector('[data-live=true]')
     await page.evaluate(()=>window.scrollTo(0,0))
     await save(name)
     await page.locator('.levels button').nth(3).click()
+    await page.waitForSelector('[data-live=true]')
     await page.waitForSelector('.levels button[aria-pressed=true]')
     if(locale==='ru')await save('floor')
     await page.locator('.loopfig').evaluate(n=>n.scrollIntoView({block:'center'}))

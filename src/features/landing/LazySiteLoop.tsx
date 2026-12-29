@@ -4,7 +4,7 @@ import type { Locale } from '../../i18n'
 const SiteLoop = lazy(() => import('../../components/SiteLoop').then((m) => ({ default: m.SiteLoop })))
 
 /** Start fetching the animation chunk this far before the box scrolls into view. */
-const PRELOAD_MARGIN = '40px 0px'
+const PRELOAD_MARGIN = '240px 0px'
 
 /**
  * The SiteLoop animation, loaded only when its box nears the viewport. Until
@@ -44,7 +44,7 @@ export function LazySiteLoop({ locale, loadingLabel }: { locale: Locale; loading
 
   const poster = (
     <div aria-hidden="true">
-      <img className="poster" src="/landing/site-loop-poster.jpg" width={1280} height={720} alt="" loading="lazy" decoding="async" />
+      <img className="poster" src={near ? "/landing/site-loop-poster.jpg" : undefined} width={1280} height={720} alt="" loading="lazy" decoding="async" />
       <div className="poster-bar">{loadingLabel}</div>
     </div>
   )

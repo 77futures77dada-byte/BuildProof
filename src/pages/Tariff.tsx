@@ -23,7 +23,7 @@ export function Tariff() {
   if (profile.role !== 'gc') return <Navigate to="/dashboard" replace />
 
   return (
-    <div className="min-h-svh bg-page text-fg">
+    <div className="bp-ink min-h-svh bg-page text-fg">
       <AppHeader />
 
       <main className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-6 lg:grid lg:grid-cols-[560px_1fr] lg:items-start lg:gap-10">

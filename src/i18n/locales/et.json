@@ -464,7 +464,7 @@
     "capNote": "ülempiir {{eur}}\u00a0€",
     "dayRule": "Objekti hind arvestatakse päevade kaupa ({{price}}\u00a0€ ÷ {{divisor}} päevas, kui objekt on töös), ülempiir {{cap}}\u00a0€ kuus.",
     "dayExample": "Näide: 1 objekt terve {{days}}-päevase kuu — {{price}}\u00a0€ ÷ {{divisor}} × {{days}} = {{eur}}\u00a0€ + km.",
-    "dayNote": "Hind sõltub kuu kalendripäevade arvust. Arvesse läheb ka osaline tööpäev."
+    "dayNote": "Hind sõltub kuu kalendripäevade arvust. Päev läheb arvesse ka siis, kui objekt oli aktiivne ainult osa päevast."
   },
   "onboarding": {
     "title": "Ettevõtet ei seadistatud",
