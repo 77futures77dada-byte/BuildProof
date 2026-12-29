@@ -44,3 +44,14 @@ describe('theme default by role', () => {
     expect(effectivePref(null, 'worker')).toBe('light')
   })
 })
+
+describe('public link defaults', () => {
+  for (const path of ['/c', '/c/', '/w']) {
+    it('uses light on ' + path + ' unless the user chose a theme', () => {
+      expect(effectivePref(null, 'gc', path)).toBe('light')
+      expect(effectivePref(null, null, path)).toBe('light')
+      expect(effectivePref('dark', 'client', path)).toBe('dark')
+      expect(effectivePref('system', 'client', path)).toBe('system')
+    })
+  }
+})

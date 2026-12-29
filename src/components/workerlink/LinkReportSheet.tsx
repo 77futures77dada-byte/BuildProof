@@ -284,6 +284,7 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
     <Sheet
       open
       name="link-report"
+      className="bp-ink bp-job bp-worker"
       history
       onClose={() => { if (view === 'picker' && stage) setView('main'); else if (phase !== 'preparing') close() }}
       title={view === 'picker' ? t('stagePicker.title') : t('report.title')}

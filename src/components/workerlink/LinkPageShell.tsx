@@ -1,3 +1,6 @@
+import '../../styles/jobLinks.css'
+import { ThemeSwitcher } from '../ThemeSwitcher'
+import { WindowMark } from '../WindowMark'
 import type { ReactNode } from 'react'
 import type { DeadLinkReason } from '../../lib/linkSession'
 import { useTranslation } from 'react-i18next'
@@ -15,8 +18,8 @@ import { EmptyState, StatusIcon, cx } from '../ui'
  */
 export function LinkPageShell({ title, subtitle, reserveSubtitle = false, reserveTitle = false, bottom, children }: { bottom?: ReactNode; title: ReactNode; subtitle?: ReactNode; reserveSubtitle?: boolean; reserveTitle?: boolean; children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-page text-fg">
-      <header className="border-b border-line">
+    <div className="bp-ink bp-job bp-worker flex min-h-dvh flex-col bg-page text-fg">
+      <header className="border-b border-line bg-surface">
         <div className={cx('mx-auto flex max-w-[720px] items-start justify-between gap-3 px-4 py-3', reserveTitle && 'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2')}>
           <div className={cx('flex min-w-0 flex-col gap-1', reserveTitle && 'max-sm:contents')}>
             <h1 data-link-title className={cx('m-0 text-h2 font-medium [overflow-wrap:anywhere]', reserveTitle && 'max-sm:order-3 max-sm:col-span-2 max-sm:min-h-[2lh]')}>{title}</h1>
@@ -27,9 +30,15 @@ export function LinkPageShell({ title, subtitle, reserveSubtitle = false, reserv
           <LanguageSwitcher className="shrink-0" touch />
         </div>
       </header>
-      <main className="mx-auto flex max-w-[720px] flex-col gap-6 px-4 pt-4 pb-6">{children}</main>
+      <main className="mx-auto flex w-full max-w-[720px] flex-1 flex-col gap-6 px-4 pt-4 pb-6">
+        {children}
+      </main>
+      <footer hidden={reserveSubtitle} className="mx-auto flex w-full max-w-[720px] flex-wrap items-center justify-between gap-3 px-4 pb-5">
+        <span className="bp-mark"><WindowMark />BuildProof</span>
+        <ThemeSwitcher />
+      </footer>
       {bottom ? (
-        <div data-link-bottom className="sticky bottom-0 z-[var(--z-sticky)] border-t border-line-strong bg-page">
+        <div data-link-bottom className="sticky bottom-0 z-[var(--z-sticky)] border-t border-line-strong bg-surface">
           <div className="mx-auto max-w-[720px] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))]">{bottom}</div>
         </div>
       ) : null}

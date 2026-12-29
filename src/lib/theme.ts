@@ -42,8 +42,10 @@ export function defaultTheme(role: ThemeRole): 'light' | 'dark' {
 }
 
 /** What the switcher shows: the stored choice, else the role default. */
-export function effectivePref(pref: ThemePref | null, role: ThemeRole): ThemePref {
-  return pref ?? defaultTheme(role)
+export function effectivePref(pref: ThemePref | null, role: ThemeRole, path = typeof window === 'undefined' ? '' : window.location.pathname): ThemePref {
+  // Public job links start in daylight, even on a device last used by the owner.
+  // This is a route default only. Never persist it as the person's own choice.
+  return pref ?? (/^\/(?:c|w)\/?$/.test(path) ? 'light' : defaultTheme(role))
 }
 
 let systemListener: ((e: MediaQueryListEvent) => void) | null = null
