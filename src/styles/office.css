@@ -10,8 +10,8 @@
 .bp-office .rounded-chip { border-radius: var(--radius-chip); }
 .bp-office :is(input,textarea,select):not([type=hidden]) { border-color: var(--line-strong); }
 .bp-office [aria-current=page] { color: var(--accent); background: var(--ink-tint); }
-.bp-office [data-attention]:not([data-attention=clear]) { background-color: var(--surface); }
-.bp-office [data-issue-badge] { color: var(--pending-ink); background: var(--warn-bg); border: 1px solid var(--warn-border); }
+.bp-office [data-attention-item] { background-color: var(--surface); }
+.bp-office [data-issue-badge=urgent] { color: var(--pending-ink); background: var(--warn-bg); border-color: var(--warn-border); }
 .bp-office .bp-stage-line { gap: 4px; }
 .bp-office .bp-stage-line:has(.bp-locate[aria-pressed=true]) { background: var(--ink-tint); }
 .bp-locate {
