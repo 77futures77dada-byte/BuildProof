@@ -1,3 +1,4 @@
+import { LateNotice } from './LateNotice'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { IssueItem } from '../hooks/useIssues'
@@ -62,6 +63,7 @@ export function IssueCard({ issue, canManage, onUpdateStatus }: IssueCardProps) 
 
       <p className="m-0 text-body text-fg">
         {t('issues.responsibleDue', { who: issue.responsibleParty ?? t('common.notSet'), date: formatDate(issue.dueDate) })}
+        {issue.status !== 'resolved' && <LateNotice due={issue.dueDate} />}
       </p>
 
       <div className="flex flex-wrap items-center gap-3">

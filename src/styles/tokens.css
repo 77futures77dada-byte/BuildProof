@@ -268,6 +268,11 @@
 }
 
 /* ---------- Tailwind v4 mapping: bg-surface, text-fg, border-line, … ---------- */
+.bp-office {
+  --slab: #c4c6bf; --concrete: #969d9b; --brick: #ae5737; --rail: #344957;
+  --glass: #487ca0; --tile: #f3edda; --wire: #e69b08; --pipe: #12629c;
+}
+
 @theme inline {
   --color-page: var(--bg);
   --color-surface: var(--surface);

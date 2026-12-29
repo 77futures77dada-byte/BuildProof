@@ -1,5 +1,7 @@
 {
   "common": {
+    "daysLate_one": "{{count}} day overdue",
+    "daysLate_other": "{{count}} days overdue",
     "retry": "Retry",
     "loading": "Loading",
     "loadingEllipsis": "Loading…",
@@ -619,6 +621,8 @@
     "current": "Selected now"
   },
   "review": {
+    "waitDays_one": "waiting {{count}} day",
+    "waitDays_other": "waiting {{count}} days",
     "failure": {
       "not_reviewable": "A colleague has already reviewed this report.",
       "network": "The connection dropped, the decision was not sent. Try again.",
@@ -712,6 +716,15 @@
     "name": "Your name"
   },
   "house": {
+    "diagram": "Stage diagram",
+    "report": "Latest report",
+    "accepted": "Automatically accepted",
+    "confirmed": "Confirmed",
+    "pending": "Awaiting review",
+    "rejected": "Returned",
+    "unknown": "Review status unavailable",
+    "noImage": "No photo attached",
+    "locate": "Show in diagram",
     "title": "Site model",
     "ready": "Done",
     "working": "In progress",

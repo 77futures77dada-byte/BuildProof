@@ -1,3 +1,4 @@
+import type { HouseModelProps } from './HouseModel'
 import { Component, Suspense, lazy } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
 import type { HouseStage, MappedStage } from './types'
@@ -27,13 +28,13 @@ function StageListFallback({ stages, loading, compact }: { stages: MappedStage[]
 }
 
 /** `compact`: overview variant B (model in the middle column, the stage list is its own column). */
-export function HouseModelBlock({ stages, compact = false }: { stages: HouseStage[]; compact?: boolean }) {
+export function HouseModelBlock({ stages, compact = false, ...controls }: { stages: HouseStage[]; compact?: boolean } & Pick<HouseModelProps, 'selection' | 'reports'>) {
   const t = useHouseStrings()
   if (!stages.length) return <section className="space-y-3"><h2 className="text-body font-medium text-fg">{t.title}</h2><p className="rounded-card border border-line bg-on-inverse p-4 text-body text-fg">{t.empty}</p></section>
   const mapped = stagesToParts(stages)
   return <section className={compact ? undefined : "space-y-3"}><h2 className={compact ? "sr-only" : "text-body font-medium text-fg"}>{t.title}</h2>
     <ModelBoundary fallback={<StageListFallback stages={mapped} loading={false} compact={compact} />}>
-      <Suspense fallback={<StageListFallback stages={mapped} loading compact={compact} />}><LazyHouse stages={mapped} compact={compact} /></Suspense>
+      <Suspense fallback={<StageListFallback stages={mapped} loading compact={compact} />}><LazyHouse {...controls} stages={mapped} compact={compact} /></Suspense>
     </ModelBoundary>
   </section>
 }

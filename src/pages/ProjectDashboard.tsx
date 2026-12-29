@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { LateNotice } from '../components/LateNotice'
+import { useReducer, useEffect, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -30,7 +31,8 @@ import { StageActionButtons } from '../components/StageActionButtons'
 import type { StageActionCapabilities, StageActionKind } from '../components/StageActionButtons'
 import { StageProgressControl } from '../components/StageProgressControl'
 import { HouseModelBlock } from '../features/house3d/HouseModelBlock'
-import { stageColor } from '../features/house3d/palette'
+import { initialSelection, selectionReducer } from '../features/house3d/selection'
+import { isStagePart } from '../features/house3d/types'
 import { stagesToParts } from '../features/house3d/stagesToParts'
 import { cx } from '../components/ui/cx'
 import { OverviewDecisions } from '../components/OverviewDecisions'
@@ -172,6 +174,8 @@ export function ProjectDashboardView({
   const canDecide = isManager && project.status === 'active' && !lock
   const decisions = canDecide ? decisionsFor({ issues: activeIssues, pendingReviews, deadline: project.deadline, overallPercent }, isoDay(new Date())) : []
   const [action, setAction] = useState<StageAction | null>(null)
+  const selection = useReducer(selectionReducer, initialSelection)
+  const model = useRef<HTMLDivElement>(null)
   const [markStageId, setMarkStageId] = useState<string | null>(null)
   // Overview, two columns from 1024 px (owner 2026-12-03, variant E; reference 05-ui.md §7)
   const desktop = useMediaQuery(LG_QUERY)
@@ -334,8 +338,23 @@ export function ProjectDashboardView({
     </section>
   )
 
-  // Same colour as the stage's lines in the 3D model: on desktop the list beside the model is its legend.
+  // The row keeps its mark action. The adjacent model button only changes the selection.
   const partByStage = new Map(stagesToParts(stages.map((stage) => ({ key: stage.id, name: stage.name, percent: stage.progressPercent, sortOrder: stage.sortOrder }))).map((m) => [m.key, m.part]))
+  function locate(stage: StageProgress) {
+    const part = partByStage.get(stage.id)
+    if (!part || !isStagePart(part)) return null
+    const active = selection[0].selected === part
+    return <button type="button" className="bp-locate" aria-pressed={active}
+      aria-label={t('house.locate') + ' · ' + stageLabel(stage.name)}
+      title={t('house.locate')} onClick={() => {
+        selection[1]({ type: 'toggle', part })
+        if (!active && !desktop) model.current?.scrollIntoView({ block: 'center' })
+      }}>
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+        <path d="M12 2 2 7v10l10 5 10-5V7L12 2Zm0 10L2 7m10 5 10-5m-10 5v10" />
+      </svg>
+    </button>
+  }
   const stageActions = (stage: StageProgress) =>
     status === 'active' && !lock && (capabilities.photo || capabilities.task || capabilities.issue) && isManager ? (
       <StageActionButtons stageName={stageLabel(stage.name)} capabilities={capabilities} onAction={(kind) => onStageAction(stage, kind)} />
@@ -347,10 +366,10 @@ export function ProjectDashboardView({
           <StageRow
             key={stage.id}
             variant="dense"
+            leading={locate(stage)}
+            className="bp-stage-line"
             name={
               <span className="flex min-w-0 items-center gap-2">
-                {/* stage colour on the model's own navy (3:1 checked there); the navy ring keeps it visible on the light theme */}
-                <span aria-hidden="true" className="inline-block size-3 shrink-0 rounded-full" style={{ background: stageColor(partByStage.get(stage.id) ?? 'other'), boxShadow: '0 0 0 3px var(--house-bg)' }} />
                 {/* whole words, no syllable breaks: the side column leaves «Sanitaartehnika» room on one line */}
                 <span className="min-w-0 [overflow-wrap:break-word]">{stageLabel(stage.name)}</span>
               </span>
@@ -470,9 +489,9 @@ export function ProjectDashboardView({
           <div data-overview-col="main" className="flex min-w-0 flex-col gap-8">
             {stateCard}
             {stagesExist ? (
-              <div data-block="model">
+              <div data-block="model" className="bp-building">
                 {/* the state card and the stages first; three.js (≈110 KB br) when the browser is idle (QA R1-37) */}
-                <LazyMount placeholder={<HousePlaceholder fit />}><HouseModelBlock stages={houseStages} compact /></LazyMount>
+                <LazyMount placeholder={<HousePlaceholder fit />}><HouseModelBlock stages={houseStages} selection={selection} reports={isManager && isReportReviewOn()} compact /></LazyMount>
               </div>
             ) : null}
             {issuesBlock}
@@ -500,9 +519,9 @@ export function ProjectDashboardView({
       {issuesBlock}
       {feedBlock}
       {stagesExist ? (
-        <LazyMount placeholder={<HousePlaceholder />}>
-          <HouseModelBlock stages={houseStages} compact />
-        </LazyMount>
+        <div ref={model} className="bp-building"><LazyMount placeholder={<HousePlaceholder />}>
+          <HouseModelBlock stages={houseStages} selection={selection} reports={isManager && isReportReviewOn()} compact />
+        </LazyMount></div>
       ) : null}
       {knownBlock}
       {overlays}
@@ -670,7 +689,7 @@ function IssueJournal({ id, issues }: { id?: string; issues: ActiveIssue[] }) {
                 <span className="py-1 [overflow-wrap:break-word]">{issue.title}</span>
               </Link>
             </td>
-            <td className={`${td} num text-muted-strong`}>{issue.dueDate ? formatDate(issue.dueDate) : '—'}</td>
+            <td className={`${td} num text-muted-strong`}>{issue.dueDate ? formatDate(issue.dueDate) : '—'} <LateNotice due={issue.dueDate} /></td>
             <td className={td}>
               {issue.priority === 'high' ? (
                 <span className="inline-flex items-center gap-2">
@@ -700,6 +719,7 @@ function IssueRow({ issue }: { issue: ActiveIssue }) {
         <span className="flex min-w-0 flex-col gap-2">
           <span className="text-field [overflow-wrap:anywhere]">{issue.title}</span>
           {issue.dueDate ? <span className="num-col text-body text-muted-strong lg:text-meta"><MonoNums text={t('common.due', { date: formatDate(issue.dueDate) })} /></span> : null}
+          <LateNotice due={issue.dueDate} />
         </span>
         <UrgentBadge priority={issue.priority} />
       </Link>

@@ -6,7 +6,7 @@ import { formatDate } from '../lib/format'
 import { ChevronRightIcon, WarningIcon } from './icons'
 import { StatusIcon } from './ui'
 
-function reason(item: AttentionItem, t: TFunction): string {
+export function attentionReason(item: AttentionItem, t: TFunction): string {
   switch (item.kind) {
     case 'urgent': return t('attention.urgent', { count: item.count })
     case 'overdueIssues': return t('attention.overdueIssues', { count: item.count })
@@ -67,7 +67,7 @@ export function AttentionSummary({ items, review = null }: { items: AttentionIte
               >
                 <WarningIcon aria-hidden className="shrink-0" style={{ color: hot ? 'var(--stale-ink)' : undefined }} />
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5 lg:flex-row lg:items-baseline lg:gap-3">
-                  <span className="text-field font-medium [overflow-wrap:anywhere]">{reason(item, t)}</span>
+                  <span className="text-field font-medium [overflow-wrap:anywhere]">{attentionReason(item, t)}</span>
                   <span className="text-body text-muted-strong [overflow-wrap:anywhere]">{item.projectName}</span>
                 </span>
                 <ChevronRightIcon aria-hidden className="shrink-0" />

@@ -1,5 +1,7 @@
 {
   "common": {
+    "daysLate_one": "Tähtaeg möödas {{count}} päev",
+    "daysLate_other": "Tähtaeg möödas {{count}} päeva",
     "retry": "Proovi uuesti",
     "loading": "Laadimine",
     "loadingEllipsis": "Laadimine…",
@@ -619,6 +621,8 @@
     "current": "Praegu valitud"
   },
   "review": {
+    "waitDays_one": "ootel {{count}} päev",
+    "waitDays_other": "ootel {{count}} päeva",
     "failure": {
       "not_reviewable": "Kolleeg on selle aruande juba üle vaadanud.",
       "network": "Ühendus katkes, otsust ei saadetud. Proovige uuesti.",
@@ -712,6 +716,15 @@
     "name": "Teie nimi"
   },
   "house": {
+    "diagram": "Tööetappide skeem",
+    "report": "Viimane aruanne",
+    "accepted": "Automaatselt vastu võetud",
+    "confirmed": "Kinnitatud",
+    "pending": "Ootab kontrolli",
+    "rejected": "Tagasi saadetud",
+    "unknown": "Kontrolli andmed puuduvad",
+    "noImage": "Foto puudub",
+    "locate": "Näita skeemil",
     "title": "Objekti mudel",
     "ready": "Valmis",
     "working": "Töös",
