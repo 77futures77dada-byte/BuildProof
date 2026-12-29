@@ -1,3 +1,4 @@
+import { daysLate } from '../lib/displayTime'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { stageLabel } from '../i18n/stageLabel'
@@ -23,19 +24,13 @@ interface TaskCardProps {
 
 const TASK_STATUSES: TaskStatus[] = ['todo', 'in_progress', 'done']
 
-/** Deadline passed and the task is still open (local date, YYYY-MM-DD). */
-function isOverdue(task: TaskItem): boolean {
-  if (!task.deadline || task.status === 'done') return false
-  const d = new Date()
-  const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  return task.deadline < today
-}
+
 
 export function TaskCard({ task, variant, members, stages, onUpdate, onCompletedWithStage }: TaskCardProps) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const overdue = isOverdue(task)
+  const overdue = task.status === 'done' ? 0 : daysLate(task.deadline)
 
   async function apply(patch: TaskPatch): Promise<boolean> {
     setBusy(true)
@@ -73,7 +68,7 @@ export function TaskCard({ task, variant, members, stages, onUpdate, onCompleted
       <p className="m-0 flex flex-wrap items-center gap-x-2 text-body font-medium text-fg">
         {overdue ? <StatusIcon kind="stale" /> : null}
         <span className="num-col"><MonoNums text={t('common.due', { date: formatDate(task.deadline) })} /></span>
-        {overdue ? <span>{t('tasks.overdue')}</span> : null}
+        {overdue ? <span>{t('common.daysLate', { count: overdue })}</span> : null}
       </p>
       {meta ? <p className="m-0 text-body text-fg">{meta}</p> : null}
 

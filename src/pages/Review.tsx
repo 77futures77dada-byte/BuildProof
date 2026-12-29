@@ -1,3 +1,4 @@
+import { waitingTime } from '../lib/displayTime'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -128,9 +129,7 @@ async function sendDecision(id: string, decision: 'confirm' | 'reject', note: st
   if (!res.ok) throw new ReviewError(reviewFailureOf(res.status, await res.text().catch(() => '')))
 }
 
-function waitedHours(iso: string, now: number): number {
-  return Math.max(1, Math.round((now - new Date(iso).getTime()) / 3600e3))
-}
+
 
 /** /review (03 §4.7), only with K15 on. */
 export function Review() {
@@ -387,7 +386,7 @@ function ReviewQueue({ myId }: { myId: string | null }) {
                             {[item.reporterName ?? t(item.fromLink ? 'review.linkReporter' : 'common.noName'), stageLabel(item.stageName)].join(' · ')}
                           </p>
                           <p className="m-0 text-field font-medium num-col"><MonoNums text={t('review.wasClaimed', { from: item.from, to: item.to })} /></p>
-                          <p className="m-0 text-body font-medium num-col"><MonoNums text={t('review.waiting', { count: waitedHours(item.createdAt, now) })} /></p>
+                          <p className="m-0 text-body font-medium num-col"><MonoNums text={waitingTime(t, item.createdAt, now)} /></p>
                         </div>
                       </div>
                       {broken.has(item.id) ? <p className="m-0 text-body font-medium">{t('photos.imageFailed')}</p> : null}

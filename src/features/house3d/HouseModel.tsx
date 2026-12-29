@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type Dispatch } from 'react'
 import { PlayIcon } from '../../components/icons'
 import { createHouseScene, type HouseScene } from './houseScene'
-import { STAGE_KIND, buildStageGroups, doneCount } from './stageElements'
+import { SelectedReport } from './SelectedReport'
 import { initialSelection, selectionReducer, type SelectionAction, type SelectionState } from './selection'
 import { HOUSE_BG, STAGE_COLORS } from './palette'
 import { StageRows } from './StageRows'
@@ -14,7 +14,6 @@ import { STAGE_PARTS, isStagePart, type HouseRendererSnapshot, type MappedStage,
 import { stageLabel } from '../../i18n/stageLabel'
 import { useTranslation } from 'react-i18next'
 
-const GROUPS = buildStageGroups()
 
 const REDUCED_QUERY = '(prefers-reduced-motion: reduce)'
 const subscribeReduced = (onChange: () => void) => {
@@ -24,7 +23,8 @@ const subscribeReduced = (onChange: () => void) => {
 }
 const usePrefersReducedMotion = () => useSyncExternalStore(subscribeReduced, () => window.matchMedia(REDUCED_QUERY).matches)
 
-interface HouseModelProps {
+export interface HouseModelProps {
+  reports?: boolean
   stages: MappedStage[]
   height?: number
   /** Drag to rotate and auto-rotation. Picking works either way. */
@@ -41,7 +41,7 @@ interface HouseModelProps {
   compact?: boolean
 }
 
-export function HouseModel({ stages, height, interactive = true, initialAngle = 35, reducedMotion, selection, onRendererDispose, compact = false }: HouseModelProps) {
+export function HouseModel({ reports, stages, height, interactive = true, initialAngle = 35, reducedMotion, selection, onRendererDispose, compact = false }: HouseModelProps) {
   const t = useHouseStrings()
   const host = useRef<HTMLDivElement>(null)
   const sceneRef = useRef<HouseScene | null>(null)
@@ -94,7 +94,7 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
 
   // Callouts on the model: the stage being played or selected; otherwise the finished stages,
   // the latest few only (2 on the compact model, 4 on the full one), so the model stays readable.
-  const { i18n: { language: lang } } = useTranslation()
+  const { t: translate, i18n: { language: lang } } = useTranslation()
   const callouts = useMemo<Callout[]>(() => {
     // template stage names are stored in Russian: shown in the page language (stageLabel)
     const toCallout = (stage: MappedStage): Callout => ({ part: stage.part as StagePart, name: stageLabel(stage.name, lang), percent: stage.percent })
@@ -127,9 +127,6 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
   const play = () => { dispatch({ type: 'clear' }); sceneRef.current?.play(modelStages.map(stage => stage.part as StagePart)) }
 
   const selectedStage = selected ? modelStages.find(stage => stage.part === selected) ?? null : null
-  const counts = selected && selectedStage && STAGE_KIND[selected] === 'count'
-    ? { total: GROUPS[selected].elements.length, done: doneCount(GROUPS[selected].elements.length, selectedStage.percent) }
-    : null
   const playingStage = playingPart ? modelStages.find(stage => stage.part === playingPart) : null
   const rows = stages.map(stage => `${stageLabel(stage.name)}: ${Math.round(stage.percent)}%`).join(', ')
 
@@ -144,6 +141,7 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
         </button>)
 
   return <section aria-label={t.title} className="overflow-hidden rounded-card border border-inverse-line text-on-inverse" style={{ background: HOUSE_BG }}>
+    {compact && <h2 className="px-4 pt-3 text-body font-medium">{translate('house.diagram')}</h2>}
     <div className={compact ? undefined : "lg:grid lg:grid-cols-[minmax(0,1fr)_17rem]"}>
       {!failed
         ? <div ref={host} className={compact ? "house3d-canvas house3d-canvas--fit w-full" : "house3d-canvas w-full"} style={height ? { height } : undefined} role="img" aria-label={t.modelLabel(rows)} />
@@ -156,9 +154,10 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
               <p className="text-body text-on-inverse">{t.playInterrupt}</p>
             </div>
           : <div className={compact ? "flex flex-wrap items-center justify-between gap-2" : undefined}>
-              <StageCard stage={selectedStage} part={selected} counts={counts}
+              <StageCard stage={selectedStage} part={selected} counts={null}
                 doneStages={modelStages.filter(stage => stage.percent >= 100).length} totalStages={modelStages.length}
                 onClose={() => dispatch({ type: 'clear' })} hideHint={compact} />
+              {reports && selectedStage && <SelectedReport key={selectedStage.key} stageId={selectedStage.key} />}
               {compact ? playButton : null}
             </div>}
       </aside>
@@ -168,11 +167,11 @@ export function HouseModel({ stages, height, interactive = true, initialAngle = 
         ? <StageChipStrip label={t.stageLegend}>{chips}</StageChipStrip>
         : <div role="group" aria-label={t.stageLegend} className="flex flex-wrap gap-1.5">{chips}</div>}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ul aria-label={t.stateLegend} className="flex flex-wrap gap-x-4 gap-y-1 text-body text-on-inverse lg:text-meta">
+        {compact ? null : <ul aria-label={t.stateLegend} className="flex flex-wrap gap-x-4 gap-y-1 text-body text-on-inverse lg:text-meta">
           <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-on-inverse" aria-hidden />{t.ready} {compact ? null : <span className="text-on-inverse">({t.readyHint})</span>}</li>
           <li className="flex items-center gap-1.5"><span className="flex h-0.5 w-5 overflow-hidden" aria-hidden><span className="w-1/2 bg-on-inverse" /><span className="w-1/2 bg-inverse-line" /></span>{t.working} {compact ? null : <span className="text-on-inverse">({t.workingHint})</span>}</li>
           <li className="flex items-center gap-1.5"><span className="h-0.5 w-5 bg-inverse-line" aria-hidden />{t.notStarted} {compact ? null : <span className="text-on-inverse">({t.notStartedHint})</span>}</li>
-        </ul>
+        </ul>}
         {compact ? null : playButton}
       </div>
       {compact ? null : <StageRows stages={stages} selected={selected} onSelect={toggle} />}

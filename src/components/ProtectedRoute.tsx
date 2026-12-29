@@ -1,3 +1,4 @@
+import '../styles/office.css'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
@@ -104,5 +105,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     )
   }
 
-  return <>{children}</>
+  // The worker's signed-in Today screen keeps its field layout and report sheet.
+  if (profile.role !== 'gc' && profile.role !== 'foreman') return <>{children}</>
+  return <div data-office-root="" className="bp-office bp-ink min-h-svh bg-page text-fg">{children}</div>
 }

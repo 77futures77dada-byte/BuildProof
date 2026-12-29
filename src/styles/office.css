@@ -1,0 +1,47 @@
+.bp-office header:has(.bp-mark) {
+  background: var(--surface);
+  border-top: 4px solid var(--accent);
+}
+.bp-office :is(h1,h2,h3) { text-wrap: pretty; }
+.bp-office main h1 { font-size: clamp(26px, 3vw, 36px); line-height: 1.3; }
+.bp-office :is(.rounded-card, .rounded-control, .rounded-chip) { box-shadow: none; }
+.bp-office .rounded-card { border-radius: var(--radius-card); }
+.bp-office .rounded-control { border-radius: var(--radius-control); }
+.bp-office .rounded-chip { border-radius: var(--radius-chip); }
+.bp-office :is(input,textarea,select):not([type=hidden]) { border-color: var(--line-strong); }
+.bp-office [aria-current=page] { color: var(--accent); background: var(--ink-tint); }
+.bp-office [data-attention]:not([data-attention=clear]) { background-color: var(--surface); }
+.bp-office [data-issue-badge] { color: var(--pending-ink); background: var(--warn-bg); border: 1px solid var(--warn-border); }
+.bp-office .bp-stage-line { gap: 4px; }
+.bp-office .bp-stage-line:has(.bp-locate[aria-pressed=true]) { background: var(--ink-tint); }
+.bp-locate {
+  color: var(--accent); cursor: pointer; display: grid; place-items: center;
+  width: 48px; height: 48px; flex-shrink: 0; border-radius: var(--radius-control);
+}
+.bp-locate[aria-pressed=true], .bp-locate:hover { color: var(--on-accent); background: var(--accent); }
+.bp-building {
+  --inverse-bg: var(--surface); --inverse-fg: var(--fg); --inverse-line: var(--line);
+  --house-bg: var(--surface); --house-foundation: var(--accent); --house-frame: var(--accent);
+  --house-roof: var(--accent); --house-windows: var(--accent); --house-electric: var(--accent);
+  --house-plumbing: var(--accent); --house-finish: var(--accent);
+}
+.bp-building .house3d-canvas { background: var(--surface-2); position: relative; margin-top: 12px; }
+.bp-building [data-house-chip] > span { display: none; }
+.bp-building [data-house-chip][aria-pressed=true], .bp-building [data-house-play] {
+  background: var(--accent); color: var(--on-accent);
+}
+.bp-building [data-house-chip]:hover { border-color: var(--accent); }
+.bp-building [data-stage-report] { flex-basis: 100%; }
+.bp-building [data-stage-report=pending] { color: var(--pending-ink); }
+.bp-building [data-stage-report=confirmed] { color: var(--ok-ink); }
+.bp-model-tag {
+  pointer-events: none; position: absolute; bottom: 8px; left: 8px;
+  max-width: calc(100% - 16px); overflow-wrap: anywhere;
+  color: var(--mark-fg); background: var(--ink-mark); padding: 3px 8px;
+}
+
+.bp-office [data-bar] > .bg-fg { background: var(--accent); }
+.bp-office :is(.bp-stage-line,.bp-building) .leading-tight { line-height: 1.3; }
+
+.bp-building .house3d-chips { flex-wrap: wrap; overflow: visible; }
+.bp-building .house3d-chip-edge { display: none; }

@@ -6,6 +6,7 @@ import { cx } from './cx'
 import { MonoNums } from './MonoNums'
 
 interface StageRowProps {
+  leading?: ReactNode
   name: ReactNode
   percent: number
   /** marked-by / no-reports / k15 status chip. */
@@ -26,7 +27,7 @@ interface StageRowProps {
 }
 
 /** Stage line: name, figure, bar, status. Long names (30+ chars) wrap, never overflow. */
-export function StageRow({ name, percent, status, meta, onPress, actions, children, variant = 'overview', className, state }: StageRowProps) {
+export function StageRow({ leading, name, percent, status, meta, onPress, actions, children, variant = 'overview', className, state }: StageRowProps) {
   const pct = Math.round(percent)
   if (variant === 'dense') {
     const line = (
@@ -45,6 +46,7 @@ export function StageRow({ name, percent, status, meta, onPress, actions, childr
     )
     return (
       <li className={cx('flex list-none items-center gap-3 border-b border-line py-2 last:border-b-0', className)}>
+        {leading}
         {onPress ? (
           <button
             type="button"

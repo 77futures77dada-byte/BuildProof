@@ -1,3 +1,4 @@
+import { WindowMark } from './WindowMark'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router-dom'
@@ -35,7 +36,7 @@ export function AppHeader({ logoTo = '/dashboard', compactPhone = false, childre
             to={logoTo}
             className="inline-flex min-h-12 min-w-0 items-center rounded-control text-h3 font-medium text-fg no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            BuildProof
+            <span className="bp-mark"><WindowMark />BuildProof</span>
             <span className="sr-only"> · {t('tariff.toProjects')}</span>
           </Link>
           <PhoneMenu />
@@ -47,7 +48,7 @@ export function AppHeader({ logoTo = '/dashboard', compactPhone = false, childre
             to={logoTo}
             className="inline-flex min-h-12 items-center rounded-control text-h3 pointer-fine:min-h-10 font-medium text-fg no-underline focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
           >
-            BuildProof
+            <span className="bp-mark"><WindowMark />BuildProof</span>
             <span className="sr-only"> · {t('tariff.toProjects')}</span>
           </Link>
           {profile ? (
