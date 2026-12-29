@@ -50,8 +50,8 @@
   --ok-bg: #e2f4ea;
   --warn-bg: #fff0d4;
   --bad-bg: #fde6e6;
-  --display: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif;
-  --sans: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'IBM Plex Sans Condensed', 'BP Display Fallback', 'Arial Narrow', system-ui, sans-serif;
+  --sans: 'IBM Plex Sans', 'BP Sans Fallback', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
   --shadow: 0 1px 0 rgba(11, 42, 74, 0.06), 0 12px 32px -12px rgba(11, 42, 74, 0.25);
 
