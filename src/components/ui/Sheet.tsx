@@ -132,7 +132,7 @@ export function Sheet({ open, onClose, title, children, footer, busy, closeLabel
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className={cx(
-          'flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-sheet bg-page text-fg outline-none',
+          'bp-rise flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-sheet bg-page text-fg outline-none',
           'lg:max-w-[560px] lg:rounded-sheet',
           className,
         )}
@@ -143,7 +143,7 @@ export function Sheet({ open, onClose, title, children, footer, busy, closeLabel
             type="button"
             onClick={onClose}
             disabled={locked}
-            className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-control px-3 text-field font-medium text-fg underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-focus disabled:opacity-60"
+            className="inline-flex min-h-14 min-w-14 items-center justify-center rounded-control px-3 text-field font-medium text-fg underline-offset-4 hover:underline focus-visible:outline-3 focus-visible:outline-focus disabled:opacity-60"
           >
             {closeLabel ?? t('common.close')}
           </button>

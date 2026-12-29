@@ -33,6 +33,9 @@ import { HouseModelBlock } from '../features/house3d/HouseModelBlock'
 import { stageColor } from '../features/house3d/palette'
 import { stagesToParts } from '../features/house3d/stagesToParts'
 import { cx } from '../components/ui/cx'
+import { OverviewDecisions } from '../components/OverviewDecisions'
+import { decisionsFor } from '../lib/decisions'
+import { isoDay } from '../lib/attention'
 import { UrgentBadge } from '../components/UrgentBadge'
 import { PlusIcon } from '../components/icons'
 
@@ -165,7 +168,9 @@ export function ProjectDashboardView({
   const pendingReviews = usePendingReviewCount(isManager && isReportReviewOn() ? projectId : null)
   // trial over: marks and stage actions are off before a tap, the reason stands in the main slot (R1-9)
   const lock = useProjectWriteLock()
-  const urgentIssues = activeIssues.filter((i) => i.priority === 'high').length
+  // what waits for this person comes before everything else; paused, completed and read-only objects take no action
+  const canDecide = isManager && project.status === 'active' && !lock
+  const decisions = canDecide ? decisionsFor({ issues: activeIssues, pendingReviews, deadline: project.deadline, overallPercent }, isoDay(new Date())) : []
   const [action, setAction] = useState<StageAction | null>(null)
   const [markStageId, setMarkStageId] = useState<string | null>(null)
   // Overview, two columns from 1024 px (owner 2026-12-03, variant E; reference 05-ui.md §7)
@@ -196,13 +201,13 @@ export function ProjectDashboardView({
     stages[0]
 
   // 03 §5.1: first matching row wins, exactly one main action. The state of the object decides it
-  // (review 2026-12): an urgent issue first, then reports waiting for review, then the rows below.
+  // (review 2026-12): decisions first (urgent issue, reports to review, overdue), then the rows below.
   function mainAction(): { main: MainAction; line?: string; secondary?: ReactNode } {
     const mark: MainAction = { kind: 'mark', label: t('overview.markStage') }
     if (status !== 'active' || !stagesExist || !isManager) return { main: { kind: 'none' } }
     if (lock) return { main: { kind: 'none' }, line: t(writeLockKey(lock)) }
-    if (urgentIssues > 0) return { main: { kind: 'link', label: t('overview.closeUrgent'), to: `/project/${projectId}/issues?focus=urgent` } }
-    if (pendingReviews > 0) return { main: { kind: 'link', label: t('overview.reviewReports', { total: pendingReviews }), to: `/review?project=${projectId}` } }
+    // the first decision carries the page's one main button (OverviewDecisions)
+    if (decisions.length) return { main: { kind: 'none' } }
     if (day0) {
       if (gateOpen && isGc) return { main: { kind: 'link', label: t('overview.next.inviteOpen'), to: `/project/${projectId}/settings#invite` } }
       // worker links need no email gate: the owner can bring a worker in on day 0
@@ -337,9 +342,8 @@ export function ProjectDashboardView({
     ) : undefined
   const stagesList = (
     <ul className="m-0 flex flex-col p-0">
-      {stages.map((stage) =>
-        desktop ? (
-          // roomy rows: name · % · «…» and a thin bar; dates and «Отметил …» live on the «Этапы» tab
+      {stages.map((stage) => (
+          // one line at every width: name · % · «…» and a thin bar; dates and «Отметил …» live on the «Этапы» tab
           <StageRow
             key={stage.id}
             variant="dense"
@@ -360,20 +364,7 @@ export function ProjectDashboardView({
             onPress={isManager && status === 'active' && !lock ? () => setMarkStageId(stage.id) : undefined}
             actions={stageActions(stage)}
           />
-        ) : (
-          <StageRow
-            key={stage.id}
-            variant={isManager ? 'overview' : 'readonly'}
-            name={stageLabel(stage.name)}
-            percent={stage.progressPercent}
-            onPress={isManager && status === 'active' && !lock ? () => setMarkStageId(stage.id) : undefined}
-            meta={stage.lastChangeAt ? formatDateTimeSmart(stage.lastChangeAt) : undefined}
-            actions={stageActions(stage)}
-          >
-            <MarkedChip stage={stage} />
-          </StageRow>
-        ),
-      )}
+      ))}
     </ul>
   )
   const stagesBlock = stagesExist ? <Section title={t('overview.stages')} card={desktop} block="stages">{stagesList}</Section> : null
@@ -428,7 +419,9 @@ export function ProjectDashboardView({
     </Section>
   ) : null
 
-  const issuesBlock = (
+  // phone: urgent issues already stand in the decisions, so only the others are listed; none left → no block
+  const issuesHere = desktop || !decisions.length ? activeIssues : activeIssues.filter((i) => i.priority !== 'high')
+  const issuesBlock = !desktop && issuesHere.length === 0 ? null : (
     <Section
       title={desktop && activeIssues.length ? `${t('overview.activeIssues')} · ${activeIssues.length}` : t('overview.activeIssues')}
       card={desktop}
@@ -436,7 +429,7 @@ export function ProjectDashboardView({
       more={
         desktop ? (
           activeIssues.length > take ? <ShowAll count={activeIssues.length} open={issuesOpen} onToggle={() => setIssuesOpen(!issuesOpen)} controls={issuesId} /> : undefined
-        ) : activeIssues.length > take ? (
+        ) : issuesHere.length > take ? (
           <Link to={`/project/${projectId}/issues`} className={buttonClass({ variant: 'ghost' }, 'self-start px-1')}>{t('overview.allIssues')}</Link>
         ) : undefined
       }
@@ -447,7 +440,7 @@ export function ProjectDashboardView({
         <IssueJournal id={issuesId} issues={issuesOpen ? activeIssues : activeIssues.slice(0, take)} />
       ) : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {activeIssues.slice(0, take).map((issue) => <IssueRow key={issue.id} issue={issue} />)}
+          {issuesHere.slice(0, take).map((issue) => <IssueRow key={issue.id} issue={issue} />)}
         </ul>
       )}
     </Section>
@@ -465,13 +458,14 @@ export function ProjectDashboardView({
   //   photos under both. 32 px between blocks, 24–28 px inside the cards, nothing scrolls inside
   //   (lists show five rows and «Näita kõiki (N)»). Reading order = DOM order = Tab order.
   //   check-overflow «overview-layout» checks all of it at 1024–1600 px.
-  // Phone: panel, stages, issues, then the model (secondary since review 2026-12: ~300 px, flat
-  //   placeholder until it nears the screen, then three.js loads), people, feed, photos.
+  // Both start with the decisions, full width. Phone: panel, stages, photos, issues, feed, then the model (secondary since review 2026-12: ~300 px, flat
+  //   placeholder until it nears the screen, then three.js loads), people.
   if (desktop) {
     // a new object (no stages) and no people to add: nothing for the right column, the left one takes the row
     const side = stagesBlock || knownBlock
     return (
       <div className="flex flex-col gap-8">
+        {canDecide && stagesExist ? <OverviewDecisions items={decisions} projectId={projectId} /> : null}
         <div className={side ? 'grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-8' : 'flex flex-col'}>
           <div data-overview-col="main" className="flex min-w-0 flex-col gap-8">
             {stateCard}
@@ -499,33 +493,21 @@ export function ProjectDashboardView({
 
   return (
     <div className="flex flex-col gap-8">
+      {canDecide && stagesExist ? <OverviewDecisions items={decisions} projectId={projectId} /> : null}
       {stateCard}
       {stagesBlock}
+      {photosBlock}
       {issuesBlock}
+      {feedBlock}
       {stagesExist ? (
         <LazyMount placeholder={<HousePlaceholder />}>
           <HouseModelBlock stages={houseStages} compact />
         </LazyMount>
       ) : null}
       {knownBlock}
-      {feedBlock}
-      {photosBlock}
       {overlays}
     </div>
   )
-}
-
-/** Until K15 the only report status is who marked it (residual И4-М2): no «Принято / Ждёт проверки / Проверено». */
-function MarkedChip({ stage }: { stage: StageProgress }) {
-  const { t } = useTranslation()
-  if (!stage.lastChangeAt) return null
-  const key =
-    stage.lastChangeRole === 'gc'
-      ? 'status.markedByOwner'
-      : stage.lastChangeRole === 'foreman'
-        ? 'status.markedByForeman'
-        : 'status.markedByCrew'
-  return <FreshnessChip className="self-start">{t(key)}</FreshnessChip>
 }
 
 /** Protocol time: «14:32» today, «23.08 14:32» (EN «23 Aug 14:32») otherwise (mono column of the desktop feed). */

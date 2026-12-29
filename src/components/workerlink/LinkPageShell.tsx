@@ -8,25 +8,31 @@ import { EmptyState, StatusIcon, cx } from '../ui'
 /**
  * `reserveSubtitle`: keep the subtitle row while the page loads, so the header does not grow
  * when the object and worker names arrive (QA R1-37: CLS 0.226 on /w on 4G).
- * `reserveTitle`: on a phone the language switcher gets its own row and the title, now full width,
- * reserves two lines (text is never cut: a longer name still grows), so an object name arriving on
+ * `reserveTitle`: on a phone the worker's name and the language switcher share the first row and the
+ * title, full width under them, reserves two lines (text is never cut: a longer name still grows), so an object name arriving on
  * 360 px does not push the page down (R3-12: CLS 0.442; next to the switcher the title had 150 px).
+ * `bottom`: the main action, stuck to the bottom edge where the thumb is.
  */
-export function LinkPageShell({ title, subtitle, reserveSubtitle = false, reserveTitle = false, children }: { title: ReactNode; subtitle?: ReactNode; reserveSubtitle?: boolean; reserveTitle?: boolean; children: ReactNode }) {
+export function LinkPageShell({ title, subtitle, reserveSubtitle = false, reserveTitle = false, bottom, children }: { bottom?: ReactNode; title: ReactNode; subtitle?: ReactNode; reserveSubtitle?: boolean; reserveTitle?: boolean; children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-page text-fg">
       <header className="border-b border-line">
-        <div className={cx('mx-auto flex max-w-[720px] items-start justify-between gap-3 px-4 py-3', reserveTitle && 'max-sm:flex-col-reverse max-sm:items-stretch max-sm:gap-2')}>
-          <div className="flex min-w-0 flex-col gap-1">
-            <h1 data-link-title className={cx('m-0 text-h2 font-medium [overflow-wrap:anywhere]', reserveTitle && 'max-sm:min-h-[2lh]')}>{title}</h1>
+        <div className={cx('mx-auto flex max-w-[720px] items-start justify-between gap-3 px-4 py-3', reserveTitle && 'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2')}>
+          <div className={cx('flex min-w-0 flex-col gap-1', reserveTitle && 'max-sm:contents')}>
+            <h1 data-link-title className={cx('m-0 text-h2 font-medium [overflow-wrap:anywhere]', reserveTitle && 'max-sm:order-3 max-sm:col-span-2 max-sm:min-h-[2lh]')}>{title}</h1>
             {subtitle ? <p className="m-0 text-body font-medium [overflow-wrap:anywhere]">{subtitle}</p>
               : reserveSubtitle ? <p aria-hidden="true" data-subtitle-reserved className="m-0 text-body font-medium">{'\u00a0'}</p>
-              : null}
+              : reserveTitle ? <span aria-hidden="true" className="sm:hidden" /> : null}
           </div>
-          <LanguageSwitcher className={cx('shrink-0', reserveTitle && 'max-sm:self-end')} touch />
+          <LanguageSwitcher className="shrink-0" touch />
         </div>
       </header>
-      <main className="mx-auto flex max-w-[720px] flex-col gap-6 px-4 py-6">{children}</main>
+      <main className="mx-auto flex max-w-[720px] flex-col gap-6 px-4 pt-4 pb-6">{children}</main>
+      {bottom ? (
+        <div data-link-bottom className="sticky bottom-0 z-[var(--z-sticky)] border-t border-line-strong bg-page">
+          <div className="mx-auto max-w-[720px] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))]">{bottom}</div>
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { formatDateTimeSmart } from '../../lib/format'
 import { returnNote } from '../../lib/linkTransport'
 import type { WorkerLinkReport } from '../../lib/linkTransport'
-import { EmptyState, PhotoViewer, ReportCard } from '../ui'
+import { Button, EmptyState, PhotoViewer, ReportCard } from '../ui'
 import type { StatusKind } from '../ui'
 
 const STATUS: Record<string, StatusKind> = { accepted: 'accepted', pending: 'pending', confirmed: 'verified', rejected: 'returned' }
+
+/** Rows before «Näita kõiki (N)». */
+const SHOWN = 5
 
 interface LinkRecentReportsProps {
   reports: WorkerLinkReport[] | null
@@ -17,6 +20,7 @@ interface LinkRecentReportsProps {
 /** «Мои последние отчёты»: status, %, time, thumbnails (signed URLs). DOM hook: `[data-link-reports]`. */
 export function LinkRecentReports({ reports, stageName, error }: LinkRecentReportsProps) {
   const { t } = useTranslation()
+  const [all, setAll] = useState(false)
   const [open, setOpen] = useState<{ report: WorkerLinkReport; index: number } | null>(null)
 
   const statusLabel = (s: string) => (s in STATUS ? t(`workerLink.status.${s}`) : s)
@@ -40,7 +44,7 @@ export function LinkRecentReports({ reports, stageName, error }: LinkRecentRepor
       ) : null}
       {reports && reports.length ? (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
-          {reports.map((r) => {
+          {(all ? reports : reports.slice(0, SHOWN)).map((r) => {
             const first = r.photos.find((p) => p.url) ?? null
             const name = stageName(r.stage_id)
             return (
@@ -60,6 +64,9 @@ export function LinkRecentReports({ reports, stageName, error }: LinkRecentRepor
             )
           })}
         </ul>
+      ) : null}
+      {reports && reports.length > SHOWN && !all ? (
+        <Button variant="secondary" touch block onClick={() => setAll(true)}>{t('overview.showAll', { count: reports.length })}</Button>
       ) : null}
       {open ? (
         <PhotoViewer

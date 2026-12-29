@@ -273,7 +273,11 @@
     "showLess": "Show less",
     "feedTitle": "What happened",
     "feedEmpty": "Nothing yet. Workers’ reports and your updates will appear here.",
-    "clientPaused": "Work is paused"
+    "clientPaused": "Work is paused",
+    "decisions": {
+      "title": "Needs your decision",
+      "clear": "Nothing needs your decision right now."
+    }
   },
   "today": {
     "readOnlyNote": "The trial is over: the report stays on the phone and goes out once access is extended.",
@@ -865,9 +869,9 @@
     "state": {
       "sending": "Sending…",
       "queued": "Saved on this phone, not sent",
-      "sent": "Sent ✓"
+      "sent": "Report sent"
     },
-    "queueTitle": "On this phone: {{count}}",
+    "queueTitle": "Not sent: {{count}}",
     "queuedHint": "While this page is open we keep trying. If it has not gone, tap “Send again”.",
     "sendWithCurrent": "Send the photo at {{percent}}%",
     "stageUnknown": "Stage",
@@ -901,7 +905,10 @@
     "expiresOn": "The link works until {{date}}.",
     "expirySoon": "The link stops working {{date}}. Ask the site owner for a new one in time.",
     "returnedBecause": "Reason: {{note}}",
-    "otherObjectPhoto": "This photo is from another site"
+    "otherObjectPhoto": "This photo is from another site",
+    "photoFor": "Take a photo: {{stage}}",
+    "stagesHint": "Tap the camera or the stage name.",
+    "sendingSaved": "The report is on this phone. You can close this window and keep working. Keep the page open until the report is sent."
   },
   "linkPage": {
     "noLink": {
@@ -938,7 +945,8 @@
       "not_found": "This link does not exist. Check that you copied all of it.",
       "hint": "Ask the site owner for a new link.",
       "hintPhotos": "Ask the site owner for a new link. Your photos are saved and will go out when you open the new one."
-    }
+    },
+    "slow": "Loading is taking longer than usual. Please wait."
   },
   "clientView": {
     "title": "Work progress",
@@ -960,10 +968,19 @@
     "summary": {
       "last": "Last confirmation: {{date}}",
       "weighted": "A bigger stage counts more than a small one.",
-      "openStages_one": "{{count}} stage is open. {{percent}}% of it is confirmed as done.",
-      "openStages_other": "{{count}} stages are open. {{percent}}% of their work is confirmed as done."
+      "done": "done and checked",
+      "scope_one": "based on the {{count}} stage shared with you",
+      "scope_other": "based on the {{count}} stages shared with you"
     },
-    "contractor": "Contractor: {{name}}"
+    "call": "Call: {{phone}}",
+    "stagesTitle": "Stages",
+    "noPhotos": "No photos here yet. The contractor has checked the percentages.",
+    "next": {
+      "title": "What's next",
+      "inWork": "In progress now: {{stages}}.",
+      "allDone": "All stages shown here are done.",
+      "update": "New progress appears here once the contractor has checked the next report."
+    }
   },
   "client": {
     "disclaimer": {
