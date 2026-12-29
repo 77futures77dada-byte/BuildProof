@@ -18,6 +18,7 @@ const ClientViewPage = lazy(() => import('./pages/ClientView'))
 const LegalPage = lazy(() => import('./features/legal/LegalPage'))
 const Concept = lazy(() => import('./features/concept/Concept'))
 const Concept2 = lazy(() => import('./features/concept2/Concept2'))
+const Concept3 = lazy(() => import('./features/concept3/Concept3'))
 
 export default function App() {
   return <BrowserRouter>
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/access" element={<AccessPage />} />
           <Route path="/concept/*" element={<Concept />} />
           <Route path="/concept2/*" element={<Concept2 />} />
+          <Route path="/concept3/*" element={<Concept3 />} />
           <Route path="/w" element={<WorkerLinkPage />} />
           <Route path="/c" element={<ClientViewPage />} />
           {LEGAL_DOC_IDS.flatMap((doc) => [LEGAL_PATHS[doc], LEGAL_ALIASES[doc]].map((path) => (
