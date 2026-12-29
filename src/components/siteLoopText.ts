@@ -9,6 +9,8 @@
 export type SiteLoopLang = 'en' | 'ru' | 'et'
 
 export interface SiteLoopText {
+  accepted: number
+  reported: number
   /** Accessible description of the whole scene. */
   ariaLabel: string
   /** Label on the window crate. */
@@ -33,12 +35,12 @@ export interface SiteLoopText {
 }
 
 const en: SiteLoopText = {
-  ariaLabel:
-    'Animated construction site. Workers in yellow and white hard hats hurry between a window rack and an unfinished house, install three windows, take a photo, and a card shows Windows at 100 percent.',
+  accepted: 40, reported: 75,
+  ariaLabel: 'Workers install windows and take a photo. Reported progress is 75%.',
   crate: 'WINDOWS',
   stage: 'STAGE 4 OF 7  ·  WINDOWS',
   cardTitle: 'Windows',
-  photoAttached: 'Photo attached · awaiting review',
+  photoAttached: 'Awaiting review',
   author: 'Jaan',
   exampleData: 'EXAMPLE',
   overall: 'Overall readiness',
@@ -52,12 +54,12 @@ const en: SiteLoopText = {
 export const SITE_LOOP_TEXT: Record<SiteLoopLang, SiteLoopText> = {
   en,
   ru: {
-    ariaLabel:
-      'Анимация стройки: рабочие в жёлтых и белых касках устанавливают три окна, фотографируют результат, и карточка отчёта показывает этап «Окна» на 100%, ждёт проверки.',
+    accepted: 40, reported: 75,
+    ariaLabel: 'Рабочие ставят окна и фотографируют результат. В отчёте 75%.',
     crate: 'ОКНА',
     stage: 'ЭТАП 4 ИЗ 7  ·  ОКНА',
     cardTitle: 'Окна',
-    photoAttached: 'Фото приложено · ждёт проверки',
+    photoAttached: 'Ждёт проверки',
     author: 'Яан',
     exampleData: 'ПРИМЕР',
     overall: 'Общая готовность',
@@ -68,12 +70,12 @@ export const SITE_LOOP_TEXT: Record<SiteLoopLang, SiteLoopText> = {
     timeLabel: 'Время анимации',
   },
   et: {
-    ariaLabel:
-      'Animeeritud ehitusplats. Kollaste ja valgete kiivritega töölised kiirustavad akende aluse ja pooleli maja vahel, paigaldavad kolm akent, teevad foto ja kaart näitab etappi „Aknad“ 100% juures.',
+    accepted: 40, reported: 75,
+    ariaLabel: 'Töölised paigaldavad aknaid ja pildistavad tulemust. Aruandes on 75%.',
     crate: 'AKNAD',
     stage: 'ETAPP 4 / 7  ·  AKNAD',
     cardTitle: 'Aknad',
-    photoAttached: 'Foto lisatud · ootab kontrolli',
+    photoAttached: 'Ootab kontrolli',
     author: 'Jaan',
     exampleData: 'NÄIDE',
     overall: 'Üldine valmidus',

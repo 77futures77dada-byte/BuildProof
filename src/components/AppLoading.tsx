@@ -12,6 +12,7 @@ export function AppLoading({ slowAfterMs = 10_000 }: { slowAfterMs?: number }) {
   }, [slowAfterMs])
 
   return (
+    <div className={/^(?:\/|\/(?:ru|en)\/?)$/.test(window.location.pathname) ? "bp-ink" : undefined}>
     <div className="flex min-h-svh flex-col items-center justify-center gap-5 bg-page px-4 text-center text-fg">
       <p className="m-0 text-h2 text-fg">BuildProof</p>
       <Spinner label={t('common.loadingEllipsis')} />
@@ -27,6 +28,7 @@ export function AppLoading({ slowAfterMs = 10_000 }: { slowAfterMs?: number }) {
           </button>
         </div>
       ) : null}
+    </div>
     </div>
   )
 }

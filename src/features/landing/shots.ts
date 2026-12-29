@@ -49,25 +49,6 @@ export function activeShotTheme(): ShotTheme {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-/** Landing addresses: `/`, and `/en`, `/ru` where they exist. */
-const LANDING_PATH = /^\/(en|ru)?\/?$/
-
-/**
- * Ask for the hero screenshot (this language, theme and width) as soon as the entry script runs,
- * at high priority, so it downloads while the landing's code still loads (QA R1-37: LCP).
- * The <img> in Hero.tsx then finds it ready. No-op on other pages.
- */
-export function preloadHeroShot(pathname: string, locale: string): void {
-  if (!LANDING_PATH.test(pathname) || typeof document === 'undefined') return
-  const phone = typeof window.matchMedia === 'function' && window.matchMedia(PHONE_MEDIA).matches
-  const link = document.createElement('link')
-  link.rel = 'preload'
-  link.as = 'image'
-  link.href = shotSrc(phone ? 'phone' : 'desktop', locale, activeShotTheme())
-  link.setAttribute('fetchpriority', 'high')
-  document.head.appendChild(link)
-}
-
 /** Pixel size of a view's file in this language, for the width/height attributes. */
 export function shotSize(view: ShotView, locale: string): { width: number; height: number } {
   const v = SHOT_VIEWS[view]

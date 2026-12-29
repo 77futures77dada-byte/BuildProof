@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PRICING, monthlyPriceEur, priceTable, proratedPriceEur } from './pricing'
+import { billingDays, PRICING, monthlyPriceEur, priceTable, proratedPriceEur } from './pricing'
 
 describe('pricing', () => {
   it('charges per object up to the cap', () => {
@@ -10,11 +10,18 @@ describe('pricing', () => {
     expect(monthlyPriceEur(10)).toBe(99)
   })
 
-  it('prorates a short object by calendar days', () => {
-    // Landing example: bathroom renovation, 3 weeks ≈ 20 €.
-    expect(Math.round(proratedPriceEur(21))).toBe(20)
-    expect(proratedPriceEur(30)).toBe(29)
-    expect(proratedPriceEur(0)).toBe(0)
+  it.each([
+    ['2026-01-31T22:00:00Z', 28, 21.75],
+    ['2028-02-01T04:30:00Z', 29, 21],
+    ['2026-03-31T21:00:00Z', 30, 20.30],
+    ['2026-12-01T12:00:00Z', 31, 19.65],
+  ] as const)('uses the Tallinn calendar at %s', (date, days, partial) => {
+    const n = billingDays(new Date(date))
+    expect(n).toBe(days)
+    expect(proratedPriceEur(n, n)).toBe(29)
+    expect(+proratedPriceEur(21, n).toFixed(2)).toBe(partial)
+    expect(proratedPriceEur(0, n)).toBe(0)
+    expect(proratedPriceEur(31, n)).toBe(29)
   })
 
   it('builds the static table with the capped last row', () => {

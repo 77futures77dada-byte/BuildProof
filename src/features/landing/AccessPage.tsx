@@ -9,7 +9,7 @@ import type { AccessRequest, RequestProblem } from './accessRequest'
 import './landing.css'
 
 /**
- * `/access` — «Taotle ligipääsu». Every «Alusta — 30 päeva tasuta» leads here
+ * `/access` — «Taotle ligipääsu». Every «Taotle ligipääsu — 30 päeva tasuta» leads here
  * while sign-up is closed. The request is sent to the server; if that fails it
  * stays in this browser and the visitor sends it by e-mail, phone or copied text.
  */
@@ -67,7 +67,7 @@ export function AccessPage() {
   }
 
   return (
-    <div className="lp">
+    <div className="lp bp-ink">
       <header className="nav">
         <div className="in">
           <Link className="logo" to="/" aria-label={copy.nav.home}>

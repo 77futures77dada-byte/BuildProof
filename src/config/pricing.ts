@@ -16,8 +16,6 @@ export const PRICING = {
   /** What the capped price covers; beyond either limit the price is negotiated. */
   capMaxObjects: 10,
   capStorageGb: 50,
-  /** Partial months are billed per calendar day: price × days ÷ this. */
-  daysPerMonth: 30,
   trialDays: 30,
   /** Reminder before the trial ends. */
   trialReminderDays: 5,
@@ -31,10 +29,18 @@ export function monthlyPriceEur(objects: number): number {
   return Math.min(objects * PRICING.perObjectEur, PRICING.capEur)
 }
 
-/** Price of one object active for `days` calendar days (paused days excluded), before VAT. */
-export function proratedPriceEur(days: number): number {
-  if (days <= 0) return 0
-  return (days * PRICING.perObjectEur) / PRICING.daysPerMonth
+/** The SQL 027 invoice uses the calendar in Tallinn, including near midnight UTC. */
+export function billingDays(now = new Date()): number {
+  const local = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Tallinn', year: 'numeric', month: '2-digit',
+  }).formatToParts(now)
+  const part = (name: string) => Number(local.find(p => p.type === name)?.value)
+  return new Date(Date.UTC(part('year'), part('month'), 0)).getUTCDate()
+}
+
+/** One object in a single billing month. Round only the displayed total. */
+export function proratedPriceEur(days: number, monthDays = billingDays()): number {
+  return Math.min(monthDays, Math.max(0, days)) * PRICING.perObjectEur / monthDays
 }
 
 /** Rows of the static price table: 1, 2, 3 objects, then the capped row. */

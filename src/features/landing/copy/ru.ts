@@ -8,7 +8,7 @@
  * the app's i18n (detection, switcher, stored choice) — see ./index.ts.
  */
 
-import { PRICING, monthlyPriceEur, proratedPriceEur } from '../../../config/pricing'
+import { billingDays, PRICING, monthlyPriceEur, proratedPriceEur } from '../../../config/pricing'
 import { REVIEW_THRESHOLD } from '../demoObjects'
 
 const P = PRICING
@@ -39,17 +39,16 @@ export const ru = {
     login: 'Войти',
     /** instead of «login» when this browser already has a session (QA R1-38, 05-5) */
     toSites: 'Мои объекты',
-    cta: `Начать — ${P.trialDays} дней бесплатно`,
+    cta: `Запросить доступ — ${P.trialDays} дней бесплатно`,
   },
   hero: {
-    title: 'Хватит обзванивать прорабов. Следите за ходом работ на всех объектах по фото и отчётам.',
-    subLead: 'Рабочие отправляют фото по личной ссылке.',
+    title: "Хватит обзванивать бригадиров",
+    subLead: 'Каждый рабочий отправляет фото по своей ссылке.',
     subStrong: 'Вы видите, что принято, а что ждёт проверки.',
-    subTail: 'Рабочим — бесплатно.',
-    ctaMain: `Начать — ${P.trialDays} дней бесплатно`,
+    subTail: 'Рабочим бесплатно.',
     ctaExample: 'Посмотреть объект за 30 секунд',
     trustStrong: `${P.trialDays} дней бесплатно`,
-    trust: ` · без карты · потом от ${P.perObjectEur}${nbsp}€ за${nbsp}объект, не${nbsp}больше ${P.capEur}${nbsp}€ + НДС`,
+    trust: ` · без карты. Потом ${P.perObjectEur}${nbsp}€ за активный объект в месяц, всего до ${P.capEur}${nbsp}€ в месяц плюс НДС.`,
     demoTag: 'Демо-объект',
     shotAlt: 'Снимок экрана приложения на демо-объекте «Тарту, Вокзали 12 · ремонт квартиры»: готово 44%, отчёт сегодня, кнопка «Закрыть срочную проблему»; на широком экране также 3D-модель и семь этапов с процентами',
     shotCaption: '«Тарту, Вокзали 12» — снимок экрана приложения. Объект, люди и данные вымышлены.',
@@ -84,7 +83,7 @@ export const ru = {
     listAlt: 'Снимок экрана приложения со списком объектов: сверху «Требует внимания» — 1 срочная проблема на объекте «Тарту, Вокзали 12» и 2 открытые проблемы на объекте «Склад, Раэ», ниже четыре объекта в работе с готовностью и последним отчётом',
     listCaption: 'Ваш список объектов: сначала то, что требует внимания, затем каждый объект в работе с его готовностью.',
     loopTitle: 'Анимация: рабочие снимают окно, этап обновляется',
-    loopCaption: 'Как выглядит один отчёт на объекте: снимок, карточка отчёта, этап растёт. 15 секунд, затем повтор.',
+    loopCaption: "Пример. По окнам учтено 40%. Бригада прислала фото и указала 75%. Отчёт ждёт проверки. Повтор каждые 15 секунд.",
     loopLoading: 'Загружаем анимацию…',
   },
   firstDay: {
@@ -166,7 +165,7 @@ export const ru = {
     keptTitle: 'Что остаётся в истории',
     kept: [
       { strong: 'Время отправки.', text: 'У каждого отчёта видно, когда он отправлен; отчёт, сделанный без сети, уходит, когда сеть появится. Мелкий отчёт принимается сразу, крупный скачок ждёт проверки.' },
-      { strong: 'Своя ссылка на каждого рабочего.', text: 'Её выдаёт бригадир, и он может её отозвать.' },
+      { strong: 'Своя ссылка на каждого рабочего.', text: 'Её выдаёт владелец фирмы. Он может отозвать её в любой момент.' },
             { strong: 'Журнал изменений.', text: 'Кто, когда и с какого процента на какой. Журнал хранится рядом с фото.' },
     ] as CopyItem[],
     notTitle: 'Чего мы не обещаем',
@@ -193,8 +192,8 @@ export const ru = {
     capRow: `${P.capFromObjects} и больше (до ${P.capMaxObjects} объектов и ${P.capStorageGb} ГБ; больше — пишите, договоримся)`,
     invoice: `После пробного периода присылаем счёт: ${P.perObjectEur}\u00a0€ за объект в месяц, не больше ${P.capEur}\u00a0€ + НДС. Один счёт в месяц, оплата банковским переводом.`,
     exampleEyebrow: 'Пример',
-    exampleTitle: `Ремонт ванной, 3 недели ≈ ${Math.round(proratedPriceEur(exampleDays))}\u00a0€`,
-    exampleMath: `${exampleDays} день × ${P.perObjectEur}\u00a0€ ÷ ${P.daysPerMonth}, плюс НДС.`,
+    exampleTitle: `Ремонт ванной, 3 недели · ${proratedPriceEur(exampleDays).toLocaleString('ru', {minimumFractionDigits: 2, maximumFractionDigits: 2})}\u00a0€`,
+    exampleMath: `${exampleDays} день × ${P.perObjectEur}\u00a0€ ÷ ${billingDays()}, плюс НДС.`,
     included: [
       `До ${P.includedManagers} владельцев и менеджеров`,
       'Рабочие по личным ссылкам, без лимита',

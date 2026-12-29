@@ -1,3 +1,4 @@
+import { WindowMark } from '../../components/WindowMark'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { isFilled, isPlaceholder, LEGAL, LEGAL_REVIEWED, legalValue } from '../../config/legal'
@@ -45,14 +46,14 @@ export function LegalPage({ doc }: { doc: LegalDocId }) {
   const ui = LEGAL_UI[lang]
   const d = LEGAL_DOCS[lang][doc]
   return (
-    <div className="flex min-h-svh flex-col bg-page text-fg">
-      <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
+    <div className="bp-ink public-page flex min-h-svh flex-col bg-page text-fg">
+      <header className="border-b border-line flex flex-wrap items-center justify-between gap-3 px-4 py-2">
         <Link
           to="/"
           aria-label={ui.home}
           className="inline-flex min-h-12 items-center rounded-control px-1 text-h3 text-fg no-underline focus-visible:outline-3 focus-visible:outline-focus"
         >
-          BuildProof
+          <span className="bp-mark"><WindowMark />BuildProof</span>
         </Link>
         <LanguageSwitcher />
       </header>

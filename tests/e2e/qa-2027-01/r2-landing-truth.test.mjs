@@ -39,11 +39,11 @@ for (const locale of ['et', 'en', 'ru']) {
 }
 
 for (const device of ['phone', 'desktop']) {
-  test(`R1-1 ${device}: «Alusta — 30 päeva tasuta» opens the request-access screen`, async () => {
+  test(`R1-1 ${device}: «Taotle ligipääsu — 30 päeva tasuta» opens the request-access screen`, async () => {
     const { ctx, p } = await page({ device })
     try {
       await p.goto(BASE + '/', { waitUntil: 'networkidle' })
-      await p.locator('.hero').getByRole('link', { name: /^Alusta/ }).click()
+      await p.locator('.hero').getByRole('link', { name: /^Taotle ligipääsu/ }).click()
       await p.waitForURL('**/access')
       await p.getByRole('heading', { level: 1, name: 'Ligipääsu taotlus' }).waitFor({ timeout: 10000 })
       assert.ok(await p.getByLabel('Nimi').isVisible())
