@@ -315,6 +315,7 @@
   --text-h2: 26px;     --text-h2--line-height: 1.25;
   --text-h1: 30px;     --text-h1--line-height: 1.2;
   --text-figure: 44px; --text-figure--line-height: 1.1; /* one line of figures only */
+  --text-percent: 60px; --text-percent--line-height: 1; /* the % a worker sets, read at arm's length in the sun */
   /* stock steps below 18 px are lifted (the classes are banned by check-tokens anyway) */
   --text-xs: 18px;   --text-xs--line-height: 1.45;
   --text-sm: 18px;   --text-sm--line-height: 1.5;
@@ -367,6 +368,12 @@
   font-synthesis: none;
   letter-spacing: 0;
 }
+/* Micro-feedback, ≤ 200 ms, starts from a visible state; nothing moves with reduced motion. */
+@keyframes bp-rise { from { transform: translateY(16px); } }
+@keyframes bp-pop { from { transform: scale(.6); } 60% { transform: scale(1.12); } }
+.bp-rise { animation: bp-rise 160ms cubic-bezier(.2, .8, .2, 1); }
+.bp-pop { animation: bp-pop 200ms cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .bp-rise, .bp-pop { animation: none; } }
 /* hatching fills (status «ждёт проверки») */
 .hatch-pending { background-image: var(--hatch-pending); }
 .hatch-line { background-image: var(--hatch-line); }

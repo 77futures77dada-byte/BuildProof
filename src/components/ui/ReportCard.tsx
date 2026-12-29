@@ -40,11 +40,14 @@ export function ReportCard({ stage, from, to, author, sentAt, status, reason, ph
         <button type="button" onClick={onOpenPhoto} className="shrink-0 rounded-chip focus-visible:outline-3 focus-visible:outline-focus">{thumb}</button>
       ) : thumb}
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <p className="m-0 text-field font-medium [overflow-wrap:anywhere]">{stage}</p>
-        <p className="m-0 flex items-center gap-2 text-field font-medium tabular-nums">
+        {/* `mine`: stage and figure on one line, so four reports fit where two did */}
+        <div className={variant === 'mine' ? 'flex items-baseline justify-between gap-3' : 'contents'}>
+        <p className="m-0 min-w-0 text-field font-medium [overflow-wrap:anywhere]">{stage}</p>
+        <p className="m-0 flex shrink-0 items-center gap-2 text-field font-medium tabular-nums">
           {from !== undefined ? <><span className="num">{from}%</span><Arrow /></> : null}
           <span className="num">{to}%</span>
         </p>
+        </div>
         {author || sentAt ? (
           <p className="m-0 text-body font-medium">
             {author}

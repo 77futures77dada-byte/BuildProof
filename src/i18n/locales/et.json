@@ -273,7 +273,11 @@
     "showLess": "Näita vähem",
     "feedTitle": "Mis toimus",
     "feedEmpty": "Sündmusi veel pole. Siia ilmuvad tööliste aruanded ja teie märked.",
-    "clientPaused": "Tööd on pausil"
+    "clientPaused": "Tööd on pausil",
+    "decisions": {
+      "title": "Ootab teie otsust",
+      "clear": "Praegu ei oota miski teie otsust."
+    }
   },
   "today": {
     "readOnlyNote": "Prooviaeg on läbi: aruanne jääb telefoni ja läheb teele, kui juurdepääsu pikendatakse.",
@@ -865,9 +869,9 @@
     "state": {
       "sending": "Saadame…",
       "queued": "Salvestatud telefoni, saatmata",
-      "sent": "Saadetud ✓"
+      "sent": "Aruanne saadetud"
     },
-    "queueTitle": "Telefonis: {{count}}",
+    "queueTitle": "Saatmata: {{count}}",
     "queuedHint": "Kuni see leht on avatud, proovime uuesti. Kui ei läinud, vajutage „Saada uuesti“.",
     "sendWithCurrent": "Saada foto {{percent}}% juures",
     "stageUnknown": "Etapp",
@@ -901,7 +905,10 @@
     "expiresOn": "Link kehtib kuni {{date}}.",
     "expirySoon": "Link lakkab töötamast {{date}}. Küsige objekti omanikult aegsasti uus.",
     "returnedBecause": "Põhjus: {{note}}",
-    "otherObjectPhoto": "See foto on teiselt objektilt"
+    "otherObjectPhoto": "See foto on teiselt objektilt",
+    "photoFor": "Pildista: {{stage}}",
+    "stagesHint": "Vajutage kaamerat või etapi nime.",
+    "sendingSaved": "Aruanne on telefonis. Võite selle akna sulgeda ja tööd jätkata. Hoidke leht avatud, kuni aruanne on saadetud."
   },
   "linkPage": {
     "noLink": {
@@ -938,7 +945,8 @@
       "not_found": "Sellist linki ei ole. Kontrollige, et kopeerisite selle tervikuna.",
       "hint": "Küsige objekti omanikult uus link.",
       "hintPhotos": "Küsige objekti omanikult uus link. Fotod on salvestatud ja lähevad teele, kui avate uue lingi."
-    }
+    },
+    "slow": "Laadimine võtab tavapärasest kauem. Palun oodake."
   },
   "clientView": {
     "title": "Tööde käik",
@@ -960,10 +968,19 @@
     "summary": {
       "last": "Viimane kinnitus: {{date}}",
       "weighted": "Suurem etapp loeb rohkem kui väike.",
-      "openStages_one": "Avatud on {{count}} etapp. Sellest on kinnitatult tehtud {{percent}}%.",
-      "openStages_other": "Avatud on {{count}} etappi. Nende tööst on kinnitatult tehtud {{percent}}%."
+      "done": "tehtud ja kontrollitud",
+      "scope_one": "{{count}} avatud etapi põhjal",
+      "scope_other": "{{count}} avatud etapi põhjal"
     },
-    "contractor": "Töövõtja: {{name}}"
+    "call": "Helista: {{phone}}",
+    "stagesTitle": "Etapid",
+    "noPhotos": "Fotosid siin veel pole. Protsendid on töövõtja kontrollinud.",
+    "next": {
+      "title": "Mis edasi",
+      "inWork": "Praegu töös: {{stages}}.",
+      "allDone": "Kõik siin näidatud etapid on valmis.",
+      "update": "Uus seis ilmub siia, kui töövõtja on järgmise aruande kontrollinud."
+    }
   },
   "client": {
     "disclaimer": {

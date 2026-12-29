@@ -5,7 +5,7 @@ import type { Draft, SendOutcome } from '../../lib/drafts'
 import { linkDraftErrorKey } from '../../lib/linkTransport'
 import { useUploadProgress } from './useUploadProgress'
 import { stageLabel } from '../../i18n/stageLabel'
-import { Button, StatusIcon } from '../ui'
+import { Button, StatusIcon, cx, useOnline } from '../ui'
 import { removeLinkDraft, saveLinkDraft } from './useLinkDrafts'
 import { useObjectUrls } from './useObjectUrls'
 
@@ -30,6 +30,8 @@ interface LinkDraftListProps {
    * The photos stay and go out with the next link of this object.
    */
   linkDead?: boolean
+  /** This report was saved a moment ago instead of being sent: the card itself is the answer, announced. */
+  justSaved?: boolean
   sendNow: (d: Draft) => Promise<SendOutcome>
 }
 
@@ -38,24 +40,35 @@ interface LinkDraftListProps {
  * отправлено» / stale («Не принято: этап уже N%»), each with its own error.
  * DOM hook: `[data-link-drafts]`.
  */
-export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow, canSend = true, linkDead = false }: LinkDraftListProps) {
+export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow, canSend = true, linkDead = false, justSaved = false }: LinkDraftListProps) {
   const { t } = useTranslation()
+  // «try again while the page is open» is no advice without a network: NetBar on top says when it goes out
+  const offline = !useOnline()
   const [confirm, setConfirm] = useState<string | null>(null)
   const unsent = drafts.filter(isUnsent)
   if (!unsent.length) return null
   const sendable = canSend && !linkDead
+  const allSending = unsent.every((d) => inFlight.includes(d.draftId))
   const anyRetryable = sendable && unsent.some((d) => manualRetryable(d) && !inFlight.includes(d.draftId))
   // read-only drafts are only sent by hand: the hint must not promise automatic retries for them
   // rate limit / full storage say «in 10 minutes» themselves: no second hint (R3-13)
   const anyAuto = sendable && unsent.some((d) => !needsWorker(d) && !explainsOwnRetry(d))
 
   return (
-    <section data-link-drafts aria-labelledby="link-drafts-title" className="flex flex-col gap-3 rounded-card border border-warn-border bg-warn-bg p-4 text-fg">
+    <section
+      data-link-drafts
+      data-link-notice={justSaved ? 'failed' : undefined}
+      role={justSaved ? 'status' : undefined}
+      aria-labelledby="link-drafts-title"
+      className={cx('flex flex-col gap-3 rounded-card border p-4 text-fg', allSending ? 'border-line-strong bg-surface' : 'border-warn-border bg-warn-bg')}
+    >
       <h2 id="link-drafts-title" className="m-0 flex items-center gap-2 text-h3 font-medium">
-        <StatusIcon kind="queued" />{t('workerLink.queueTitle', { count: unsent.length })}
+        <StatusIcon kind={allSending ? 'sending' : 'queued'} size={26} className={justSaved ? 'bp-pop' : undefined} />{allSending ? t('workerLink.state.sending') : t('workerLink.queueTitle', { count: unsent.length })}
       </h2>
       {/* «пробуем отправить снова» only when something is retried (not for read-only / retake / stale) */}
-      {anyAuto || (stopped && sendable) ? <p className="m-0 text-body">{stopped ? t('workerLink.stopped') : t('workerLink.queuedHint')}</p> : null}
+      {(anyAuto && !offline) || (stopped && sendable) ? <p className="m-0 text-body">{stopped ? t('workerLink.stopped') : t('workerLink.queuedHint')}</p> : null}
+      {/* above «Kustuta»: the way out comes before the way to lose it */}
+      {anyRetryable ? <Button touch variant="secondary" block className="bg-page" onClick={onRetry}>{t('send.resend')}</Button> : null}
       <ul className="m-0 flex list-none flex-col gap-3 p-0">
         {unsent.map((d) => {
           const sending = inFlight.includes(d.draftId)
@@ -101,7 +114,6 @@ export function LinkDraftList({ drafts, inFlight, stopped, onRetry, sendNow, can
           )
         })}
       </ul>
-      {anyRetryable ? <Button touch variant="primary" block onClick={onRetry}>{t('send.resend')}</Button> : null}
     </section>
   )
 }

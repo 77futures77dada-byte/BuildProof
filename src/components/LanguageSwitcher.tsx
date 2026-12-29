@@ -12,7 +12,7 @@ import type { Locale } from '../i18n'
  * read optionally and the Supabase-backed save is loaded only when needed, so
  * the landing chunk stays free of the Supabase client.
  */
-export function LanguageSwitcher({ className = '', touch = false }: { className?: string; /** 48 px even with a fine pointer (public phone pages). */ touch?: boolean }) {
+export function LanguageSwitcher({ className = '', touch = false }: { className?: string; /** 56 px even with a fine pointer (public phone pages). */ touch?: boolean }) {
   const { t } = useTranslation()
   const user = useContext(AuthContext)?.user ?? null
   const active = currentLocale()
@@ -27,7 +27,7 @@ export function LanguageSwitcher({ className = '', touch = false }: { className?
     <div
       role="group"
       aria-label={t('language.label')}
-      className={`inline-flex shrink-0 gap-2 rounded-control border border-line bg-page p-0.5 ${className}`}
+      className={`inline-flex shrink-0 ${touch ? 'gap-0.5' : 'gap-2'} rounded-control border border-line bg-page p-0.5 ${className}`}
     >
       {LOCALES.map((locale) => (
         <button
@@ -37,7 +37,7 @@ export function LanguageSwitcher({ className = '', touch = false }: { className?
           onClick={() => pick(locale)}
           aria-pressed={locale === active}
           title={t(`language.${locale}`)}
-          className={`min-h-12 min-w-12 ${touch ? '' : 'pointer-fine:min-h-10 pointer-fine:min-w-10'} rounded-chip px-2 text-body font-medium uppercase transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+          className={`${touch ? 'min-h-14 min-w-14' : 'min-h-12 min-w-12 pointer-fine:min-h-10 pointer-fine:min-w-10'} rounded-chip px-2 text-body font-medium uppercase transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
             locale === active
               ? 'bg-fg text-page'
               : 'text-fg hover:bg-surface'

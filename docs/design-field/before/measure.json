@@ -1,0 +1,1189 @@
+{
+ "c-empty-et-360-light": {
+  "h": 897,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Telefon: +372 5555 0100:48",
+   "E-post: info@example.ee:48",
+   "Telefon: +372 5646 9689:48",
+   "E-post: 77futures77dada@:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-empty-ru-390-light": {
+  "h": 870,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Телефон: +372 5555 0100:48",
+   "Почта: info@example.ee:48",
+   "Телефон: +372 5646 9689:48",
+   "Почта: 77futures77dada@g:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-loading-et-360-light": {
+  "h": 740,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-loading-ru-390-light": {
+  "h": 844,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-nophotos-et-360-light": {
+  "h": 1128,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Telefon: +372 5555 0100:48",
+   "E-post: info@example.ee:48",
+   "Telefon: +372 5646 9689:48",
+   "E-post: 77futures77dada@:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-nophotos-ru-390-light": {
+  "h": 1128,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Телефон: +372 5555 0100:48",
+   "Почта: info@example.ee:48",
+   "Телефон: +372 5646 9689:48",
+   "Почта: 77futures77dada@g:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-offline-et-360-light": {
+  "h": 1430,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Telefon: +372 5555 0100:48",
+   "E-post: info@example.ee:48",
+   "Telefon: +372 5646 9689:48",
+   "E-post: 77futures77dada@:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-offline-ru-390-light": {
+  "h": 1430,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Телефон: +372 5555 0100:48",
+   "Почта: info@example.ee:48",
+   "Телефон: +372 5646 9689:48",
+   "Почта: 77futures77dada@g:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-et-1440-dark": {
+  "h": 1235,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Telefon: +372 5555 0100:48",
+   "E-post: info@example.ee:48",
+   "Telefon: +372 5646 9689:48",
+   "E-post: 77futures77dada@:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-et-1440-light": {
+  "h": 1235,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Telefon: +372 5555 0100:48",
+   "E-post: info@example.ee:48",
+   "Telefon: +372 5646 9689:48",
+   "E-post: 77futures77dada@:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-et-360-dark": {
+  "h": 1358,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Telefon: +372 5555 0100:48",
+   "E-post: info@example.ee:48",
+   "Telefon: +372 5646 9689:48",
+   "E-post: 77futures77dada@:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-et-360-light": {
+  "h": 1358,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Telefon: +372 5555 0100:48",
+   "E-post: info@example.ee:48",
+   "Telefon: +372 5646 9689:48",
+   "E-post: 77futures77dada@:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-et-390-dark": {
+  "h": 1347,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Telefon: +372 5555 0100:48",
+   "E-post: info@example.ee:48",
+   "Telefon: +372 5646 9689:48",
+   "E-post: 77futures77dada@:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-et-390-light": {
+  "h": 1347,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Telefon: +372 5555 0100:48",
+   "E-post: info@example.ee:48",
+   "Telefon: +372 5646 9689:48",
+   "E-post: 77futures77dada@:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-ru-1440-dark": {
+  "h": 1235,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Телефон: +372 5555 0100:48",
+   "Почта: info@example.ee:48",
+   "Телефон: +372 5646 9689:48",
+   "Почта: 77futures77dada@g:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-ru-1440-light": {
+  "h": 1235,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Телефон: +372 5555 0100:48",
+   "Почта: info@example.ee:48",
+   "Телефон: +372 5646 9689:48",
+   "Почта: 77futures77dada@g:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-ru-360-dark": {
+  "h": 1417,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Телефон: +372 5555 0100:48",
+   "Почта: info@example.ee:48",
+   "Телефон: +372 5646 9689:48",
+   "Почта: 77futures77dada@g:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-ru-360-light": {
+  "h": 1417,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Телефон: +372 5555 0100:48",
+   "Почта: info@example.ee:48",
+   "Телефон: +372 5646 9689:48",
+   "Почта: 77futures77dada@g:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-ru-390-dark": {
+  "h": 1358,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Телефон: +372 5555 0100:48",
+   "Почта: info@example.ee:48",
+   "Телефон: +372 5646 9689:48",
+   "Почта: 77futures77dada@g:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "c-photos-ru-390-light": {
+  "h": 1358,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Телефон: +372 5555 0100:48",
+   "Почта: info@example.ee:48",
+   "Телефон: +372 5646 9689:48",
+   "Почта: 77futures77dada@g:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-loading-et-360-light": {
+  "h": 740,
+  "minText": 18,
+  "under56": [],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-loading-ru-390-light": {
+  "h": 844,
+  "minText": 18,
+  "under56": [
+   "К объектам:48",
+   "Меню:48",
+   "Обзор:48",
+   "Этапы:48",
+   "Фото:48",
+   "Задачи:48",
+   "Проблемы:48",
+   "Люди:48",
+   "Ссылки:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-et-1440-dark": {
+  "h": 2067,
+  "minText": 16,
+  "under56": [
+   "BuildProof · Objektide j:40",
+   "Hind:40",
+   "Logi välja:40",
+   "Seaded:40",
+   "ET:40",
+   "RU:40",
+   "EN:40",
+   "Ülevaade:40",
+   "Etapid:40",
+   "Fotod:40",
+   "Ülesanded:40",
+   "Probleemid:40",
+   "Inimesed:40",
+   "Lingid:40",
+   "Kontrolli aruandeid:40",
+   "Objekti olek:40",
+   "Mängi ehitus läbi:36",
+   "Vundament:36",
+   "Karkass:36",
+   "Katus:36",
+   "Aknad:36",
+   "Elektritööd:36",
+   "Sanitaartehnika:36",
+   "Viimistlus:36",
+   "Näita kõiki (8):40",
+   "Vundament 100% ✓ Valmis:44",
+   "Toimingud: Vundament:36",
+   "Karkass 100% ✓ Valmis:44",
+   "Toimingud: Karkass:36",
+   "Katus 60% ◐ Töös:44",
+   "Toimingud: Katus:36",
+   "Aknad 40% ◐ Töös:44",
+   "Toimingud: Aknad:36",
+   "Elektritööd 10% ◐ Töös:44",
+   "Toimingud: Elektritööd:36",
+   "Sanitaartehnika 0% ○ Alu:44",
+   "Toimingud: Sanitaartehni:36",
+   "Viimistlus 0% ○ Alustama:44",
+   "Toimingud: Viimistlus:36",
+   "Lisa objektile: Toomas V:40",
+   "Kõik inimesed:40",
+   "Kõik fotod:40"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-et-1440-light": {
+  "h": 2067,
+  "minText": 16,
+  "under56": [
+   "BuildProof · Objektide j:40",
+   "Hind:40",
+   "Logi välja:40",
+   "Seaded:40",
+   "ET:40",
+   "RU:40",
+   "EN:40",
+   "Ülevaade:40",
+   "Etapid:40",
+   "Fotod:40",
+   "Ülesanded:40",
+   "Probleemid:40",
+   "Inimesed:40",
+   "Lingid:40",
+   "Kontrolli aruandeid:40",
+   "Objekti olek:40",
+   "Mängi ehitus läbi:36",
+   "Vundament:36",
+   "Karkass:36",
+   "Katus:36",
+   "Aknad:36",
+   "Elektritööd:36",
+   "Sanitaartehnika:36",
+   "Viimistlus:36",
+   "Näita kõiki (8):40",
+   "Vundament 100% ✓ Valmis:44",
+   "Toimingud: Vundament:36",
+   "Karkass 100% ✓ Valmis:44",
+   "Toimingud: Karkass:36",
+   "Katus 60% ◐ Töös:44",
+   "Toimingud: Katus:36",
+   "Aknad 40% ◐ Töös:44",
+   "Toimingud: Aknad:36",
+   "Elektritööd 10% ◐ Töös:44",
+   "Toimingud: Elektritööd:36",
+   "Sanitaartehnika 0% ○ Alu:44",
+   "Toimingud: Sanitaartehni:36",
+   "Viimistlus 0% ○ Alustama:44",
+   "Toimingud: Viimistlus:36",
+   "Lisa objektile: Toomas V:40",
+   "Kõik inimesed:40",
+   "Kõik fotod:40"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-et-360-dark": {
+  "h": 2938,
+  "minText": 18,
+  "under56": [
+   "Objektide juurde:48",
+   "Menüü:48",
+   "Ülevaade:48",
+   "Etapid:48",
+   "Fotod:48",
+   "Ülesanded:48",
+   "Probleemid:48",
+   "Inimesed:48",
+   "Lingid:48",
+   "Vundament 100%:48",
+   "Toimingud: Vundament:48",
+   "Toimingud: Karkass:48",
+   "Toimingud: Katus:48",
+   "Toimingud: Aknad:48",
+   "Toimingud: Elektritööd:48",
+   "Sanitaartehnika 0%:48",
+   "Toimingud: Sanitaartehni:48",
+   "Viimistlus 0%:48",
+   "Toimingud: Viimistlus:48",
+   "Lisa objektile:48",
+   "Kõik inimesed:48",
+   "Kogu ajalugu:48",
+   "Kõik fotod:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-et-360-light": {
+  "h": 2938,
+  "minText": 18,
+  "under56": [
+   "Objektide juurde:48",
+   "Menüü:48",
+   "Ülevaade:48",
+   "Etapid:48",
+   "Fotod:48",
+   "Ülesanded:48",
+   "Probleemid:48",
+   "Inimesed:48",
+   "Lingid:48",
+   "Vundament 100%:48",
+   "Toimingud: Vundament:48",
+   "Toimingud: Karkass:48",
+   "Toimingud: Katus:48",
+   "Toimingud: Aknad:48",
+   "Toimingud: Elektritööd:48",
+   "Sanitaartehnika 0%:48",
+   "Toimingud: Sanitaartehni:48",
+   "Viimistlus 0%:48",
+   "Toimingud: Viimistlus:48",
+   "Lisa objektile:48",
+   "Kõik inimesed:48",
+   "Kogu ajalugu:48",
+   "Kõik fotod:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-et-390-dark": {
+  "h": 2889,
+  "minText": 18,
+  "under56": [
+   "Objektide juurde:48",
+   "Menüü:48",
+   "Ülevaade:48",
+   "Etapid:48",
+   "Fotod:48",
+   "Ülesanded:48",
+   "Probleemid:48",
+   "Inimesed:48",
+   "Lingid:48",
+   "Vundament 100%:48",
+   "Toimingud: Vundament:48",
+   "Toimingud: Karkass:48",
+   "Toimingud: Katus:48",
+   "Toimingud: Aknad:48",
+   "Toimingud: Elektritööd:48",
+   "Sanitaartehnika 0%:48",
+   "Toimingud: Sanitaartehni:48",
+   "Viimistlus 0%:48",
+   "Toimingud: Viimistlus:48",
+   "Lisa objektile:48",
+   "Kõik inimesed:48",
+   "Kogu ajalugu:48",
+   "Kõik fotod:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-et-390-light": {
+  "h": 2889,
+  "minText": 18,
+  "under56": [
+   "Objektide juurde:48",
+   "Menüü:48",
+   "Ülevaade:48",
+   "Etapid:48",
+   "Fotod:48",
+   "Ülesanded:48",
+   "Probleemid:48",
+   "Inimesed:48",
+   "Lingid:48",
+   "Vundament 100%:48",
+   "Toimingud: Vundament:48",
+   "Toimingud: Karkass:48",
+   "Toimingud: Katus:48",
+   "Toimingud: Aknad:48",
+   "Toimingud: Elektritööd:48",
+   "Sanitaartehnika 0%:48",
+   "Toimingud: Sanitaartehni:48",
+   "Viimistlus 0%:48",
+   "Toimingud: Viimistlus:48",
+   "Lisa objektile:48",
+   "Kõik inimesed:48",
+   "Kogu ajalugu:48",
+   "Kõik fotod:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-ru-1440-dark": {
+  "h": 2067,
+  "minText": 16,
+  "under56": [
+   "BuildProof · К объектам:40",
+   "Тариф:40",
+   "Выйти:40",
+   "Настройки:40",
+   "ET:40",
+   "RU:40",
+   "EN:40",
+   "Обзор:40",
+   "Этапы:40",
+   "Фото:40",
+   "Задачи:40",
+   "Проблемы:40",
+   "Люди:40",
+   "Ссылки:40",
+   "Проверить отчёты:40",
+   "Статус объекта:40",
+   "Проиграть стройку:36",
+   "Фундамент:36",
+   "Каркас:36",
+   "Кровля:36",
+   "Окна:36",
+   "Электрика:36",
+   "Сантехника:36",
+   "Отделка:36",
+   "Показать все (8):40",
+   "Фундамент 100% ✓ Готово:44",
+   "Действия: Фундамент:36",
+   "Каркас 100% ✓ Готово:44",
+   "Действия: Каркас:36",
+   "Кровля 60% ◐ В работе:44",
+   "Действия: Кровля:36",
+   "Окна 40% ◐ В работе:44",
+   "Действия: Окна:36",
+   "Электрика 10% ◐ В работе:44",
+   "Действия: Электрика:36",
+   "Сантехника 0% ○ Не начат:44",
+   "Действия: Сантехника:36",
+   "Отделка 0% ○ Не начато:44",
+   "Действия: Отделка:36",
+   "Добавить на объект: Тоом:40",
+   "Все люди:40",
+   "Все фото:40"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-ru-1440-light": {
+  "h": 2067,
+  "minText": 16,
+  "under56": [
+   "BuildProof · К объектам:40",
+   "Тариф:40",
+   "Выйти:40",
+   "Настройки:40",
+   "ET:40",
+   "RU:40",
+   "EN:40",
+   "Обзор:40",
+   "Этапы:40",
+   "Фото:40",
+   "Задачи:40",
+   "Проблемы:40",
+   "Люди:40",
+   "Ссылки:40",
+   "Проверить отчёты:40",
+   "Статус объекта:40",
+   "Проиграть стройку:36",
+   "Фундамент:36",
+   "Каркас:36",
+   "Кровля:36",
+   "Окна:36",
+   "Электрика:36",
+   "Сантехника:36",
+   "Отделка:36",
+   "Показать все (8):40",
+   "Фундамент 100% ✓ Готово:44",
+   "Действия: Фундамент:36",
+   "Каркас 100% ✓ Готово:44",
+   "Действия: Каркас:36",
+   "Кровля 60% ◐ В работе:44",
+   "Действия: Кровля:36",
+   "Окна 40% ◐ В работе:44",
+   "Действия: Окна:36",
+   "Электрика 10% ◐ В работе:44",
+   "Действия: Электрика:36",
+   "Сантехника 0% ○ Не начат:44",
+   "Действия: Сантехника:36",
+   "Отделка 0% ○ Не начато:44",
+   "Действия: Отделка:36",
+   "Добавить на объект: Тоом:40",
+   "Все люди:40",
+   "Все фото:40"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-ru-360-dark": {
+  "h": 2965,
+  "minText": 18,
+  "under56": [
+   "К объектам:48",
+   "Меню:48",
+   "Обзор:48",
+   "Этапы:48",
+   "Фото:48",
+   "Задачи:48",
+   "Проблемы:48",
+   "Люди:48",
+   "Ссылки:48",
+   "Фундамент 100%:48",
+   "Действия: Фундамент:48",
+   "Действия: Каркас:48",
+   "Действия: Кровля:48",
+   "Действия: Окна:48",
+   "Действия: Электрика:48",
+   "Сантехника 0%:48",
+   "Действия: Сантехника:48",
+   "Отделка 0%:48",
+   "Действия: Отделка:48",
+   "Добавить на объект:48",
+   "Все люди:48",
+   "Вся история:48",
+   "Все фото:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-ru-360-light": {
+  "h": 2965,
+  "minText": 18,
+  "under56": [
+   "К объектам:48",
+   "Меню:48",
+   "Обзор:48",
+   "Этапы:48",
+   "Фото:48",
+   "Задачи:48",
+   "Проблемы:48",
+   "Люди:48",
+   "Ссылки:48",
+   "Фундамент 100%:48",
+   "Действия: Фундамент:48",
+   "Действия: Каркас:48",
+   "Действия: Кровля:48",
+   "Действия: Окна:48",
+   "Действия: Электрика:48",
+   "Сантехника 0%:48",
+   "Действия: Сантехника:48",
+   "Отделка 0%:48",
+   "Действия: Отделка:48",
+   "Добавить на объект:48",
+   "Все люди:48",
+   "Вся история:48",
+   "Все фото:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-ru-390-dark": {
+  "h": 2948,
+  "minText": 18,
+  "under56": [
+   "К объектам:48",
+   "Меню:48",
+   "Обзор:48",
+   "Этапы:48",
+   "Фото:48",
+   "Задачи:48",
+   "Проблемы:48",
+   "Люди:48",
+   "Ссылки:48",
+   "Фундамент 100%:48",
+   "Действия: Фундамент:48",
+   "Действия: Каркас:48",
+   "Действия: Кровля:48",
+   "Действия: Окна:48",
+   "Действия: Электрика:48",
+   "Сантехника 0%:48",
+   "Действия: Сантехника:48",
+   "Отделка 0%:48",
+   "Действия: Отделка:48",
+   "Добавить на объект:48",
+   "Все люди:48",
+   "Вся история:48",
+   "Все фото:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "o-overview-ru-390-light": {
+  "h": 2948,
+  "minText": 18,
+  "under56": [
+   "К объектам:48",
+   "Меню:48",
+   "Обзор:48",
+   "Этапы:48",
+   "Фото:48",
+   "Задачи:48",
+   "Проблемы:48",
+   "Люди:48",
+   "Ссылки:48",
+   "Фундамент 100%:48",
+   "Действия: Фундамент:48",
+   "Действия: Каркас:48",
+   "Действия: Кровля:48",
+   "Действия: Окна:48",
+   "Действия: Электрика:48",
+   "Сантехника 0%:48",
+   "Действия: Сантехника:48",
+   "Отделка 0%:48",
+   "Действия: Отделка:48",
+   "Добавить на объект:48",
+   "Все люди:48",
+   "Вся история:48",
+   "Все фото:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-et-1440-dark": {
+  "h": 1402,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-et-1440-light": {
+  "h": 1402,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-et-360-dark": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-et-360-light": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-et-390-dark": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-et-390-light": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-ru-1440-dark": {
+  "h": 1402,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-ru-1440-light": {
+  "h": 1402,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-ru-360-dark": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-ru-360-light": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-ru-390-dark": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-home-ru-390-light": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-loading-et-360-light": {
+  "h": 740,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-loading-ru-390-light": {
+  "h": 844,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-offline-saved-et-360-light": {
+  "h": 2113,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Kustuta:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-offline-saved-ru-390-light": {
+  "h": 2141,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Удалить:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-report-empty-et-360-light": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48",
+   "Sulge:48",
+   "Muuda:48",
+   "−10:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-report-empty-ru-390-light": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48",
+   "Закрыть:48",
+   "Из галереи:48",
+   "Сменить:48",
+   "−10:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-report-ready-et-360-light": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48",
+   "Sulge:48",
+   "Eemalda foto 1:48",
+   "Pildista:48",
+   "Galeriist:48",
+   "Muuda:48",
+   "Muutuseta:48",
+   "−10:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-report-ready-ru-390-light": {
+  "h": 1497,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48",
+   "Закрыть:48",
+   "Убрать фото 1:48",
+   "Сфотографировать:48",
+   "Из галереи:48",
+   "Сменить:48",
+   "Без изменений:48",
+   "−10:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-send-error-et-360-light": {
+  "h": 2002,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Kustuta:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-send-error-ru-390-light": {
+  "h": 2030,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Удалить:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-sending-slow-et-360-light": {
+  "h": 1801,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Kustuta:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48",
+   "Sulge:48",
+   "Eemalda foto 1:48",
+   "Pildista:48",
+   "Galeriist:48",
+   "Muuda:48",
+   "Muutuseta:48",
+   "−10:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-sending-slow-ru-390-light": {
+  "h": 1801,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Удалить:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48",
+   "Закрыть:48",
+   "Убрать фото 1:48",
+   "Сфотографировать:48",
+   "Из галереи:48",
+   "Сменить:48",
+   "Без изменений:48",
+   "−10:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-sent-et-360-light": {
+  "h": 1583,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Vundament 100%:48",
+   "Katus 60%:48",
+   "Elektritööd 10%:48",
+   "Viimistlus 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ },
+ "w-sent-ru-390-light": {
+  "h": 1583,
+  "minText": 18,
+  "under56": [
+   "ET:48",
+   "RU:48",
+   "EN:48",
+   "Фундамент 100%:48",
+   "Кровля 60%:48",
+   "Электрика 10%:48",
+   "Отделка 0%:48"
+  ],
+  "overflow": 0,
+  "errors": []
+ }
+}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Draft, SendOutcome } from '../lib/drafts'
 import { deadLinkReason, forgetLinkToken, isDeadLinkCode, rememberLinkExpiry, rememberLinkProject, storedLinks, switchLink, takeLinkSession } from '../lib/linkSession'
@@ -9,10 +10,11 @@ import { formatDate, formatDateTimeSmart } from '../lib/format'
 import { fetchWorkerReports, fetchWorkerStages, LinkApiError, linkLoadErrorKey } from '../lib/linkTransport'
 import type { WorkerLinkReport, WorkerLinkStages } from '../lib/linkTransport'
 import { applyRoleTheme } from '../lib/theme'
-import { Button, NetBar, SkeletonRows, StageRow, StatusIcon, EmptyState } from '../components/ui'
+import { Button, NetBar, SkeletonRows, StatusIcon, EmptyState, cx } from '../components/ui'
 import { LinkDraftList, OtherObjectDrafts } from '../components/workerlink/LinkDraftList'
 import { LinkPageShell, LinkProblem } from '../components/workerlink/LinkPageShell'
 import { LinkRecentReports } from '../components/workerlink/LinkRecentReports'
+import { LinkStageRow } from '../components/workerlink/LinkStageRow'
 import { LinkReportSheet } from '../components/workerlink/LinkReportSheet'
 import { removeLinkDraft, useLinkDrafts } from '../components/workerlink/useLinkDrafts'
 import { useLinkPageMeta } from '../components/workerlink/useLinkPageMeta'
@@ -63,9 +65,9 @@ function LinkExpiry({ at }: { at: string }) {
   )
 }
 
-function WorkerShell({ title, subtitle, reserveSubtitle, children }: { title?: string; subtitle?: string; reserveSubtitle?: boolean; children: React.ReactNode }) {
+function WorkerShell({ title, subtitle, reserveSubtitle, bottom, children }: { bottom?: ReactNode; title?: string; subtitle?: string; reserveSubtitle?: boolean; children: React.ReactNode }) {
   const { t } = useTranslation()
-  return <LinkPageShell title={title ?? t('workerLink.title')} subtitle={subtitle} reserveSubtitle={reserveSubtitle} reserveTitle>{children}</LinkPageShell>
+  return <LinkPageShell title={title ?? t('workerLink.title')} subtitle={subtitle} reserveSubtitle={reserveSubtitle} bottom={bottom} reserveTitle>{children}</LinkPageShell>
 }
 
 /** Other live links remembered on this phone (a worker on several objects or for several firms). */
@@ -100,8 +102,27 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   const [reports, setReports] = useState<WorkerLinkReport[] | null>(null)
   const [reportsError, setReportsError] = useState<string | null>(null)
-  const [sheet, setSheet] = useState<{ stageId: string | null; resume?: Draft } | null>(null)
+  const [sheet, setSheet] = useState<{ stageId: string | null; resume?: Draft; files?: File[]; cameraNote?: boolean } | null>(null)
   const [notice, setNotice] = useState<SendOutcome | null>(null)
+  /** Stage and % of the report the notice is about: by the time it is sent its draft is gone from the queue. */
+  const [noticeFor, setNoticeFor] = useState<{ stage: string; percent: number } | null>(null)
+  const report = useCallback((o: SendOutcome, d: Draft) => {
+    setNotice(o)
+    setNoticeFor({ stage: d.stageName, percent: d.newPercent })
+    // felt through a glove, where the phone allows it
+    if (o.result !== 'failed' && o.result !== 'stale' && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) navigator.vibrate?.(40)
+  }, [])
+  // Camera button of a stage row: the phone camera opens inside the same tap, the form opens with the photo in it.
+  const camera = useRef<HTMLInputElement | null>(null)
+  const cameraStage = useRef<string | null>(null)
+  const cameraRef = useCallback((el: HTMLInputElement | null) => {
+    camera.current = el
+    if (!el) return
+    // React has no `cancel` prop on <input> (same as in LinkReportSheet)
+    const onCancel = () => setSheet({ stageId: cameraStage.current, cameraNote: true })
+    el.addEventListener('cancel', onCancel)
+    return () => el.removeEventListener('cancel', onCancel)
+  }, [])
   const [confirmForeign, setConfirmForeign] = useState<string | null>(null)
   // The object is known from the stages, or (link dead / offline) from what this phone remembered.
   const [stored] = useState(() => storedLinks('worker').find((l) => l.localId === owner) ?? null)
@@ -231,26 +252,28 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
   // A stored name lets the header say which object this is even before the stages load.
   const projectName = data?.project_name ?? stored?.projectName ?? undefined
 
+  // The one main action sits at the bottom edge, under the thumb. While the stages load it is already there,
+  // switched off: nothing jumps when they arrive (QA R1-37).
+  const expiresSoon = !!data?.expires_at && Date.parse(data.expires_at) - reasonNow <= EXPIRY_WARN_MS
+  const newReport = !invalid && (data || load.state === 'loading') ? (
+    <Button variant="primary" touch block className="min-h-16" onClick={() => setSheet({ stageId: null })} disabled={!data?.stages.length || blocked === 'completed'}>
+      {t('workerLink.newReport')}
+    </Button>
+  ) : undefined
+
   return (
     // Title: the object (persona audit 5.2; one worker may report on several objects); subtitle: the worker.
-    <WorkerShell title={projectName ?? data?.worker_name} subtitle={projectName ? data?.worker_name : undefined} reserveSubtitle={load.state === 'loading'}>
-      <NetBar />
+    <WorkerShell title={projectName ?? data?.worker_name} subtitle={projectName ? data?.worker_name : undefined} reserveSubtitle={load.state === 'loading'} bottom={newReport}>
+      <NetBar hint={invalid ? undefined : t('workerLink.offlineSaved')} />
       {invalid ? <LinkProblem kind="invalid" reason={deadReason} hasPhotos={q.drafts.length > 0} /> : null}
 
-      {notice ? (
-        <p role="status" data-link-notice={notice.result} className="m-0 flex items-start gap-2 rounded-card border border-line bg-surface p-4 text-field font-medium text-fg">
-          <StatusIcon kind={notice.result === 'failed' ? 'queued' : 'sent'} className="mt-0.5" />
-          {notice.result === 'failed' ? t('workerLink.state.queued')
-            : notice.result === 'stale' ? t('send.stale', { percent: notice.percent })
-            : notice.result === 'stageAhead' ? t('send.stageAhead', { percent: notice.percent })
-            : t('workerLink.state.sent')}
-        </p>
-      ) : null}
+      {/* sent: said once, large. Not sent: the card of the report itself says it (LinkDraftList), not a second box */}
+      {notice && notice.result !== 'failed' ? <SendResult outcome={notice} about={noticeFor} /> : null}
 
       {!invalid && blocked !== 'completed' && data ? halfDone.map((d) => (
         <HalfDoneReport key={d.draftId} draft={d} onOpen={() => setSheet({ stageId: d.stageId, resume: d })} />
       )) : null}
-      <LinkDraftList drafts={q.drafts} inFlight={q.inFlight} stopped={q.stopped} onRetry={q.retryNow} sendNow={q.sendNow} canSend={q.canSend} linkDead={invalid} />
+      <LinkDraftList drafts={q.drafts} inFlight={q.inFlight} stopped={q.stopped} onRetry={q.retryNow} sendNow={q.sendNow} canSend={q.canSend} linkDead={invalid} justSaved={notice?.result === 'failed'} />
       {q.foreign.length ? (
         <section data-link-foreign aria-labelledby="link-foreign-title" className="flex flex-col gap-3 rounded-card border border-line bg-surface p-4 text-fg">
           <h2 id="link-foreign-title" className="m-0 text-h3 font-medium">{t('workerLink.foreignTitle', { count: q.foreign.length })}</h2>
@@ -290,21 +313,20 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
           <StatusIcon kind="paused" className="mt-0.5" />{t(blocked === 'paused' ? 'workerLink.pausedBanner' : 'workerLink.completedBanner')}
         </p>
       ) : null}
-      {data?.expires_at && !invalid ? <LinkExpiry at={data.expires_at} /> : null}
+      {data?.expires_at && !invalid && expiresSoon ? <LinkExpiry at={data.expires_at} /> : null}
       {/* Old reports of this phone made for another object: they wait for that object's link, never go with this one. */}
       <OtherObjectDrafts drafts={q.otherObject} />
-
-      {/* while the stages load the button is already there, switched off: nothing jumps when they arrive (QA R1-37) */}
-      {!invalid && (data || load.state === 'loading') ? (
-        <Button variant="primary" touch block onClick={() => setSheet({ stageId: null })} disabled={!data?.stages.length || blocked === 'completed'}>
-          {t('workerLink.newReport')}
-        </Button>
-      ) : null}
 
       {/* a dead link has no stages to show: no empty «Этапы» heading under the «link no longer works» message */}
       {invalid ? null : <section aria-labelledby="link-stages-title" className="flex flex-col gap-3">
         <h2 id="link-stages-title" className="m-0 text-h3 font-medium text-fg">{t('workerLink.stagesTitle')}</h2>
-        {load.state === 'loading' ? <SkeletonRows label={t('common.loading')} /> : null}
+        {data?.stages.length && blocked !== 'completed' ? <p className="m-0 text-body text-fg">{t('workerLink.stagesHint')}</p> : null}
+        <input ref={cameraRef} data-stage-camera-input type="file" accept="image/*" capture="environment" hidden onChange={(e) => {
+          const files = [...(e.target.files ?? [])]
+          e.target.value = ''
+          if (files.length) setSheet({ stageId: cameraStage.current, files })
+        }} />
+        {load.state === 'loading' ? <SkeletonRows label={t('common.loading')} rows={4} slowText={t('linkPage.slow')} /> : null}
         {load.state === 'error' && !invalid ? (
           <div className="flex flex-col items-start gap-3">
             <p role="alert" className="m-0 text-field font-medium text-fg">{t(linkLoadErrorKey(load.code))}</p>
@@ -317,12 +339,12 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
         {data && data.stages.length ? (
           <ul className="m-0 flex list-none flex-col p-0" data-link-stages>
             {data.stages.map((s) => (
-              <StageRow
+              <LinkStageRow
                 key={s.id}
                 name={stageLabel(s.name)}
                 percent={s.progress_percent}
-                variant="stages"
-                onPress={invalid || blocked === 'completed' ? undefined : () => setSheet({ stageId: s.id })}
+                onOpen={invalid || blocked === 'completed' ? undefined : () => setSheet({ stageId: s.id })}
+                onCamera={invalid || blocked === 'completed' ? undefined : () => { cameraStage.current = s.id; camera.current?.click() }}
               />
             ))}
           </ul>
@@ -332,6 +354,7 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
       {invalid ? null : <LinkRecentReports reports={reports} stageName={stageName} error={reportsError} />}
 
       <OtherObjects owner={owner} onSwitch={onSwitch} />
+      {data?.expires_at && !invalid && !expiresSoon ? <LinkExpiry at={data.expires_at} /> : null}
 
       {data ? (
         <LinkReportSheet
@@ -344,10 +367,32 @@ function WorkerLinkBody({ token, owner, onSwitch }: { token: string; owner: stri
           resume={sheet?.resume ?? null}
           sendNow={q.sendNow}
           onClose={() => setSheet(null)}
-          onDone={(o) => { setSheet(null); setNotice(o) }}
+          onDone={(o, d) => { setSheet(null); report(o, d) }}
+          onLater={report}
+          initialFiles={sheet?.files ?? null}
+          initialCameraNote={sheet?.cameraNote ?? false}
         />
       ) : null}
     </WorkerShell>
+  )
+}
+
+/** What became of the report just sent: a large mark, the word, and which report it was. */
+function SendResult({ outcome, about }: { outcome: SendOutcome; about: { stage: string; percent: number } | null }) {
+  const { t } = useTranslation()
+  const refused = outcome.result === 'stale'
+  return (
+    <div role="status" data-link-notice={outcome.result} className={cx('flex items-center gap-4 rounded-card border-2 p-4 text-fg', refused ? 'border-warn-border bg-warn-bg' : 'border-ok bg-page')}>
+      <StatusIcon kind={refused ? 'stale' : 'verified'} size={44} className="bp-pop" />
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="m-0 text-h3 font-medium">
+          {outcome.result === 'stale' ? t('send.stale', { percent: outcome.percent })
+            : outcome.result === 'stageAhead' ? t('send.stageAhead', { percent: outcome.percent })
+            : t('workerLink.state.sent')}
+        </p>
+        {about ? <p className="m-0 text-field [overflow-wrap:anywhere]">{stageLabel(about.stage)} · <span className="num">{about.percent}%</span></p> : null}
+      </div>
+    </div>
   )
 }
 

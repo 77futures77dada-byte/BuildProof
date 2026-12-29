@@ -5,10 +5,11 @@ import type { Draft, SendOutcome } from '../../lib/drafts'
 import { DECREASE_REASONS, linkDraftErrorKey } from '../../lib/linkTransport'
 import { useUploadProgress } from './useUploadProgress'
 import type { DecreaseReason, WorkerLinkStage } from '../../lib/linkTransport'
-import { Button, NetBar, PercentStepper, Sheet, StatusIcon, cx, useOnline } from '../ui'
+import { Button, NetBar, PercentStepper, ProgressBar, Sheet, StatusIcon, cx, useOnline } from '../ui'
 import { StagePicker } from '../report/StagePicker'
 import { readTakenAt } from './exif'
 import { MAX_PHOTOS, PhotosTooLargeError, canDecode, preparePhotos } from './photos'
+import { CameraIcon, CloseIcon, PhotoIcon } from '../icons'
 import { ImageFileError } from '../../lib/image'
 import { stageLabel } from '../../i18n/stageLabel'
 import { removeLinkDraft, saveLinkDraft } from './useLinkDrafts'
@@ -31,9 +32,15 @@ interface LinkReportSheetProps {
   initialStageId: string | null
   /** A report left half-done (photos chosen, page reloaded or unloaded): open it again as it was (QA 2027-01 R1-12). */
   resume?: Draft | null
+  /** Photo taken with the camera button of a stage row, before the form opened. */
+  initialFiles?: File[] | null
+  /** The camera of the stage row came back without a photo: say so at once. */
+  initialCameraNote?: boolean
   sendNow: (d: Draft) => Promise<SendOutcome>
   onClose: () => void
-  onDone: (o: SendOutcome) => void
+  onDone: (o: SendOutcome, d: Draft) => void
+  /** The form was closed while the report was still going out: only its result, nothing to close. */
+  onLater: (o: SendOutcome, d: Draft) => void
 }
 
 async function earliestTakenAt(files: File[]): Promise<string | null> {
@@ -46,7 +53,7 @@ async function earliestTakenAt(files: File[]): Promise<string | null> {
  * The draft is saved on the phone before the first send attempt.
  * DOM hook: `[data-sheet="link-report"]`.
  */
-export function LinkReportSheet({ open, stages, projectId, owner, drafts, initialStageId, resume = null, sendNow, onClose, onDone }: LinkReportSheetProps) {
+export function LinkReportSheet({ open, stages, projectId, owner, drafts, initialStageId, resume = null, initialFiles = null, initialCameraNote = false, sendNow, onClose, onDone, onLater }: LinkReportSheetProps) {
   const { t } = useTranslation()
   const online = useOnline()
   const [files, setFiles] = useState<File[]>([])
@@ -58,7 +65,11 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
   const [error, setError] = useState<string | null>(null)
   const [progress, setProgress] = useState<{ n: number; total: number } | null>(null)
   const [draftId, setDraftId] = useState(newDraftId)
-  const busy = useRef(false)
+  /** Draft being prepared or sent by this form. Another report may start while an earlier one still goes out. */
+  const busy = useRef<string | null>(null)
+  /** Draft on screen now; null while the form is closed. */
+  const shown = useRef<string | null>(null)
+  useEffect(() => { shown.current = open ? draftId : null }, [open, draftId])
   const camera = useRef<HTMLInputElement>(null)
   // The camera picker came back without a photo (permission denied, camera busy, or the worker cancelled):
   // say so and point to the gallery instead of silence (QA 2027-01 R1-40). File inputs fire `cancel`
@@ -82,6 +93,7 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
   const openKey = open ? `${initialStageId ?? ''}:${resume?.draftId ?? ''}` : null
   if (openKey !== openedFor) {
     setOpenedFor(openKey)
+    setCameraNote(initialCameraNote)
     if (open && resume) {
       const st = stages.find((s) => s.id === resume.stageId) ?? null
       setFiles((resume.photos ?? []).map((b, i) => (b instanceof File ? b : new File([b], `photo-${i + 1}.jpg`, { type: b.type || 'image/jpeg' }))))
@@ -132,13 +144,7 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
     onClose()
   }
 
-  if (!open) return null
-  const sending = phase !== 'idle'
-  const decrease = value < base
-  const needsReason = decrease && !reason
-  const canSend = !!stage && files.length > 0 && !needsReason
-
-  const addFiles = async (list: FileList | null) => {
+  const addFiles = async (list: FileList | File[] | null) => {
     if (!list?.length) return
     setCameraNote(false)
     const picked = [...list]
@@ -154,9 +160,25 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
     })
   }
 
+  // The photo from the stage row's camera button lands in the fresh form.
+  const taken = useRef<File[] | null>(null)
+  useEffect(() => {
+    if (!open || !initialFiles?.length || taken.current === initialFiles) return
+    taken.current = initialFiles
+    // oxlint-disable-next-line react/set-state-in-effect -- decoding a file is async, the form is already open
+    void addFiles(initialFiles)
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- once per photo handed over
+  }, [open, initialFiles])
+
+  if (!open) return null
+  const sending = phase !== 'idle'
+  const decrease = value < base
+  const needsReason = decrease && !reason
+  const canSend = !!stage && files.length > 0 && !needsReason
+
   const send = async () => {
-    if (!stage || !canSend || busy.current) return
-    busy.current = true
+    if (!stage || !canSend || busy.current === draftId) return
+    busy.current = draftId
     setError(null)
     setPhase('preparing')
     setProgress(null)
@@ -186,17 +208,19 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
       const o = await sendNow(d)
       // The draft is saved; these wait on the phone (list above) instead of keeping the sheet open.
       const waits = ['network', 'timeout', 'server', 'rate_limit', 'storage_full', 'auth', 'project_paused', 'project_completed', 'read_only', 'in_progress', 'photo_missing']
-      if (o.result === 'failed' && !waits.includes(o.error)) {
+      if (o.result === 'failed' && !waits.includes(o.error) && shown.current === d.draftId) {
         // The server made no report for these errors, so the same draft id (= client_request_id)
         // is reused when the worker fixes it here; closing leaves it in the list with its error.
         const key = linkDraftErrorKey(o.error)
         setError(key ? t(key) : null)
         return
       }
-      onDone(o)
+      if (shown.current === d.draftId) onDone(o, d)
+      else onLater(o, d)
     } finally {
-      busy.current = false
-      setPhase('idle')
+      if (busy.current === draftId) busy.current = null
+      // a newer report may be on screen by now: its state is not ours
+      if (shown.current === draftId) setPhase('idle')
     }
   }
 
@@ -213,7 +237,7 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
             disabled={sending}
             onClick={() => setReason(r)}
             className={cx(
-              'inline-flex min-h-12 items-center rounded-chip border px-4 text-field font-medium',
+              'inline-flex min-h-14 items-center rounded-chip border px-4 text-field font-medium',
               'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus',
               reason === r ? 'border-fg bg-fg text-page' : 'border-line bg-page text-fg hover:border-line-strong hover:bg-surface-2',
             )}
@@ -241,9 +265,13 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
         </p>
       ) : null}
       {!online && !sending ? (
-        <div className="flex flex-col gap-1" data-offline-hint>
-          <NetBar />
-          <p className="m-0 text-body font-medium text-fg">{t('workerLink.offlineSaved')}</p>
+        <NetBar hint={t('workerLink.offlineSaved')} />
+      ) : null}
+      {phase === 'sending' ? (
+        // the draft is on the phone already: nobody has to stand and watch a weak network
+        <div data-sending className="flex flex-col gap-2">
+          <ProgressBar value={uploaded ?? 0} label={t('workerLink.state.sending')} />
+          <p role="status" className="m-0 text-body font-medium text-fg">{t('workerLink.sendingSaved')}</p>
         </div>
       ) : null}
       <Button variant="primary" block loading={sending} disabled={!canSend} onClick={() => void send()}>{mainLabel}</Button>
@@ -257,9 +285,9 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
       open
       name="link-report"
       history
-      onClose={() => { if (view === 'picker' && stage) setView('main'); else if (!sending) close() }}
+      onClose={() => { if (view === 'picker' && stage) setView('main'); else if (phase !== 'preparing') close() }}
       title={view === 'picker' ? t('stagePicker.title') : t('report.title')}
-      busy={sending ? 'busy-locked' : undefined}
+      busy={phase === 'preparing' ? 'busy-locked' : phase === 'sending' ? 'busy-closable' : undefined}
       footer={footer}
     >
       {view === 'picker' ? (
@@ -275,33 +303,40 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
         />
       ) : (
         <div className="flex flex-col gap-4" data-link-report-body>
+          <div className="flex items-center justify-between gap-3">
+            <p className="m-0 min-w-0 text-h3 font-medium text-fg [overflow-wrap:anywhere]">
+              {stage ? stageLabel(stage.name) : t('workerLink.pickStage')}
+            </p>
+            <Button variant="secondary" touch disabled={sending} onClick={() => setView('picker')} className="shrink-0">{t('report.changeStage')}</Button>
+          </div>
+
           <div className="flex flex-col gap-2">
-            <p className="m-0 text-field font-medium text-fg">{t('workerLink.photosCount', { count: files.length, max: MAX_PHOTOS })}</p>
             {files.length ? (
-              <ul className="m-0 flex list-none flex-wrap gap-3 p-0" data-link-photos>
+              // one row that slides sideways: a second photo never pushes the percent off the screen
+              <ul className="m-0 flex list-none gap-2 overflow-x-auto p-0" data-link-photos aria-label={t('workerLink.photosCount', { count: files.length, max: MAX_PHOTOS })}>
                 {urls.map((u, i) => (
-                  // «×» sits under its own thumbnail (48 px, never over a neighbour; critic r1 2.2)
-                  <li key={`${i}-${u}`} className="flex w-[72px] flex-col items-center gap-1">
-                    <img src={u} alt={t('workerLink.photoAlt', { stage: stage ? stageLabel(stage.name) : '' })} className="size-[72px] rounded-control border border-line object-cover" />
+                  <li key={`${i}-${u}`} className="relative size-28 shrink-0">
+                    <img src={u} alt={t('workerLink.photoAlt', { stage: stage ? stageLabel(stage.name) : '' })} className="size-28 rounded-control border border-line object-cover" />
+                    {/* 56 px to hit, 36 px to see; it stays inside its own photo */}
                     <button
                       type="button"
                       disabled={sending}
                       onClick={() => setFiles(files.filter((_, j) => j !== i))}
                       aria-label={t('workerLink.removePhoto', { n: i + 1 })}
-                      className="inline-flex size-12 items-center justify-center rounded-control border border-line-strong bg-page text-h3 font-medium text-fg focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+                      className="absolute top-0 right-0 inline-flex size-14 items-start justify-end p-1.5 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-focus disabled:opacity-60"
                     >
-                      <span aria-hidden="true">×</span>
+                      <span className="inline-flex size-9 items-center justify-center rounded-control border border-fg bg-page text-fg"><CloseIcon size={22} /></span>
                     </button>
                   </li>
                 ))}
               </ul>
             ) : null}
-            <div className="flex flex-wrap gap-3">
-              <Button variant={files.length || cameraNote ? 'secondary' : 'primary'} touch disabled={sending || files.length >= MAX_PHOTOS} onClick={() => { setCameraNote(false); camera.current?.click() }}>
-                {t('workerLink.takePhoto')}
+            <div className={files.length ? 'grid grid-cols-2 gap-2' : 'flex flex-col gap-2'}>
+              <Button variant={files.length || cameraNote ? 'secondary' : 'primary'} touch className={files.length ? 'px-2' : 'min-h-18'} disabled={sending || files.length >= MAX_PHOTOS} onClick={() => { setCameraNote(false); camera.current?.click() }}>
+                <CameraIcon size={files.length ? 24 : 30} />{t('workerLink.takePhoto')}
               </Button>
-              <Button variant={cameraNote && !files.length ? 'primary' : 'secondary'} touch disabled={sending || files.length >= MAX_PHOTOS} onClick={() => gallery.current?.click()}>
-                {t('workerLink.fromGallery')}
+              <Button variant={cameraNote && !files.length ? 'primary' : 'secondary'} touch className="px-2" disabled={sending || files.length >= MAX_PHOTOS} onClick={() => gallery.current?.click()}>
+                <PhotoIcon />{t('workerLink.fromGallery')}
               </Button>
             </div>
             {cameraNote ? <p data-camera-cancelled role="status" className="m-0 text-body text-fg">{t('workerLink.cameraCancelled')}</p> : null}
@@ -309,20 +344,18 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
             <input ref={gallery} type="file" accept="image/jpeg,image/png,image/webp,image/*" multiple hidden onChange={(e) => { void addFiles(e.target.files); e.target.value = '' }} />
           </div>
 
-          <div className="flex items-center justify-between gap-3">
-            <p className="m-0 min-w-0 text-field font-medium text-fg [overflow-wrap:anywhere]">
-              {stage ? t('report.stage', { stage: stageLabel(stage.name) }) : t('workerLink.pickStage')}
-            </p>
-            <Button variant="secondary" touch disabled={sending} onClick={() => setView('picker')} className="shrink-0">{t('report.changeStage')}</Button>
-          </div>
-
           {stage ? (
             <>
-              <p className="m-0 text-h3 font-medium text-fg" aria-live="polite">{t('report.wasWill', { from: base, to: value })}</p>
-              {value !== base ? (
-                <Button variant="ghost" touch disabled={sending} onClick={() => { setValue(base); setReason(null) }} className="self-start px-3">{t('report.noChange')}</Button>
-              ) : null}
+              {/* Fixed height: «Muutuseta» appears beside the figure, so the +10 under the thumb never moves between two taps */}
+              <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-3">
+                <p aria-hidden="true" data-percent className="num m-0 text-percent text-fg">{value}%</p>
+                {value !== base ? (
+                  <Button variant="ghost" touch disabled={sending} onClick={() => { setValue(base); setReason(null) }} className="px-3">{t('report.noChange')}</Button>
+                ) : null}
+              </div>
+              <p className="m-0 text-field font-medium text-fg" aria-live="polite">{t('report.wasWill', { from: base, to: value })}</p>
               <PercentStepper
+                row
                 touch
                 base={base}
                 value={value}
@@ -335,12 +368,6 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
                 }}
               />
             </>
-          ) : null}
-
-          {phase === 'sending' ? (
-            <p aria-live="polite" className="m-0 flex items-center gap-2 text-body font-medium text-fg">
-              <StatusIcon kind="sending" />{uploaded === null ? t('workerLink.state.sending') : t('workerLink.sendingPercent', { percent: uploaded })}
-            </p>
           ) : null}
         </div>
       )}
