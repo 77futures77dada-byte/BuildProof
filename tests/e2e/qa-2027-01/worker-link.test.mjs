@@ -155,7 +155,9 @@ async function queueOneThenRetry(page, ctx) {
   await retry.waitFor({ timeout: 15000 })
   down = false
   await retry.click()
-  await page.getByText(tr('et', 'workerLink.queueTitle', { count: 1 })).waitFor({ state: 'detached', timeout: 15000 })
+  // The queue is empty when the whole list is gone. Its title is no sign of that: it turns into
+  // «Saadame…» as soon as the retry starts, a few ms before the 2nd request leaves the phone.
+  await page.locator('[data-link-drafts]').waitFor({ state: 'detached', timeout: 15000 })
   return () => calls
 }
 test('/w report: network failure queues the report on the phone; "Send again" delivers it (queue empties, 2nd request sent)', () => withPage({ device: 'pixel7', locale: 'et', links: {} }, async ({ page, ctx }) => {

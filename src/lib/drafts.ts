@@ -85,6 +85,11 @@ export interface Draft {
   deviceTime?: string
   /** Worker link only: `photos` are the originals (compression failed on the phone); compress again before sending. */
   photosRaw?: boolean
+  /**
+   * Worker link only: the stage's own % on the server when the report was made. Differs from
+   * `seenPercent` when that one is the worker's earlier claim still on the phone.
+   */
+  stagePercent?: number
 }
 
 /** Unsent drafts a phone keeps (01 §3.4 rule 7); only enforced without network. */
@@ -151,18 +156,21 @@ export type SendDecision =
  * What to do with a draft given the stage's current % on the server.
  * - Photo only never goes stale: it is sent with the current %.
  * - Nothing changed since the worker saw it: send as is.
+ * - Increase on top of the worker's own earlier claim, and the stage is where it was when the
+ *   report was made (that claim waits for the owner): nobody moved it, send as is.
  * - Decrease (with reason) and the stage moved: ALWAYS stale (residual Б4-М1).
  * - Increase and the stage is already ≥ claimed: photo with the current %.
  * - Increase otherwise: stale.
  */
 export function decideBeforeSend(
-  d: Pick<Draft, 'seenPercent' | 'newPercent'>,
+  d: Pick<Draft, 'seenPercent' | 'newPercent' | 'stagePercent'>,
   currentPercent: number,
 ): SendDecision {
   if (isPhotoOnly(d)) return { kind: 'send', percent: currentPercent }
   if (currentPercent === d.seenPercent) return { kind: 'send', percent: d.newPercent }
   if (isDecrease(d)) return { kind: 'stale', percent: currentPercent }
   if (currentPercent >= d.newPercent) return { kind: 'stageAhead', percent: currentPercent }
+  if (currentPercent === d.stagePercent) return { kind: 'send', percent: d.newPercent }
   return { kind: 'stale', percent: currentPercent }
 }
 

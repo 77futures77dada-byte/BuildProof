@@ -215,10 +215,11 @@ export function useLinkDrafts(
   useEffect(() => {
     const before = wasBlocked.current
     wasBlocked.current = blocked
-    if (blocked || !projectId || !objectKnown) return
+    // After a reload the stages may answer before the phone's drafts are read: run again once they are.
+    if (blocked || !projectId || !objectKnown || !s.loaded) return
     if (before && before !== 'dead') void flush(transport, owner, projectId, true)
     else kick()
-  }, [blocked, projectId, objectKnown, kick, transport, owner])
+  }, [blocked, projectId, objectKnown, s.loaded, kick, transport, owner])
 
   // Retry while the page is open: on `online`, focus, and 15 s / 30 s / 1 min / 2 min; stop after 30 min.
   const [stopped, setStopped] = useState(false)
