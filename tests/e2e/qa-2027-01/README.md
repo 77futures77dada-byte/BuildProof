@@ -31,6 +31,7 @@ Chrome/Edge is found by `findChrome()` (or `CHROME_PATH`). A full run is ~6-10 m
 | `review.test.mjs` | `/review` queue: confirm/undo/send back/500/empty/loading/long names |
 | `links-owner.test.mjs` | `/project/:id/links`: create, token once, validation, revoke, visibility, preview, offline, 500 |
 | `worker-link.test.mjs` | `/w`: stages, report flow, photos limit, percent rules, 429/500/outage queue, 55 reports, long names |
+| `offline-resend.test.mjs` | `/w` without a network, on a real HTTP server with `setOffline`: goes out by itself / by button, reload, double tap, lost answer, two reports on one stage |
 | `client-view.test.mjs` | `/c`: summary, empty/invalid/500/retry, 7 stages, 60 photos, lightbox, language |
 | `states.test.mjs` | NotFound, odd URLs, 20-route sweep (console errors, overflow, raw i18n keys), titles, noindex, theme, sheet history |
 

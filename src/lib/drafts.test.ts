@@ -53,6 +53,14 @@ describe('decideBeforeSend — decrease rule (residual Б4-М1)', () => {
   it('increase: stage moved but still below the claim → manual choice', () => {
     expect(decideBeforeSend({ seenPercent: 40, newPercent: 60 }, 50)).toEqual({ kind: 'stale', percent: 50 })
   })
+  it('increase over the own earlier claim goes out while that claim waits for the owner (stage not moved)', () => {
+    // offline: 60 → 95, then 95 → 100; the first waits for the owner, so the stage is still at 60
+    expect(decideBeforeSend({ seenPercent: 95, newPercent: 100, stagePercent: 60 }, 60)).toEqual({ kind: 'send', percent: 100 })
+    // somebody moved the stage: the worker decides
+    expect(decideBeforeSend({ seenPercent: 95, newPercent: 100, stagePercent: 60 }, 70)).toEqual({ kind: 'stale', percent: 70 })
+    // a decrease is never sent on its own, wherever the stage is
+    expect(decideBeforeSend({ seenPercent: 95, newPercent: 90, stagePercent: 60 }, 60)).toEqual({ kind: 'stale', percent: 60 })
+  })
   it('photo only never goes stale', () => {
     expect(decideBeforeSend({ seenPercent: 40, newPercent: 40 }, 90)).toEqual({ kind: 'send', percent: 90 })
   })

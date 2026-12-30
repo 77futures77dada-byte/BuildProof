@@ -200,6 +200,7 @@ export function LinkReportSheet({ open, stages, projectId, owner, drafts, initia
         seenPercent: base, newPercent: value, reason: decrease ? reason : null,
         photo: null, photos, photosRaw, takenAt: await earliestTakenAt(files), deviceTime: new Date(now).toISOString(),
         storagePath: '', state: 'queued', createdAt: now, attempts: 0, lastAttemptAt: null, lastError: null, stalePercent: null,
+        stagePercent: stage.progress_percent,
       }
       await saveLinkDraft(d)
       queued.current = draftId
