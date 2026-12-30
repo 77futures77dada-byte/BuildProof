@@ -419,7 +419,13 @@ EN: в существующих ключах «project» и «site» смеша�
 | `invalid_full_name` | `api/invite.ts` | `invite.invalidName` |
 | `forbidden` / `403` | `api/invite.ts` | `invite.forbidden` |
 | `unauthorized` / `401` | `api/invite.ts` | `common.sessionMissing` |
-| `invalid_invite`, `invalid_role`, `invalid_project_ids`, `invalid_locale`, `server_misconfigured`, `project_validation_failed`, `invite_reservation_failed`, `invite_failed`, `invite_setup_rollback_failed`, `invite_setup_failed_user_rolled_back` | `api/invite.ts`, `003` | `invite.failed` |
+| `company_read_only` / `403` | `api/invite.ts` | `account.lock.read_only` |
+| `invite_failed` | `api/invite.ts` | `invite.sendFailed` |
+| `invite_reservation_failed` | `api/invite.ts` | `invite.notCreated` |
+| `invite_setup_failed_user_rolled_back` | `api/invite.ts` | `invite.setupFailed` |
+| `invite_setup_rollback_failed` | `api/invite.ts` | `invite.setupStuck` |
+| нет ответа, ответ не JSON | `api/invite.ts` | `invite.noAnswer` |
+| `invalid_invite`, `invalid_role`, `invalid_project_ids`, `invalid_locale`, `server_misconfigured`, `project_validation_failed` | `api/invite.ts`, `003` | `invite.failed` |
 | `invalid_credentials`, `email_not_confirmed`, `over_request_rate_limit`, сеть | вход по паролю | `auth.invalidCredentials`, `auth.emailNotConfirmed`, `auth.rateLimited`, `auth.network` (без изменений) |
 | `over_email_send_rate_limit` | `signInWithOtp` | `auth.projectLimit` |
 | `429` на адрес | `signInWithOtp` | `auth.retryAfter` |

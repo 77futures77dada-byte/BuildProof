@@ -517,6 +517,11 @@
     "invalidEmail": "Kontrollige e-posti aadressi.",
     "invalidName": "Sisestage nimi: 1 kuni 80 märki.",
     "failed": "Ei saadetud. Proovige uuesti.",
+    "sendFailed": "Kirja ei saadetud: e-posti teenus ei võtnud seda vastu. Proovige tunni aja pärast. Kui see kordub, kirjutage BuildProofi toele.",
+    "notCreated": "Kirja ei saadetud: kutset ei loodud. Kontrollige aadressi: töö e-post peab olema teie firma domeenil.",
+    "setupFailed": "Kutse ei õnnestunud. Kui kiri saabus, siis selles olev kood ei kehti. Kutsuge uuesti.",
+    "setupStuck": "Kutse ei õnnestunud ja kirjas olev kood ei kehti. Enne sama aadressi uuesti kutsumist kirjutage BuildProofi toele.",
+    "noAnswer": "Server ei vastanud. Pole teada, kas kiri saadeti. Laadige leht uuesti: kui inimene on loendis, on kutse loodud.",
     "forbidden": "Kutsuda saab ainult omanik."
   },
   "send": {

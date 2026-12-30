@@ -11,6 +11,8 @@ import { supabase } from '../lib/supabaseClient'
 import { withAccessToken } from '../lib/authToken'
 import { hasLegalContact, isEmailGateOpen } from '../lib/emailGate'
 import { RESEND_SECONDS, codeSendError, isValidEmail, secondsLeft } from '../lib/authCode'
+import { inviteResultOf } from '../lib/inviteResult'
+import type { InviteResult } from '../lib/inviteResult'
 import { ContactLines } from '../components/ContactLines'
 import { Button, ConfirmDialog, NetBar, Sheet, SkeletonRows, StatusIcon, TextField, buttonClass, cx, useOnline } from '../components/ui'
 import { ErrorMessage } from '../components/ErrorMessage'
@@ -36,7 +38,7 @@ export function Settings() {
   const gateOpen = isEmailGateOpen()
   const focusSilent = params.get('focus') === 'silent'
 
-  const { rows, loading, error, reload, toggleAccess } = useProjectAccessSettings(id, profile?.company_id ?? undefined, profile?.id)
+  const { rows, loading, error, reload, refresh, toggleAccess } = useProjectAccessSettings(id, profile?.company_id ?? undefined, profile?.id)
   const [removing, setRemoving] = useState<AccessRow | null>(null)
   const [removeBusy, setRemoveBusy] = useState(false)
   const [removeError, setRemoveError] = useState(false)
@@ -135,7 +137,7 @@ export function Settings() {
                 <Link to={`/project/${id}/links`} className={buttonClass({ variant: gateOpen ? 'secondary' : 'primary' })}>{t('links.invite.action')}</Link>
               </div>
               {gateOpen && id ? (
-                <InviteForm projectId={id} known={known} onAddKnown={add} onInvited={reload} />
+                <InviteForm projectId={id} known={known} onAddKnown={add} onInvited={refresh} />
               ) : hasLegalContact() ? (
                 <div className="flex flex-col gap-2 rounded-card border border-line bg-surface p-4">
                   <p className="m-0 text-body font-medium text-fg">{t('gate.inviteLater')}</p>
@@ -277,7 +279,7 @@ function SendCodeSheet({ person, onClose }: { person: AccessRow | null; onClose:
   )
 }
 
-interface InviteRow { key: number; name: string; email: string; sameNameOk?: boolean; result?: string; ok?: boolean }
+interface InviteRow { key: number; name: string; email: string; sameNameOk?: boolean; result?: string; ok?: boolean; linkInstead?: boolean }
 
 /** Invite form (03 §5.7 block 3–5), gate open only; POST /api/invite per row. */
 function InviteForm({ projectId, known, onAddKnown, onInvited }: {
@@ -316,24 +318,24 @@ function InviteForm({ projectId, known, onAddKnown, onInvited }: {
     setBusy(true)
     for (const r of filled) {
       const email = r.email.trim().toLowerCase()
-      if (!isValidEmail(email)) { patch(r.key, { result: t('invite.invalidEmail') }); continue }
-      if (r.name.trim().length > 80) { patch(r.key, { result: t('invite.invalidName') }); continue }
+      if (!isValidEmail(email)) { patch(r.key, { result: t('invite.invalidEmail'), linkInstead: false }); continue }
+      if (r.name.trim().length > 80) { patch(r.key, { result: t('invite.invalidName'), linkInstead: false }); continue }
+      let answer: InviteResult
       try {
         const res = await withAccessToken((token) => fetch('/api/invite', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token ?? ''}` },
           body: JSON.stringify({ email, full_name: r.name.trim(), role, project_ids: [projectId], locale: i18n.language.slice(0, 2) }),
         }))
-        const body = (await res.json().catch(() => ({}))) as { error?: string }
-        if (res.ok) patch(r.key, { ok: true, result: t('invite.sent', { email }) })
-        else if (res.status === 409) patch(r.key, { result: t('invite.emailTaken') })
-        else if (res.status === 429) patch(r.key, { result: t('invite.rateLimit', { count: INVITES_PER_HOUR }) })
-        else if (body.error === 'invalid_email') patch(r.key, { result: t('invite.invalidEmail') })
-        else if (body.error === 'forbidden') patch(r.key, { result: t('invite.forbidden') })
-        else patch(r.key, { result: t('invite.failed') })
+        answer = inviteResultOf(res.status, await res.json().catch(() => null))
       } catch {
-        patch(r.key, { result: t('invite.failed') })
+        answer = inviteResultOf(null, null)
       }
+      patch(r.key, {
+        ok: answer.sent,
+        result: t(answer.key, { email, count: INVITES_PER_HOUR }),
+        linkInstead: answer.offerLink && role === 'worker',
+      })
     }
     setBusy(false)
     setDone(true)
@@ -393,9 +395,12 @@ function InviteForm({ projectId, known, onAddKnown, onInvited }: {
               </div>
             ) : null}
             {r.result ? (
-              <p role="status" className="m-0 flex items-start gap-2 text-body font-medium text-fg">
+              <p role={r.ok ? 'status' : 'alert'} className="m-0 flex items-start gap-2 text-body font-medium text-fg">
                 <StatusIcon kind={r.ok ? 'sent' : 'error'} className="mt-0.5" />{r.result}
               </p>
+            ) : null}
+            {r.result && r.linkInstead ? (
+              <Link to={`/project/${projectId}/links`} data-invite-fallback className={buttonClass({ variant: 'secondary' }, 'self-start')}>{t('links.invite.action')}</Link>
             ) : null}
             {rows.length > 1 && !r.ok ? (
               <Button variant="ghost" onClick={() => setRows((l) => l.filter((x) => x.key !== r.key))} className="self-start px-3">{t('invite.removeRow')}</Button>
