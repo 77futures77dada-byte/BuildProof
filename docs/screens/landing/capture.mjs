@@ -32,23 +32,22 @@ const errors = []
 const BROWSER_LOCALE = { et: 'et-EE', en: 'en-GB', ru: 'ru-RU' }
 
 const SHOTS = [
-  // name, path, viewport, device scale, touch, crop (index of the <main> section the shot ends under), budget bytes
-  // the overview ends under the stages card (the sixth section in DOM order), above the people card
-  ['voru-overview-desktop', '/project/p1', { width: 1440, height: 900 }, 1, false, 5, 69_000],
+  // name, path, viewport, device scale, touch, crop selector, budget bytes
+  ['voru-overview-desktop', '/project/p1', { width: 1440, height: 1450 }, 1, false, '[data-block=model]', 69_000],
   // the list is cut on a block edge, never through a line of text: from the top of the page
   // to the end of the second section («Needs attention», then the running projects)
-  ['voru-list-desktop', '/dashboard', { width: 1440, height: 900 }, 1, false, 1, 69_000],
+  ['voru-list-desktop', '/dashboard', { width: 1440, height: 1200 }, 1, false, 'main section:nth-of-type(2)', 69_000],
   // the phone: project header, tabs and the state card with its main action
-  ['voru-project-phone', '/project/p1', { width: 390, height: 844 }, 2, true, 0, 28_000],
+  ['voru-project-phone', '/project/p1', { width: 390, height: 980 }, 1.25, true, '[data-block=state]', 28_000],
 ]
 
-/** Page area from the top of the page to the bottom of the n-th section of <main>, with a margin below. */
-async function cropArea(page, index) {
-  return page.evaluate((n) => {
-    const bottom = document.querySelectorAll('main section')[n]?.getBoundingClientRect().bottom
+/** Page area from the top of the page to the bottom of the selected block, with a margin below. */
+async function cropArea(page, selector) {
+  return page.evaluate((target) => {
+    const bottom = document.querySelector(target)?.getBoundingClientRect().bottom
     if (bottom == null) return null
-    return { x: 0, y: 0, width: document.documentElement.clientWidth, height: Math.ceil(bottom) + 24 }
-  }, index)
+    return { x: 0, y: 0, width: document.documentElement.clientWidth, height: target === '[data-block=state]' ? Math.ceil(bottom / 4) * 4 + 20 : Math.ceil(bottom) + 24 }
+  }, selector)
 }
 
 /** PNG → WebP through a canvas in the same browser. */
@@ -91,7 +90,9 @@ for (const lang of DEMO_LANGS) for (const [name, path, viewport, scale, touch, c
     await page.evaluate(() => document.fonts.ready)
     await page.reload() // fonts use font-display: optional — the second paint has them
     await page.waitForLoadState('networkidle')
-    await page.waitForTimeout(1500) // 3D chunk + first frame
+    if (name === 'voru-overview-desktop') await page.locator('[data-block=model] canvas').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(500) // first rendered frame
     const clip = crop == null ? null : await cropArea(page, crop)
     if (crop != null && !clip) errors.push(`${shot}: crop section not found`)
     // one language per screenshot, no test data: checked on the text inside the shot
@@ -108,7 +109,7 @@ for (const lang of DEMO_LANGS) for (const [name, path, viewport, scale, touch, c
     const { webp, q } = await fitWebp(await page.screenshot(clip ? { clip } : {}), budget)
     if (!webp) { errors.push(`${shot}: does not fit ${budget} bytes`); await ctx.close(); continue }
     writeFileSync(`${outDir}${shot}.webp`, webp)
-    const size = clip ? `${clip.width * scale}×${clip.height * scale}` : `${viewport.width * scale}×${viewport.height * scale}`
+    const size = clip ? `${Math.round(clip.width * scale)}×${clip.height * scale}` : `${viewport.width * scale}×${viewport.height * scale}`
     console.log(`${shot}.webp ${size} px, ${webp.length} B, quality ${q.toFixed(2)} (demo-${lang}@demo.buildproof.test)`)
     await ctx.close()
   }
