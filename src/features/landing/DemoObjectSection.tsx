@@ -5,10 +5,10 @@ import { DEMO_OBJECTS, initialStageIndex, isPending, objectTotals } from './demo
 import type { DemoObjectKey, DemoStage, StageState } from './demoObjects'
 import { Pill } from './parts'
 
-/** Solid fills per state on the night-blue plan (no hatching). "none" is a dashed outline. */
-const FILL: Record<StageState, string> = { ok: 'var(--illu-ok)', part: 'var(--illu-part)', bad: 'var(--illu-bad)', none: 'var(--illu-none-fill)' }
-const LINE: Record<StageState, string> = { ok: 'var(--illu-ok)', part: 'var(--illu-part-line)', bad: 'var(--illu-bad)', none: 'var(--illu-blueprint)' }
-const OUTLINE: Record<StageState, string> = { ok: 'var(--illu-plan)', part: 'var(--illu-plan)', bad: 'var(--illu-bad-edge)', none: 'var(--illu-blueprint)' }
+/** Solid fills per state on the project plan (no hatching). "none" is a dashed outline. */
+const FILL: Record<StageState, string> = { ok: 'var(--ok-ink)', part: 'var(--ink-tint)', bad: 'var(--stale-ink)', none: 'var(--surface)' }
+const LINE: Record<StageState, string> = { ok: 'var(--ok-ink)', part: 'var(--accent)', bad: 'var(--stale-ink)', none: 'var(--line-strong)' }
+const OUTLINE: Record<StageState, string> = { ok: 'var(--muted)', part: 'var(--muted)', bad: 'var(--stale-ink)', none: 'var(--line-strong)' }
 
 type Rect = { x: number; y: number; w: number; h: number; rx?: number }
 type Shape =
@@ -97,7 +97,7 @@ export function DemoObjectSection({ copy }: { copy: LandingCopy }) {
   }
 
   return (
-    <section className="sec" id="object" aria-labelledby="object-title">
+    <section className="sec bp-office" id="object" aria-labelledby="object-title">
       <div className="in">
         <div className="sec-head">
           <div className="eyebrow">{d.eyebrow}</div>
@@ -117,7 +117,7 @@ export function DemoObjectSection({ copy }: { copy: LandingCopy }) {
               id={`tab-${key}`}
               aria-selected={key === objectKey}
               aria-controls="object-panel"
-              className="tab"
+              className="tab rounded-control"
               onClick={() => openTab(key)}
             >
               {d.tabs[key]}
@@ -126,7 +126,7 @@ export function DemoObjectSection({ copy }: { copy: LandingCopy }) {
         </div>
 
         <div className="obj-grid" id="object-panel" role="tabpanel" aria-labelledby={`tab-${objectKey}`}>
-          <div className="blue">
+          <div className="blue rounded-card">
             <div className="big">
               <div className="c">
                 <div>
@@ -143,9 +143,9 @@ export function DemoObjectSection({ copy }: { copy: LandingCopy }) {
 
             <svg viewBox="0 0 400 290" role="group" aria-label={d.planLabel}>
               {objectKey === 'flat' ? (
-                <rect x="34" y="34" width="332" height="244" rx="3" fill="none" stroke="var(--illu-blueprint)" strokeOpacity=".4" strokeWidth="2" />
+                <rect x="34" y="34" width="332" height="244" rx="3" fill="none" stroke="var(--line-strong)" strokeOpacity=".4" strokeWidth="2" />
               ) : (
-                <path d="M20 274H380" stroke="var(--illu-blueprint)" strokeOpacity=".4" strokeWidth="2" />
+                <path d="M20 274H380" stroke="var(--line-strong)" strokeOpacity=".4" strokeWidth="2" />
               )}
               {object.stages.map((stage, i) => {
                 const shape = PLAN[objectKey][stage.id]
@@ -165,12 +165,12 @@ export function DemoObjectSection({ copy }: { copy: LandingCopy }) {
               <span><i style={{ background: FILL.ok }} />{d.legend.ok}</span>
               <span><i style={{ background: FILL.part }} />{d.legend.part}</span>
               <span><i style={{ background: FILL.bad }} />{d.legend.bad}</span>
-              <span><i style={{ border: '1px dashed var(--illu-blueprint)' }} />{d.legend.none}</span>
+              <span><i style={{ border: '1px dashed var(--line-strong)' }} />{d.legend.none}</span>
             </div>
           </div>
 
           <div className="side">
-            <div className="list">
+            <div className="list rounded-card">
               {object.stages.map((stage, i) => {
                 const t = texts[stage.id]
                 return (
@@ -186,7 +186,7 @@ export function DemoObjectSection({ copy }: { copy: LandingCopy }) {
               })}
             </div>
 
-            <div className="detail" aria-live="polite">
+            <div className="detail rounded-card" aria-live="polite">
               <div className="top">
                 <div>
                   <h3>{currentText.name}</h3>

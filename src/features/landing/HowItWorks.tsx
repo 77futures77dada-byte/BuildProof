@@ -64,8 +64,8 @@ export function HowItWorks({ copy, locale }: { copy: LandingCopy; locale: Locale
           ))}
         </div>
         </div>
-        <figure className="shot listshot">
-          <div className="shot-frame">
+        <figure className="shot listshot bp-office">
+          <div className="shot-frame rounded-card">
             <ListShot theme="light" copy={copy} locale={locale} />
             <ListShot theme="dark" copy={copy} locale={locale} />
           </div>

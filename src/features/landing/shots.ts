@@ -18,12 +18,12 @@ export type ShotView = 'desktop' | 'list' | 'phone'
  * shot on a block edge, so the height follows the language (longer names wrap).
  */
 export const SHOT_VIEWS: Record<ShotView, { name: string; w: number; h: Record<Locale, number> }> = {
-  // project overview at 1440: state card, 3D model, stages; ends under the stages card
-  desktop: { name: 'voru-overview-desktop', w: 1440, h: { et: 714, en: 714, ru: 714 } },
+  // project overview at 1440: state card, 3D model, stages; ends under the building
+  desktop: { name: 'voru-overview-desktop', w: 1440, h: { et: 1281, en: 1281, ru: 1281 } },
   // project list at 1440: «Needs attention», then the active projects
-  list: { name: 'voru-list-desktop', w: 1440, h: { et: 860, en: 880, ru: 886 } },
-  // phone at 390 × 2: project header, tabs and the state card with the main action
-  phone: { name: 'voru-project-phone', w: 780, h: { et: 972, en: 982, ru: 1036 } },
+  list: { name: 'voru-list-desktop', w: 1440, h: { et: 927, en: 947, ru: 927 } },
+  // phone at 390 × 1.25: project header, tabs and the state card with the main action
+  phone: { name: 'voru-project-phone', w: 488, h: { et: 930, en: 940, ru: 970 } },
 }
 export const SHOT_THEMES: readonly ShotTheme[] = ['light', 'dark']
 export const SHOT_LOCALES: readonly Locale[] = ['et', 'en', 'ru']

@@ -82,8 +82,8 @@ export function Hero({ copy, locale }: { copy: LandingCopy; locale: Locale }) {
       <details className="in interface-demo">
         <summary>{labels[locale][3]}</summary>
         <div className="interface-grid">
-          <figure className="shot">
-            <div className="shot-frame">
+          <figure className="shot bp-office">
+            <div className="shot-frame rounded-card">
               {(['light','dark'] as const).map(mode => <picture key={mode} className={'app-'+mode}>
                 <source media={PHONE_MEDIA} srcSet={shotSrc('phone', locale, mode)} {...shotSize('phone', locale)}/>
                 <img src={shotSrc('desktop',locale,mode)} {...shotSize('desktop',locale)}

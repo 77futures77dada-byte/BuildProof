@@ -1,0 +1,4 @@
+.bp-office :is(.rounded-card, .rounded-control, .rounded-chip) { box-shadow: none; }
+.bp-office .rounded-card { border-radius: var(--radius-card); }
+.bp-office .rounded-control { border-radius: var(--radius-control); }
+.bp-office .rounded-chip { border-radius: var(--radius-chip); }
