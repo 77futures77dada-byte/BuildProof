@@ -70,6 +70,15 @@ describe('submit body and transport', () => {
     const down = workerLinkTransport(TOKEN, async () => { throw new TypeError('Failed to fetch') })
     await expect(down.currentPercent('s1')).rejects.toMatchObject({ code: 'network' })
   })
+  it('acceptedEarlier: only the same stage, percent and device time prove this very report', async () => {
+    const row = { id: 'r', stage_id: 's1', claimed_percent: 50, status: 'accepted', created_at: '', taken_at: null, device_time: '2026-11-27T10:00:00+00:00', uploaded_at: null, photos: [] }
+    const ask = (p: object) => workerLinkTransport(TOKEN, fake(200, { reports: [{ ...row, ...p }] })).acceptedEarlier!(draft())
+    expect(await ask({})).toBe(true)
+    expect(await ask({ device_time: '2026-11-27T10:00:01+00:00' })).toBe(false)
+    expect(await ask({ device_time: null })).toBe(false)
+    expect(await ask({ stage_id: 's2' })).toBe(false)
+    expect(await ask({ claimed_percent: 40 })).toBe(false)
+  })
   it('reports: bare photo paths become {path,url:null}', async () => {
     const r = await fetchWorkerReports(TOKEN, 20, fake(200, { reports: [{ id: 'r', stage_id: 's1', claimed_percent: 50, status: 'pending', created_at: '', taken_at: null, device_time: null, uploaded_at: null, photos: ['a/b.jpg'] }] }))
     expect(r[0].photos).toEqual([{ path: 'a/b.jpg', url: null }])

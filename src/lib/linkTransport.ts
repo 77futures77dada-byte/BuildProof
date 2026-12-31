@@ -233,6 +233,9 @@ function asReason(r: string | null): DecreaseReason | null {
 /** Compresses originals kept in a draft (`photosRaw`) before sending; throws if the photos cannot be used. */
 export type RawPhotoCompressor = (photos: Blob[]) => Promise<Blob[]>
 
+/** Device clock of the report, as sent to the server and listed back by worker-link-reports. */
+const deviceTimeOf = (d: Draft): string => d.deviceTime ?? new Date(d.createdAt).toISOString()
+
 export async function submitBodyFor(d: Draft, percent: number, reason: string | null, compressRaw?: RawPhotoCompressor): Promise<SubmitBody> {
   let blobs = d.photos?.length ? d.photos : d.photo ? [d.photo] : []
   // Originals saved when the phone could not compress: try again now; if it still fails, send them and let the server judge.
@@ -241,7 +244,7 @@ export async function submitBodyFor(d: Draft, percent: number, reason: string | 
     stage_id: d.stageId,
     claimed_percent: percent,
     taken_at: d.takenAt ?? null,
-    device_time: d.deviceTime ?? new Date(d.createdAt).toISOString(),
+    device_time: deviceTimeOf(d),
     client_request_id: d.draftId,
     decrease_reason: asReason(reason),
     photos: await Promise.all(blobs.map(async (b) => ({ content_type: b.type || 'image/jpeg', base64: await blobToBase64(b) }))),
@@ -364,6 +367,12 @@ export function workerLinkTransport(token: string, f?: FetchLike, compressRaw?: 
     async upload() { /* photos travel inside submitDraft */ },
     async reportIdForPath() { return null },
     async submit() { throw new Error('use submitDraft') },
+    async acceptedEarlier(d) {
+      const made = Date.parse(deviceTimeOf(d))
+      const reports = await fetchWorkerReports(token, 50, f)
+      return reports.some((r) => r.stage_id === d.stageId && r.claimed_percent === d.newPercent
+        && r.device_time !== null && Date.parse(r.device_time) === made)
+    },
     classify: classifyLinkError,
     async submitDraft(d, percent, reason) {
       const body = await submitBodyFor(d, percent, reason, compressRaw)

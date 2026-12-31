@@ -227,6 +227,28 @@ describe('second transport: one-shot submitDraft (worker link)', () => {
     expect(needsWorker(store.rows.get('wl2')!)).toBe(false)
   })
 
+  it('a decrease the server already took (its answer was lost) is sent, not stale; without proof it stays', async () => {
+    const d = draft({ draftId: 'wl3', userId: 'link-a', seenPercent: 60, newPercent: 50, reason: 'rework', attempts: 1, lastError: 'network' })
+    let posts = 0
+    const t = (stage: number, taken: boolean): DraftTransport => ({
+      async currentPercent() { return stage },
+      async upload() {}, async reportIdForPath() { return null }, async submit() {},
+      classify() { return 'other' },
+      async submitDraft() { posts += 1 },
+      async acceptedEarlier() { return taken },
+    })
+    const lost = memoryStore([d])
+    expect(await flushQueue(lost, t(50, true), 'link-a')).toEqual([{ draftId: 'wl3', result: 'sentEarlier' }])
+    expect(lost.rows.size).toBe(0)
+    // somebody else set 50%: the photo never left the phone
+    const other = memoryStore([d])
+    expect(await flushQueue(other, t(50, false), 'link-a')).toEqual([{ draftId: 'wl3', result: 'stale', percent: 50 }])
+    expect(other.rows.get('wl3')?.state).toBe('stale')
+    // the stage is at another percent: the worker decides, as before
+    expect(await flushQueue(memoryStore([d]), t(40, true), 'link-a')).toEqual([{ draftId: 'wl3', result: 'stale', percent: 40 }])
+    expect(posts).toBe(0)
+  })
+
   it('link-page drafts are told apart from other accounts', async () => {
     const { isLinkDraft } = await import('./drafts')
     expect(isLinkDraft(draft({ userId: 'link:abc' }))).toBe(true)

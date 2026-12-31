@@ -279,6 +279,11 @@ export interface DraftTransport {
    * `reportIdForPath` are skipped when this is present.
    */
   submitDraft?(d: Draft, percent: number, reason: string | null): Promise<void>
+  /**
+   * Optional (worker link): did the server already take this very report? Asked when the stage
+   * is at the % a decrease claimed: either its answer was lost, or somebody else set that %.
+   */
+  acceptedEarlier?(d: Draft): Promise<boolean>
 }
 
 export type SendOutcome =
@@ -299,6 +304,12 @@ export async function sendDraft(store: DraftStore, t: DraftTransport, d: Draft, 
     }
     const current = await t.currentPercent(d.stageId)
     const decision = decideBeforeSend(d, current)
+    // A decrease the server took, but its answer was lost: the stage is where the draft wanted it.
+    // Only the server's own record removes the draft; the same % set by somebody else is no proof.
+    if (decision.kind === 'stale' && isDecrease(d) && current === d.newPercent && (await t.acceptedEarlier?.(d))) {
+      await store.remove(d.draftId)
+      return { draftId: d.draftId, result: 'sentEarlier' }
+    }
     if (decision.kind === 'stale') {
       await store.put({ ...attempt, state: 'stale', stalePercent: decision.percent, lastError: null })
       return { draftId: d.draftId, result: 'stale', percent: decision.percent }

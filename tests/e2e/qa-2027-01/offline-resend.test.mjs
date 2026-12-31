@@ -21,7 +21,7 @@ async function backend() {
     const json = (body) => { res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)) }
     if (path.startsWith('/api/') && st.down) return req.socket.destroy()
     if (path === '/api/worker-link-stages') return json(st.stages)
-    if (path === '/api/worker-link-reports') return json({ reports: [] })
+    if (path === '/api/worker-link-reports') return json({ reports: [...st.reports].map(([id, r]) => ({ id, stage_id: r.stage, claimed_percent: r.percent, status: r.status, created_at: r.deviceTime, taken_at: null, device_time: r.deviceTime.replace('Z', '+00:00'), uploaded_at: r.deviceTime, photos: [] })) })
     if (path === '/api/worker-link-submit') {
       const chunks = []
       for await (const c of req) chunks.push(c)
@@ -32,7 +32,7 @@ async function backend() {
         const stage = st.stages.stages.find((s) => s.id === body.stage_id)
         const status = Math.abs(body.claimed_percent - stage.progress_percent) > REVIEW_THRESHOLD ? 'pending' : 'accepted'
         if (status === 'accepted') stage.progress_percent = body.claimed_percent
-        st.reports.set(body.client_request_id, { percent: body.claimed_percent, photos: body.photos.length, status })
+        st.reports.set(body.client_request_id, { stage: body.stage_id, deviceTime: body.device_time, percent: body.claimed_percent, photos: body.photos.length, status })
       }
       if (st.loseAnswer) {
         // the report is stored, the connection drops in the middle of the answer
@@ -69,13 +69,14 @@ const waiting = (page) => page.locator('[data-draft-state="queued"]')
 const gone = (page, timeout) => list(page).waitFor({ state: 'detached', timeout })
 const resend = (page) => list(page).getByRole('button', { name: RESEND })
 const sent = (st) => [...st.reports.values()].map((r) => r.percent)
+const stored = (st) => [...st.reports.values()].map(({ percent, photos, status }) => ({ percent, photos, status }))
 
 async function report(page, ...steps) {
   const sheet = page.locator('[data-sheet="link-report"]')
   await page.getByRole('button', { name: tr('et', 'workerLink.newReport') }).click()
   await page.getByRole('dialog').getByRole('button', { name: /^Katus/ }).click()
   await sheet.locator('input[type="file"]').nth(1).setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: PNG })
-  for (const s of steps) await sheet.getByRole('button', { name: tr('et', s) }).click()
+  for (const s of steps) await sheet.getByRole(s.startsWith('report.reason.') ? 'radio' : 'button', { name: tr('et', s) }).click()
   await sheet.locator('footer button').last().click()
   await sheet.waitFor({ state: 'detached', timeout: 10000 })
 }
@@ -89,7 +90,7 @@ test('offline report: says «not sent», goes out by itself when the network is 
   await ctx.setOffline(false)
   await page.locator('[data-link-notice="sent"]').waitFor({ timeout: 8000 })
   await gone(page, 8000)
-  assert.deepEqual([...st.reports.values()], [{ percent: 70, photos: 1, status: 'accepted' }])
+  assert.deepEqual(stored(st), [{ percent: 70, photos: 1, status: 'accepted' }])
   assert.equal(st.posts, 1)
 }))
 
@@ -113,7 +114,7 @@ test('reload without the API: the report and its photo stay on the phone; «Saad
   st.down = false
   await resend(page).click()
   await gone(page, 8000)
-  assert.deepEqual([...st.reports.values()], [{ percent: 70, photos: 1, status: 'accepted' }])
+  assert.deepEqual(stored(st), [{ percent: 70, photos: 1, status: 'accepted' }])
 }))
 
 test('reload with the network back: the waiting report goes out at once, not at the first 15 s retry', () => withWorker(async ({ page, st }) => {
@@ -151,6 +152,37 @@ test('the answer is lost after the server stored the report: the retry does not 
   await gone(page, 8000)
   assert.equal(st.reports.size, 1)
   assert.ok(st.posts >= 2, `posts ${st.posts}`)
+}))
+
+test('decrease, the answer is lost after the server took it: the retry says «sent» and sends nothing again', () => withWorker(async ({ page, st }) => {
+  st.loseAnswer = true
+  await report(page, 'report.minus10', 'report.reason.rework')
+  await waiting(page).waitFor()
+  assert.deepEqual(stored(st), [{ percent: 50, photos: 1, status: 'accepted' }])
+  await resend(page).click()
+  await page.getByText(tr('et', 'workerLink.state.sent')).waitFor({ timeout: 8000 })
+  await gone(page, 8000)
+  assert.equal(st.reports.size, 1)
+  assert.equal(st.posts, 1)
+  // the draft is gone from the phone, not only from the screen
+  await page.reload()
+  await ready(page)
+  await page.waitForTimeout(1000)
+  assert.equal(await list(page).count(), 0)
+}))
+
+test('decrease that never reached the server, somebody else set the same percent: the photo stays on the phone', () => withWorker(async ({ page, ctx, st }) => {
+  await ctx.setOffline(true)
+  await report(page, 'report.minus10', 'report.reason.rework')
+  await waiting(page).waitFor()
+  st.stages.stages.find((s) => s.progress_percent === 60).progress_percent = 50
+  await ctx.setOffline(false)
+  await page.locator('[data-draft-state="stale"]').waitFor({ timeout: 8000 })
+  await list(page).locator('img').waitFor()
+  assert.equal(st.posts, 0)
+  await list(page).getByRole('button', { name: tr('et', 'workerLink.sendWithCurrent', { percent: 50 }) }).click()
+  await gone(page, 8000)
+  assert.deepEqual(stored(st), [{ percent: 50, photos: 1, status: 'accepted' }])
 }))
 
 test('two offline reports on one stage: the second goes out too while the first waits for the owner', () => withWorker(async ({ page, ctx, st }) => {
